@@ -17,8 +17,8 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/novo/rotas.jsx` | 71 | 5 |
 | `src/novo/css.jsx` | 178 | 17 |
 | `src/novo/admin-shell.jsx` | 227 | 17 |
-| `src/novo/sorteio-admin.jsx` | 588 | 37 |
-| `src/novo/sorteio-palco.jsx` | 137 | 10 |
+| `src/novo/sorteio-admin.jsx` | 703 | 47 |
+| `src/novo/sorteio-palco.jsx` | 138 | 10 |
 | `src/novo/componentes.jsx` | 189 | 11 |
 | `src/novo/cotacao-admin.jsx` | 307 | 21 |
 | `src/novo/loja.jsx` | 668 | 44 |
@@ -59,7 +59,7 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/app/render/04-modais/08-cotacao.part.jsx` | 3 | 1 |
 | `src/app/render/05-rodape-fim.part.jsx` | 100 | 6 |
 | `src/main.jsx` | 3 | 0 |
-| **total** | **12754** | |
+| **total** | **12870** | |
 
 ## Conteúdo (nome:linha)
 
@@ -91,10 +91,10 @@ NOVO_CSS:1
 NVA_GROUPS:5 · NVA_ITEMS:30 · nvaActiveItem:32 · NOVO_ADMIN_CSS:38 · NovaAdminShell:168 · NovaAdminSub:200 · NovaAdminInnerTabs:214
 
 ### `src/novo/sorteio-admin.jsx`
-SORTEIO_STATUS_OK:10 · SORTEIO_LS:11 · SORTEIO_LS_MIGRADO:12 · SORTEIO_ERRO_TABELA:13 · SORTEIO_MESES:14 · sorteioMesSP:17 · sorteioMesLabel:23 · sorteioChaveCliente:28 · sorteioRand:39 · sorteioEscolhe:46 · sorteioLoad:52 · sorteioSave:55 · sorteioDeLinha:57 · sorteioParaLinha:61 · sorteioJunta:66 · sorteioTextoLista:72 · sorteioBRL:86 · SORTEIO_EXTRAS_LS:89 · SORTEIO_ERRO_EXTRAS:90 · sorteioExtrasLoad:91 · sorteioExtrasSave:94 · sorteioLimpaNome:96 · sorteioParseLista:102 · sorteioNorm:116 · sorteioNomeBate:121 · sorteioParecePlaceholder:129 · SorteioAdmin:133
+SORTEIO_STATUS_OK:12 · TICKET_VALOR:13 · SORTEIO_LS:14 · SORTEIO_LS_MIGRADO:15 · SORTEIO_ERRO_TABELA:16 · SORTEIO_MESES:17 · sorteioMesSP:20 · sorteioMesLabel:26 · sorteioChaveCliente:31 · sorteioRand:42 · sorteioTickets:49 · sorteioValorPedido:54 · sorteioEscolhe:60 · sorteioLeValor:73 · SORTEIO_TAG_VALOR:84 · sorteioExtraValor:85 · sorteioObsLimpa:90 · sorteioObsComValor:91 · sorteioLoad:96 · sorteioSave:99 · sorteioDeLinha:101 · sorteioParaLinha:105 · sorteioJunta:110 · sorteioTextoLista:117 · sorteioBRL:134 · SORTEIO_EXTRAS_LS:137 · SORTEIO_ERRO_EXTRAS:138 · sorteioExtrasLoad:139 · sorteioExtrasSave:142 · sorteioLimpaNome:144 · SORTEIO_VALOR_LINHA:151 · sorteioParseLista:152 · sorteioNorm:169 · sorteioNomeBate:174 · sorteioParecePlaceholder:182 · SorteioAdmin:186
 
 ### `src/novo/sorteio-palco.jsx`
-sorteioNomePalco:5 · SORTEIO_PALCO_CSS:13 · sorteioFonte:47 · SorteioPalco:52
+sorteioNomePalco:6 · SORTEIO_PALCO_CSS:14 · sorteioFonte:48 · SorteioPalco:53
 
 ### `src/novo/componentes.jsx`
 nvFmt:1 · NvIcon:3 · NV_ICONS:6 · NvMarquee:21 · NvProdImg:96 · NvComboImg:110 · NvInstallBanner:122 · SORTEIO:154 · NvSorteio:161

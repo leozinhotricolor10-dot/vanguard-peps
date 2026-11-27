@@ -1,6 +1,7 @@
 // ── SORTEIO: MODO PALCO (tela cheia para mostrar aos clientes) ───────────────────
-// Recebe SÓ nomes (lista de strings), o mês e funções do admin. Não recebe pedidos, valores, CPF, telefone, e-mail ou código de pedido.
-// O sorteio em si (e o registro no histórico) é feito pelo SorteioAdmin via `onSortear`, que devolve apenas { key, name }.
+// Recebe SÓ nomes (lista de strings), o total de tickets, o mês e funções do admin. Não recebe pedidos, valores, CPF, telefone, e-mail ou código de pedido.
+// O sorteio em si (ponderado por tickets, e o registro no histórico) é feito pelo SorteioAdmin via `onSortear`, que devolve apenas { key, name }.
+// A roleta é só visual (nomes sem peso); nenhum valor de venda nem ticket individual aparece no palco.
 // Nome na tela: primeiro nome + inicial do sobrenome ("Maria S.").
 function sorteioNomePalco(nome) {
   const t = String(nome || '').trim().split(/\s+/).filter(Boolean);
@@ -49,7 +50,7 @@ function sorteioFonte(txt, tetoPx, fator) {
   return 'min(' + tetoPx + 'px,' + (100 / (n * (fator || 0.62))).toFixed(2) + 'cqw)';
 }
 
-function SorteioPalco({ nomes, qtd, mes, onSortear, onSair }) {
+function SorteioPalco({ nomes, tickets, qtd, mes, onSortear, onSair }) {
   const [fase, setFase] = React.useState('idle'); // idle | contagem | girando | pronto
   const [cont, setCont] = React.useState(3);
   const [roleta, setRoleta] = React.useState('');
@@ -109,7 +110,7 @@ function SorteioPalco({ nomes, qtd, mes, onSortear, onSair }) {
         <img className="sp-img" src={SORTEIO.img} alt="" />
         <div className="sp-main">
           {fase === 'idle' && <>
-            <div className="sp-count"><b>{nomes.length}</b> participante{nomes.length === 1 ? '' : 's'} concorrendo</div>
+            <div className="sp-count"><b>{nomes.length}</b> participante{nomes.length === 1 ? '' : 's'} concorrendo{tickets > 0 && <> · <b>{tickets}</b> ticket{tickets === 1 ? '' : 's'}</>}</div>
             <button className="sp-btn" onClick={comecar} disabled={!nomes.length}>SORTEAR</button>
           </>}
           {fase === 'contagem' && <>
