@@ -1,4 +1,4 @@
-// @fragmento do App() — render modais: detalhe do pedido (orderDetail, editor de itens). Antes: 00-reserva-senha.part.jsx | depois: 02-pedido-manual.part.jsx. Não é JS válido sozinho: tools/montar.js junta na ordem de src/manifest.json (esta linha é descartada).
+// @fragmento do App() — render modais: detalhe do pedido (orderDetail, editor de itens). Antes: 00-senha-admin.part.jsx | depois: 02-pedido-manual.part.jsx. Não é JS válido sozinho: tools/montar.js junta na ordem de src/manifest.json (esta linha é descartada).
       {/* ORDER DETAIL MODAL */}
       {orderDetail && (
         <div className="modal-overlay" onClick={()=>{ setOrderDetail(null); setEditItemsMode(false); setDiscountInput(null); setEditCustomer(null); }}>

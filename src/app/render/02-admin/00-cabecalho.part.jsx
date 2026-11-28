@@ -1,4 +1,4 @@
-// @fragmento do App() — render admin: abre a view admin, cadeado/login, cabeçalho e botões das abas. Antes: 01-loja-antiga.part.jsx | depois: 01-pedidos.part.jsx. Não é JS válido sozinho: tools/montar.js junta na ordem de src/manifest.json (esta linha é descartada).
+// @fragmento do App() — render admin: abre a view admin, cadeado/login, cabeçalho e botões das abas. Antes: 00-casca-portal-manual.part.jsx | depois: 01-pedidos.part.jsx. Não é JS válido sozinho: tools/montar.js junta na ordem de src/manifest.json (esta linha é descartada).
           {/* ADMIN */}
           <div className={`view ${view==="admin"?"visible":""}`}>
             {!adminUnlocked ? (

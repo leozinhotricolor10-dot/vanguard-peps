@@ -1,4 +1,4 @@
-// @fragmento do App() — render modais: termos/legal. Antes: 03-rastreio.part.jsx | depois: 05-pix.part.jsx. Não é JS válido sozinho: tools/montar.js junta na ordem de src/manifest.json (esta linha é descartada).
+// @fragmento do App() — render modais: termos/legal. Antes: 02-pedido-manual.part.jsx | depois: 05-pix.part.jsx. Não é JS válido sozinho: tools/montar.js junta na ordem de src/manifest.json (esta linha é descartada).
       {/* LEGAL MODAL */}
       {legalModal && (
         <div className="modal-overlay" onClick={()=>setLegalModal(null)}>

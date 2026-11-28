@@ -131,7 +131,7 @@ function PortalView({ po, preorders, persistPreorders, cancelPreorderByToken, sh
                 // Ir para carrinho e abrir checkout
                 setView('cart');
                 // Layout novo: o #/carrinho abre a tela de checkout da loja nova (o modal antigo fica fechado)
-                setTimeout(()=>{ if (setCheckout) setCheckout(c=>({...c, nomeCompleto: c.nomeCompleto || po.name})); if (!IS_NOVO) setCheckoutOpen(true); }, 100);
+                setTimeout(()=>{ if (setCheckout) setCheckout(c=>({...c, nomeCompleto: c.nomeCompleto || po.name})); }, 100);
                 showToast('Produto adicionado! Preencha seus dados para finalizar 🛒','success');
               }}
                 style={{padding:'14px',background:'linear-gradient(135deg,var(--accent),#00c896)',border:'none',borderRadius:10,color:'#000',fontWeight:800,fontSize:'1rem',cursor:'pointer',letterSpacing:'0.03em'}}>

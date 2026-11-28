@@ -1,7 +1,7 @@
 // ── ADMIN NO /novo ───────────────────────────────────────────────────────────
 // Casca nova (menu lateral em 4 grupos / abas embaixo no celular) por cima das
 // abas antigas do admin: a lógica de cada aba é a mesma do site antigo.
-// Só vale com IS_NOVO (classe .novo-admin no root); o admin em /antigo/ segue o antigo.
+// Só vale com o admin logado (classe .novo-admin no root).
 const NVA_GROUPS = [
   { id: 'vendas', label: 'Vendas', icon: <><path d="M5 4h14v16H5z" /><path d="M9 9h6M9 13h6" /></>, items: [
     { id: 'pedidos', label: 'Pedidos', tab: 'pedidos' },

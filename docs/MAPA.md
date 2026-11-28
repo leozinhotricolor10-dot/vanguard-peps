@@ -4,24 +4,22 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 
 | Arquivo | Linhas | KB |
 |---|---:|---:|
-| `src/styles/antigo-1.css` | 483 | 49 |
-| `src/styles/antigo-2.css` | 510 | 37 |
-| `src/blobs/product-images.js` | 13 | 1361 |
+| `src/styles/antigo-1.css` | 232 | 19 |
+| `src/styles/antigo-2.css` | 257 | 19 |
 | `src/core/catalogo.jsx` | 192 | 18 |
 | `src/core/supabase.jsx` | 154 | 7 |
 | `src/core/conteudo.jsx` | 413 | 27 |
-| `src/blobs/banner-bg.js` | 1 | 128 |
 | `src/core/faq.jsx` | 35 | 2 |
 | `src/views/calc.jsx` | 451 | 20 |
 | `src/views/portal.jsx` | 177 | 11 |
-| `src/novo/rotas.jsx` | 71 | 5 |
+| `src/novo/rotas.jsx` | 65 | 4 |
 | `src/novo/css.jsx` | 191 | 18 |
 | `src/novo/admin-shell.jsx` | 227 | 17 |
 | `src/novo/sorteio-admin.jsx` | 703 | 47 |
 | `src/novo/sorteio-palco.jsx` | 138 | 10 |
 | `src/novo/componentes.jsx` | 189 | 11 |
 | `src/novo/cotacao-admin.jsx` | 307 | 21 |
-| `src/novo/loja.jsx` | 668 | 43 |
+| `src/novo/loja.jsx` | 667 | 43 |
 | `src/app/logica/01-estado-rotas.part.jsx` | 339 | 24 |
 | `src/app/logica/02-notificacoes-status.part.jsx` | 160 | 9 |
 | `src/app/logica/03-melhor-envios-cambio.part.jsx` | 277 | 17 |
@@ -29,9 +27,8 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/app/logica/05-checkout.part.jsx` | 199 | 10 |
 | `src/app/logica/06-pedido-manual.part.jsx` | 315 | 17 |
 | `src/app/logica/07-precos-pontos-preorders.part.jsx` | 328 | 15 |
-| `src/app/logica/08-carrinho-admin.part.jsx` | 542 | 29 |
-| `src/app/render/00-casca-portal-manual.part.jsx` | 631 | 48 |
-| `src/app/render/01-loja-antiga.part.jsx` | 676 | 42 |
+| `src/app/logica/08-carrinho-admin.part.jsx` | 542 | 28 |
+| `src/app/render/00-casca-portal-manual.part.jsx` | 282 | 22 |
 | `src/app/render/02-admin/00-cabecalho.part.jsx` | 118 | 11 |
 | `src/app/render/02-admin/01-pedidos.part.jsx` | 437 | 38 |
 | `src/app/render/02-admin/02-estoque.part.jsx` | 240 | 20 |
@@ -47,19 +44,17 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/app/render/02-admin/12-mapa.part.jsx` | 173 | 12 |
 | `src/app/render/02-admin/13-sorteio.part.jsx` | 4 | 0 |
 | `src/app/render/02-admin/14-config.part.jsx` | 36 | 3 |
-| `src/app/render/03-calculadora.part.jsx` | 13 | 1 |
-| `src/app/render/04-modais/00-reserva-senha.part.jsx` | 63 | 4 |
+| `src/app/render/03-fecha-main.part.jsx` | 5 | 0 |
+| `src/app/render/04-modais/00-senha-admin.part.jsx` | 27 | 2 |
 | `src/app/render/04-modais/01-pedido-detalhe.part.jsx` | 275 | 27 |
-| `src/app/render/04-modais/02-pedido-manual.part.jsx` | 181 | 18 |
-| `src/app/render/04-modais/03-rastreio.part.jsx` | 82 | 7 |
+| `src/app/render/04-modais/02-pedido-manual.part.jsx` | 163 | 17 |
 | `src/app/render/04-modais/04-legal.part.jsx` | 39 | 5 |
 | `src/app/render/04-modais/05-pix.part.jsx` | 65 | 5 |
 | `src/app/render/04-modais/06-etiqueta.part.jsx` | 188 | 22 |
-| `src/app/render/04-modais/07-produto.part.jsx` | 94 | 7 |
 | `src/app/render/04-modais/08-cotacao.part.jsx` | 3 | 1 |
-| `src/app/render/05-rodape-fim.part.jsx` | 100 | 6 |
+| `src/app/render/05-rodape-fim.part.jsx` | 38 | 2 |
 | `src/main.jsx` | 3 | 0 |
-| **total** | **12883** | |
+| **total** | **11033** | |
 
 ## Conteúdo (nome:linha)
 
@@ -82,7 +77,7 @@ formatDose:1 · SyringeViz:15 · CalcView:95
 PortalView:1
 
 ### `src/novo/rotas.jsx`
-NV_SLUG:3 · NOVO_NO_INICIO:6 · PONTOS_VG_VISIVEL:9 · IS_ANTIGO:10 · IS_NOVO:12 · NV_HOME:13 · nvSlugOf:18 · NV_HASH_SCREENS:20 · nvStateFromUrl:21 · nvBundleFull:31 · NV_ART_TAGS:37 · nvArticleBody:38 · nvReadMin:55 · calcBundleDiscount:57
+NV_SLUG:3 · PONTOS_VG_VISIVEL:6 · nvSlugOf:12 · NV_HASH_SCREENS:14 · nvStateFromUrl:15 · nvBundleFull:25 · NV_ART_TAGS:31 · nvArticleBody:32 · nvReadMin:49 · calcBundleDiscount:51
 
 ### `src/novo/css.jsx`
 NOVO_CSS:1
@@ -129,11 +124,8 @@ effectivePrice:2 · persistCoupons:8 · persistCustomers:9 · awardPoints:11 · 
 ### `src/app/logica/08-carrinho-admin.part.jsx` — lógica 8/8: carrinho, combos/packs, login admin, totais, helpers do admin novo (nva*)
 myOrders:3 · myTotal:4 · bundleInfo:7 · addBundleToCart:14 · openModal:51 · addPackToCart:57 · quickAdd:80 · versionTap:101 · handleAddToCart:109 · updateQtyInCart:151 · removeFromCart:216 · openSenderPool:240 · handleAdminUnlock:245 · submitAdminPassword:255 · adminRemove:305 · copyWhatsApp:330 · adminDateOf:357 · adminMonthKeyOf:368 · adminMonthLabel:373 · adminMonthKey:374 · inAdminMonth:380 · shipDateOf:382 · adminMonthOptions:384 · amOrders:396 · amPreorders:397 · amDespesas:398 · amImportHistory:399 · amShippingCosts:400 · totalRevenue:408 · totalUnits:412 · totalBuyers:413 · peptideCartQty:421 · nvaPick:458 · NVA_ST:472 · orderStage:475 · orderSteps:483 · NVA_NEXT:486 · nvaAdvance:487 · nvaWhats:494 · nvaRemove:500 · nvaSteps:505 · nvaWhen:529 · nvaItemsText:539
 
-### `src/app/render/00-casca-portal-manual.part.jsx` — render: return(, toast, casca do layout novo (NovaLoja/NovaAdminShell, tag de versão), portal de pré-order, formulário de pedido manual, checkout, nav antiga (tag de versão)
-── CUSTOMER PORTAL ──:24 · ── MANUAL ORDER VIEW ──:39 · Produtos:138 · Dados pessoais:165 · Endereço:178 · Pagamento:196 · Observações:212 · Resumo:218 · CHECKOUT MODAL:261 · STEPPER:275 · PASSO 1 — Dados Pessoais:304 · PASSO 2 — Endereço:353 · PASSO 3 — Pagamento + Descontos:418 · PASSO 4 — Revisão + Enviar:520 · NAV:602
-
-### `src/app/render/01-loja-antiga.part.jsx` — render: loja antiga (hero, sidebar, catálogo, FAQ, detalhe, artigo, carrinho, simulador de frete)
-HERO BANNER — full width, fora do grid:2 · SIDEBAR:28 · MAIN:59 · CATALOG:61 · NOTICE BOARD:67 · BANNER FRETE:95 · BOTÃO CATÁLOGO COMPLETO NO WHATSAPP — somente admin:101 · SEARCH BAR:140 · FEATURED CAROUSEL - only on all tab with no search:152 · CATEGORY PILLS - below carousel, above products:210 · FAQ:314 · PRODUCT DETAIL:340 · LEFT — imagem:359 · RIGHT — info:367 · ARTICLE PAGE:472 · CART:502 · MINHAS RESERVAS:583 · SIMULADOR DE FRETE:630
+### `src/app/render/00-casca-portal-manual.part.jsx` — render: return(, toast, casca do layout novo (NovaLoja/NovaAdminShell, tag de versão), portal de pré-order, formulário de pedido manual, nav do cadeado do admin (tag de versão), abre .app/main do admin
+── CUSTOMER PORTAL ──:24 · ── MANUAL ORDER VIEW ──:39 · Produtos:138 · Dados pessoais:165 · Endereço:178 · Pagamento:196 · Observações:212 · Resumo:218 · NAV:261
 
 ### `src/app/render/02-admin/00-cabecalho.part.jsx` — render admin: abre a view admin, cadeado/login, cabeçalho e botões das abas
 ADMIN:2 · 🔔 Bell icon:19 · TABS:100
@@ -180,20 +172,17 @@ TAB: SORTEIO:2
 ### `src/app/render/02-admin/14-config.part.jsx` — render admin: aba CONFIG + fecha a view admin
 TAB: CONFIG:2 · CEP Origem Simulador:6
 
-### `src/app/render/03-calculadora.part.jsx` — render: view calculadora + fecha main/grid da loja antiga
-CALCULADORA:2
+### `src/app/render/03-fecha-main.part.jsx` — render: fecha main/.app do admin (abertos no fim de 00-casca-portal-manual.part.jsx)
+(sem marcos)
 
-### `src/app/render/04-modais/00-reserva-senha.part.jsx` — render modais: reserva simples (pré-order) e senha do admin
-MODAL RESERVA SIMPLES:2 · ADMIN PASSWORD MODAL:38
+### `src/app/render/04-modais/00-senha-admin.part.jsx` — render modais: senha do admin
+ADMIN PASSWORD MODAL:2
 
 ### `src/app/render/04-modais/01-pedido-detalhe.part.jsx` — render modais: detalhe do pedido (orderDetail, editor de itens)
 ORDER DETAIL MODAL:2 · Cliente:16 · Itens:47 · EDITOR:58 · Adicionar produto:81 · Total preview:93 · Endereço:141 · Pagamento + Obs:213 · Marcar como extraviado / reverter:259
 
-### `src/app/render/04-modais/02-pedido-manual.part.jsx` — render modais: novo pedido manual + sucesso do pedido
-NOVO PEDIDO MANUAL:2 · Copiar lista / colar resposta:20 · SUCESSO — CÓDIGO DO PEDIDO:163
-
-### `src/app/render/04-modais/03-rastreio.part.jsx` — render modais: rastreamento de pedido
-RASTREAMENTO DE PEDIDO:2
+### `src/app/render/04-modais/02-pedido-manual.part.jsx` — render modais: novo pedido manual
+NOVO PEDIDO MANUAL:2 · Copiar lista / colar resposta:20
 
 ### `src/app/render/04-modais/04-legal.part.jsx` — render modais: termos/legal
 LEGAL MODAL:2
@@ -204,14 +193,11 @@ PIX MODAL:2 · Info do pedido:8 · Passo 1 — gerar no DominiPay:17 · Passo 2 
 ### `src/app/render/04-modais/06-etiqueta.part.jsx` — render modais: etiqueta Melhor Envios
 ETIQUETA MODAL:2 · STEP: settings / pool manager:18 · STEP: select service:52 · STEP: confirm:88 · STEP: loading:161 · STEP: done:164 · STEP: error:175
 
-### `src/app/render/04-modais/07-produto.part.jsx` — render modais: adicionar ao carrinho (produto, layout antigo)
-ADD TO CART MODAL:2
-
 ### `src/app/render/04-modais/08-cotacao.part.jsx` — render modais: cotação para cliente (aba Pedidos do admin, componente CotacaoModal em src/novo/cotacao-admin.jsx)
 COTAÇÃO MODAL:2
 
-### `src/app/render/05-rodape-fim.part.jsx` — render: rodapé, bottom nav mobile, loading, boas-vindas, nome; fecha o return e a function App()
-RODAPÉ:2 · ── MOBILE BOTTOM NAV ──:24 · ── LOADING OVERLAY ──:48 · ── WELCOME MODAL (primeira visita) ──:57 · ── NAME MODAL (mobile sem nome) ──:78
+### `src/app/render/05-rodape-fim.part.jsx` — render: rodapé (cadeado do admin), loading; fecha o return e a function App()
+RODAPÉ:2 · ── LOADING OVERLAY ──:25
 
 ### `src/main.jsx`
 (sem marcos)

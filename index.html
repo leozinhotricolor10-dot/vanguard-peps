@@ -44,14 +44,10 @@ window.addEventListener('appinstalled',function(){window.__vgInstallEvt=null;win
 <div class="glow-bg"></div>
 <div class="glow-bg2"></div>
 <div id="root"></div>
-<script>
-<!-- @inclui src/blobs/product-images.js -->
-</script>
 <script type="text/babel">
 <!-- @inclui src/core/catalogo.jsx -->
 <!-- @inclui src/core/supabase.jsx -->
 <!-- @inclui src/core/conteudo.jsx -->
-<!-- @inclui src/blobs/banner-bg.js -->
 <!-- @inclui src/core/faq.jsx -->
 <!-- @inclui src/views/calc.jsx -->
 <!-- @inclui src/views/portal.jsx -->
@@ -72,7 +68,6 @@ window.addEventListener('appinstalled',function(){window.__vgInstallEvt=null;win
 <!-- @inclui src/app/logica/07-precos-pontos-preorders.part.jsx -->
 <!-- @inclui src/app/logica/08-carrinho-admin.part.jsx -->
 <!-- @inclui src/app/render/00-casca-portal-manual.part.jsx -->
-<!-- @inclui src/app/render/01-loja-antiga.part.jsx -->
 <!-- @inclui src/app/render/02-admin/00-cabecalho.part.jsx -->
 <!-- @inclui src/app/render/02-admin/01-pedidos.part.jsx -->
 <!-- @inclui src/app/render/02-admin/02-estoque.part.jsx -->
@@ -88,25 +83,22 @@ window.addEventListener('appinstalled',function(){window.__vgInstallEvt=null;win
 <!-- @inclui src/app/render/02-admin/12-mapa.part.jsx -->
 <!-- @inclui src/app/render/02-admin/13-sorteio.part.jsx -->
 <!-- @inclui src/app/render/02-admin/14-config.part.jsx -->
-<!-- @inclui src/app/render/03-calculadora.part.jsx -->
-<!-- @inclui src/app/render/04-modais/00-reserva-senha.part.jsx -->
+<!-- @inclui src/app/render/03-fecha-main.part.jsx -->
+<!-- @inclui src/app/render/04-modais/00-senha-admin.part.jsx -->
 <!-- @inclui src/app/render/04-modais/01-pedido-detalhe.part.jsx -->
 <!-- @inclui src/app/render/04-modais/02-pedido-manual.part.jsx -->
-<!-- @inclui src/app/render/04-modais/03-rastreio.part.jsx -->
 <!-- @inclui src/app/render/04-modais/04-legal.part.jsx -->
 <!-- @inclui src/app/render/04-modais/05-pix.part.jsx -->
 <!-- @inclui src/app/render/04-modais/06-etiqueta.part.jsx -->
-<!-- @inclui src/app/render/04-modais/07-produto.part.jsx -->
 <!-- @inclui src/app/render/04-modais/08-cotacao.part.jsx -->
 <!-- @inclui src/app/render/05-rodape-fim.part.jsx -->
 <!-- @inclui src/main.jsx -->
 </script>
 <script>
-// PWA: service worker único na raiz (escopo "/"). Fora do /antigo/. Falha em silêncio.
+// PWA: service worker único na raiz (escopo "/"). Falha em silêncio.
 (function(){
   try {
     if (!('serviceWorker' in navigator)) return;
-    if (/^\/antigo(\/|$)/.test(location.pathname)) return;
     window.addEventListener('load', function(){
       navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).then(function(r){
         try { r.update(); } catch (e) {}

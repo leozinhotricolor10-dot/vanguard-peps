@@ -3,11 +3,11 @@
   const myOrders = useMemo(() => orders.filter(o => !o._supabase && (o.buyerName || '').toLowerCase() === myName.toLowerCase()), [orders, myName]);
   const myTotal  = useMemo(() => myOrders.reduce((s, o) => { const p = products.find(x => x.id === o.peptideId); const unitPrice = o._packPrice !== undefined ? o._packPrice : effectivePrice(p); return s + (o.qty||0) * unitPrice; }, 0), [myOrders, productPromo]);
   const cartCount = myOrders.reduce((s, o) => s + (o.qty || 0), 0);
-  // Desconto de combo só no /novo (o site antigo não mostra combos)
-  const bundleInfo = useMemo(() => IS_NOVO ? calcBundleDiscount(cartBundles, myOrders, products, effectivePrice, bundles) : { total: 0, applied: [] }, [cartBundles, myOrders, products, productPromo, bundles]);
+  // Desconto de combo
+  const bundleInfo = useMemo(() => calcBundleDiscount(cartBundles, myOrders, products, effectivePrice, bundles), [cartBundles, myOrders, products, productPromo, bundles]);
   React.useEffect(() => {
     // Combo cujo item saiu do carrinho deixa de valer (não volta sozinho)
-    if (IS_NOVO && bundleInfo.applied.length !== cartBundles.length) setCartBundles(bundleInfo.applied.map(b => b.id));
+    if (bundleInfo.applied.length !== cartBundles.length) setCartBundles(bundleInfo.applied.map(b => b.id));
   }, [bundleInfo]);
 
   // Adiciona 1 de cada item do combo numa única gravação do carrinho
@@ -447,9 +447,9 @@
     return () => clearInterval(id);
   }, []);
 
-  const novoActive = IS_NOVO && view !== 'admin' && !portalToken && !manualOrderView;
-  // Admin dentro do /novo: casca nova por cima das abas antigas (o admin em /antigo/ segue o antigo)
-  const novoAdmin = IS_NOVO && view === 'admin' && adminUnlocked && !portalToken && !manualOrderView;
+  const novoActive = view !== 'admin' && !portalToken && !manualOrderView;
+  // Admin: casca nova por cima das abas antigas
+  const novoAdmin = view === 'admin' && adminUnlocked && !portalToken && !manualOrderView;
   const nvaActive = nvaActiveItem(adminTab, nvaSec, adminStatusFilter);
   const nvaBadges = novoAdmin ? {
     pedidos: orders.filter(o => o._supabase && (o.status || 'pendente') === 'pendente').length,

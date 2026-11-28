@@ -132,22 +132,19 @@ esbuild.transform(jsxCode, {
   );
 
   // 4) Escrever dist/
-  // O mesmo app serve todas as rotas; o layout é escolhido pelo caminho (ver NOVO_NO_INICIO no index.html):
-  //   /            → layout novo (ou antigo, se NOVO_NO_INICIO = false — rollback)
-  //   /novo        → redireciona para / (com ?query e #hash); se NOVO_NO_INICIO = false, layout novo
-  //   /p/<código>  → layout novo, página do produto (Open Graph próprio)
-  //   /antigo/     → layout antigo, rota de segurança (noindex)
+  // O mesmo app serve todas as rotas (layout único desde 28/11/2026; o layout antigo e o /antigo/ saíram):
+  //   /            → loja
+  //   /p/<código>  → loja, página do produto (Open Graph próprio)
+  //   /novo, /antigo → páginas mínimas que redirecionam para / (links antigos e favoritos)
   if (!fs.existsSync(DIST_DIR)) fs.mkdirSync(DIST_DIR);
-  const novoNoInicio = /const NOVO_NO_INICIO = true;/.test(html);
-  console.log(`🧭 Layout em /: ${novoNoInicio ? 'NOVO' : 'ANTIGO'} (NOVO_NO_INICIO = ${novoNoInicio})`);
   fs.writeFileSync(DIST, withHead(dist, { canonical: SITE + '/' }));
 
-  fs.mkdirSync(path.join(DIST_DIR, 'novo'), { recursive: true });
-  if (novoNoInicio) {
-    // /novo virou o site principal: redireciona na hora para "/" mantendo ?query e #hash
-    // (GitHub Pages não tem redirect de servidor; script + meta refresh como reserva sem JS)
-    const og = (dist.match(/<meta property="og:[^>]*>/g) || []).join('\n');
-    fs.writeFileSync(path.join(DIST_DIR, 'novo', 'index.html'), `<!DOCTYPE html>
+  // GitHub Pages não tem redirect de servidor: script + meta refresh como reserva sem JS (mantém ?query e #hash)
+  const og = (dist.match(/<meta property="og:[^>]*>/g) || []).join('\n');
+  for (const dir of ['novo', 'antigo']) {
+    fs.rmSync(path.join(DIST_DIR, dir), { recursive: true, force: true });
+    fs.mkdirSync(path.join(DIST_DIR, dir), { recursive: true });
+    fs.writeFileSync(path.join(DIST_DIR, dir, 'index.html'), `<!DOCTYPE html>
 <html lang="pt-BR"><head>
 <meta charset="UTF-8"/>
 <title>Vanguard Peptides</title>
@@ -160,17 +157,8 @@ ${og}
 <a href="/" style="color:#00e5c3">Abrir vanguardpep.com</a>
 </body></html>
 `);
-    console.log('📄 Gerado: novo/index.html (redireciona para /)');
-  } else {
-    fs.writeFileSync(path.join(DIST_DIR, 'novo', 'index.html'), withHead(dist, { canonical: SITE + '/novo' }));
-    console.log('📄 Gerado: novo/index.html');
   }
-
-  fs.mkdirSync(path.join(DIST_DIR, 'antigo'), { recursive: true });
-  fs.writeFileSync(path.join(DIST_DIR, 'antigo', 'index.html'), withHead(dist, {
-    canonical: SITE + '/', noindex: true, title: 'Vanguard Peptides — versão anterior',
-  }));
-  console.log('📄 Gerado: antigo/index.html (layout antigo, noindex)');
+  console.log('📄 Gerado: novo/index.html e antigo/index.html (redirecionam para /)');
 
   // Endereços desconhecidos (ex.: produto cadastrado depois do deploy) também abrem o app
   fs.writeFileSync(path.join(DIST_DIR, '404.html'), dist);

@@ -23,7 +23,7 @@ function NovaLoja(P) {
     const depth = ((window.history.state && window.history.state.nv && window.history.state.nv.d) || 0) + 1;
     // Produto ganha endereço próprio (/p/<código>); o resto fica na home da loja nova
     const prod = s === 'produto' && products.find(p => p.id === id);
-    const url = prod ? '/p/' + nvSlugOf(prod) : NV_HOME + (s === 'calc' ? '#/calculadora' : '');
+    const url = prod ? '/p/' + nvSlugOf(prod) : '/' + (s === 'calc' ? '#/calculadora' : '');
     window.history.pushState({ nv: { s, pid: id || null, d: depth } }, '', url);
     setScreen(s); setPid(id || null); window.scrollTo(0, 0);
   }
@@ -112,7 +112,6 @@ function NovaLoja(P) {
           <a href="#" onClick={e => { e.preventDefault(); go('faq'); }}>Dúvidas</a>
           <a href="#" onClick={e => { e.preventDefault(); go('frete'); }}>Simular frete</a>
           <a href="https://wa.me/447418333521" target="_blank" rel="noreferrer">WhatsApp</a>
-          <a href={NOVO_NO_INICIO ? '/antigo/' : '/'}>Versão anterior do site</a>
           <span onClick={onVersionTap} style={{ fontFamily: "'Space Mono',monospace", fontSize: 11, opacity: .6, userSelect: 'none' }}>{versionTag}</span>
         </span>
       </div>

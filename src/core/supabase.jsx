@@ -1,7 +1,7 @@
 // ── Reset de dados (uso unico por ID) ────────────────────────────────────────
 // Quando o dono zera os dados de negocio no banco, as copias em localStorage dos aparelhos
 // (principalmente do admin) reenviariam/mostrariam dados antigos. Trocar DATA_RESET_ID faz cada
-// aparelho limpar essas copias UMA vez na proxima abertura (loja e admin, / e /antigo/).
+// aparelho limpar essas copias UMA vez na proxima abertura (loja e admin).
 // Nao mexe em: vg-products, vg-coupons, vg-promo, vg-bundles, vg-customers, vg-preorders, vg-me-*,
 // vg-articles, vg-notices, carrinho, checkout, preferencias, sessao, dismiss de banners.
 const DATA_RESET_ID = '20261017';

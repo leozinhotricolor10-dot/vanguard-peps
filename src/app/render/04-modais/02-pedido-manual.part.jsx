@@ -1,4 +1,4 @@
-// @fragmento do App() — render modais: novo pedido manual + sucesso do pedido. Antes: 01-pedido-detalhe.part.jsx | depois: 03-rastreio.part.jsx. Não é JS válido sozinho: tools/montar.js junta na ordem de src/manifest.json (esta linha é descartada).
+// @fragmento do App() — render modais: novo pedido manual. Antes: 01-pedido-detalhe.part.jsx | depois: 04-legal.part.jsx. Não é JS válido sozinho: tools/montar.js junta na ordem de src/manifest.json (esta linha é descartada).
       {/* NOVO PEDIDO MANUAL */}
       {manualOrderModal && (()=>{
         const iSt = { background:'var(--bg2)', border:'1px solid var(--border)', borderRadius:7, padding:'8px 10px', color:'var(--text)', fontSize:'0.82rem', fontFamily:"'DM Sans',sans-serif", width:'100%', boxSizing:'border-box' };
@@ -160,22 +160,4 @@
         );
       })()}
 
-      {/* SUCESSO — CÓDIGO DO PEDIDO */}
-      {orderSuccessCode && !novoActive && !novoAdmin && (
-        <div className="modal-overlay" onClick={()=>setOrderSuccessCode(null)}>
-          <div className="modal" onClick={e=>e.stopPropagation()} style={{maxWidth:400,textAlign:'center'}}>
-            <div style={{fontSize:'2.5rem',marginBottom:12}}>🎉</div>
-            <div style={{fontFamily:"'Syne',sans-serif",fontSize:'1.2rem',fontWeight:800,marginBottom:6}}>Pedido enviado!</div>
-            <p style={{fontSize:'0.82rem',color:'var(--muted)',marginBottom:24}}>Guarde o código abaixo. Você pode usá-lo a qualquer momento para acompanhar o status do seu pedido.</p>
-            <div style={{background:'rgba(0,229,195,0.08)',border:'2px solid var(--accent)',borderRadius:12,padding:'18px 24px',marginBottom:20}}>
-              <div style={{fontFamily:"'Space Mono',monospace",fontSize:'0.6rem',color:'var(--muted)',letterSpacing:'2px',marginBottom:8}}>SEU CÓDIGO DE PEDIDO</div>
-              <div style={{fontFamily:"'Syne',sans-serif",fontSize:'2rem',fontWeight:900,color:'var(--accent)',letterSpacing:'4px'}}>{orderSuccessCode}</div>
-            </div>
-            <p style={{fontSize:'0.75rem',color:'var(--muted)',marginBottom:20}}>Este código também foi enviado na mensagem do WhatsApp.</p>
-            <button onClick={()=>setOrderSuccessCode(null)} style={{width:'100%',padding:'12px',background:'var(--accent)',border:'none',borderRadius:10,color:'#000',fontWeight:700,fontSize:'0.88rem',cursor:'pointer',fontFamily:"'Space Mono',monospace"}}>
-              ENTENDI
-            </button>
-          </div>
-        </div>
-      )}
 

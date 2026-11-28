@@ -28,4 +28,4 @@ Loja de peptídeos (React 18 SPA + Supabase), em produção em vanguardpep.com. 
 - No `build.js`, nunca usar string de replacement com `$&`; usar função.
 - Deploys e migrações do Supabase (`apply_migration`, `execute_sql`, `functions deploy`) só na conversa principal, com aprovação do dono. Nunca em subagente.
 - Não mexer em `.agents/` nem `supabase/.temp/`.
-- Rollback do layout novo: `src/novo/rotas.jsx` -> `const NOVO_NO_INICIO = false;` (commit + push).
+- Rollback: `git revert <hash>` + push (o layout antigo e o flag `NOVO_NO_INICIO` foram removidos em 28/11/2026).

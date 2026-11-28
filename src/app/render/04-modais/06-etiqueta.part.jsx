@@ -1,4 +1,4 @@
-// @fragmento do App() — render modais: etiqueta Melhor Envios. Antes: 05-pix.part.jsx | depois: 07-produto.part.jsx. Não é JS válido sozinho: tools/montar.js junta na ordem de src/manifest.json (esta linha é descartada).
+// @fragmento do App() — render modais: etiqueta Melhor Envios. Antes: 05-pix.part.jsx | depois: 08-cotacao.part.jsx. Não é JS válido sozinho: tools/montar.js junta na ordem de src/manifest.json (esta linha é descartada).
       {/* ETIQUETA MODAL */}
       {etiquetaModal && (
         <div className="modal-overlay" onClick={()=>{ if(etiquetaStep!=='loading'){ setEtiquetaModal(null); setEtiquetaStep('idle'); setEtiquetaResult(null); }}}>

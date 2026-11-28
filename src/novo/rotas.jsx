@@ -1,18 +1,12 @@
-// ── NOVO LAYOUT (vanguardpep.com/novo) ──────────────────────────────────────
+// ── ROTAS DA LOJA (layout novo, único desde 28/11/2026) ──────────────────────────────────────
 // Mesma lógica do site (carrinho, estoque, cupom, pedido), só a aparência muda.
 const NV_SLUG = (window.location.pathname.match(/^\/p\/([^/]+)/) || [])[1] ? decodeURIComponent(window.location.pathname.match(/^\/p\/([^/]+)/)[1]).toLowerCase() : null;
-// ROLLBACK: trocar NOVO_NO_INICIO para false (e dar push) faz "/" voltar ao layout antigo;
-// /novo e /p/<código> continuam no novo. O layout antigo fica sempre em /antigo/ (rota de segurança).
-const NOVO_NO_INICIO = true;
-// Pontos VG: false = o cliente não vê nem resgata pontos (checkout, loja nova e antiga). A regra vai mudar;
+// Pontos VG: false = o cliente não vê nem resgata pontos (checkout e loja). A regra vai mudar;
 // quando chegar, voltar para true. Admin e servidor (create-order) não são afetados.
 const PONTOS_VG_VISIVEL = false;
-const IS_ANTIGO = /^\/antigo(\/|$)/.test(window.location.pathname);
-// Loja nova em "/" (com NOVO_NO_INICIO), em /novo e nas páginas de produto /p/<código>
-const IS_NOVO = !IS_ANTIGO && (NOVO_NO_INICIO || /\/novo\/?$/.test(window.location.pathname) || !!NV_SLUG);
-const NV_HOME = NOVO_NO_INICIO ? '/' : '/novo/';
-// /novo virou o site principal: dist/novo/index.html já redireciona; isto cobre cópias em cache
-if (NOVO_NO_INICIO && /^\/novo\/?$/.test(window.location.pathname)) {
+// O layout antigo (/antigo/) foi removido em 28/11/2026. /novo e /antigo redirecionam para "/" no build
+// (dist/novo e dist/antigo); isto cobre cópias em cache que abram o app direto nesses caminhos.
+if (/^\/(novo|antigo)(\/|$)/.test(window.location.pathname)) {
   try { window.history.replaceState(window.history.state, '', '/' + window.location.search + window.location.hash); } catch {}
 }
 const nvSlugOf = p => String(p.sku || p.id).toLowerCase();
