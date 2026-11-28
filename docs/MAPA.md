@@ -15,13 +15,13 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/views/calc.jsx` | 451 | 20 |
 | `src/views/portal.jsx` | 177 | 11 |
 | `src/novo/rotas.jsx` | 71 | 5 |
-| `src/novo/css.jsx` | 178 | 17 |
+| `src/novo/css.jsx` | 191 | 18 |
 | `src/novo/admin-shell.jsx` | 227 | 17 |
 | `src/novo/sorteio-admin.jsx` | 703 | 47 |
 | `src/novo/sorteio-palco.jsx` | 138 | 10 |
 | `src/novo/componentes.jsx` | 189 | 11 |
 | `src/novo/cotacao-admin.jsx` | 307 | 21 |
-| `src/novo/loja.jsx` | 668 | 44 |
+| `src/novo/loja.jsx` | 668 | 43 |
 | `src/app/logica/01-estado-rotas.part.jsx` | 339 | 24 |
 | `src/app/logica/02-notificacoes-status.part.jsx` | 160 | 9 |
 | `src/app/logica/03-melhor-envios-cambio.part.jsx` | 277 | 17 |
@@ -59,7 +59,7 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/app/render/04-modais/08-cotacao.part.jsx` | 3 | 1 |
 | `src/app/render/05-rodape-fim.part.jsx` | 100 | 6 |
 | `src/main.jsx` | 3 | 0 |
-| **total** | **12870** | |
+| **total** | **12883** | |
 
 ## Conteúdo (nome:linha)
 

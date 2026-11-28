@@ -170,9 +170,9 @@ function NovaLoja(P) {
   if (screen === 'loja') {
     const activeNotices = (notices || []).slice(0, 1);
     body = (
-      <div className="nv-wrap">
-        {activeNotices.map(n => <div key={n.id} style={{ marginTop: 14, padding: '12px 14px', borderRadius: 12, background: 'rgba(255,196,107,.08)', border: '1px solid rgba(255,196,107,.3)', fontSize: 14 }}>{n.text}</div>)}
-        <div style={{ paddingTop: 14 }}>
+      <div className="nv-wrap nv-home">
+        {activeNotices.map(n => <div key={n.id} className="nv-notice">{n.text}</div>)}
+        <div style={{ paddingTop: 16 }}>
           <label htmlFor="nv-busca" style={{ position: 'absolute', left: -9999 }}>Buscar produto</label>
           <div className="nv-search"><NvIcon d={NV_ICONS.search} size={18} w={2} /><input id="nv-busca" placeholder="Buscar: tirzepatida, GHK-Cu..." value={q} onChange={e => setQ(e.target.value)} /></div>
         </div>
@@ -180,21 +180,21 @@ function NovaLoja(P) {
           {categories.filter(c => c.id === 'all' || shop.some(p => p.category === c.id)).map(c => <button key={c.id} className={'nv-chip' + (cat === c.id ? ' on' : '')} aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>{c.id === 'all' ? 'Todos' : c.name}</button>)}
         </div>
         {cat === 'all' && !q.trim() && hot.length > 0 && (
-          <section className="nv-sec nv-hotsec" style={{ marginTop: 4, marginBottom: 20 }} aria-label="Mais vendidos">
+          <section className="nv-sec nv-hotsec" aria-label="Mais vendidos">
             <h2 className="nv-h2">Mais vendidos</h2>
             <NvMarquee items={hot} render={(p, idx, key, copy) => {
                 const out = availableStock(p.id) === 0;
                 return (
                   <div key={key} className="nv-hot" {...(copy ? { 'aria-hidden': 'true', 'data-copy': '1' } : {})}>
                     <article className={'nv-hotin' + (out ? ' out' : '')}>
-                      <span className="nv-hotbadge">🔥 Mais vendido</span>
+                      <span className="nv-hotbadge">Mais vendido</span>
                       <button className="nv-pic" onClick={() => go('produto', p.id)} aria-label={'Ver ' + p.name} tabIndex={-1}><NvProdImg p={p} eager={idx < 3} /></button>
-                      <div className="nv-cbody" style={{ padding: '0 12px' }}>
-                        {out && <span className="nv-tag" style={{ color: 'var(--warn)' }}>Lote esgotado</span>}
+                      <div className="nv-cbody">
+                        {out ? <span className="nv-tag nv-tag-out">Lote esgotado</span> : p.sku && <span className="nv-meta"><span className="nv-skut">{p.sku}</span></span>}
                         <button className="nv-name nv-hotname" onClick={() => go('produto', p.id)}>{p.name}</button>
                         {priceLine(p)}
                       </div>
-                      <div className="nv-cfoot" style={{ padding: '0 12px' }}>{addControls(p)}</div>
+                      <div className="nv-cfoot">{addControls(p)}</div>
                     </article>
                   </div>
                 );
@@ -202,25 +202,25 @@ function NovaLoja(P) {
           </section>
         )}
         {cat === 'all' && !q.trim() && combos.length > 0 && (
-          <section className="nv-sec" style={{ marginTop: 4, marginBottom: 18 }} aria-label="Combos">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+          <section className="nv-sec" aria-label="Combos">
+            <div className="nv-sechead">
               <h2 className="nv-h2">Combos</h2>
-              <span style={{ fontSize: 13, color: 'var(--mu)' }}>{combos.length > 1 ? 'arraste para o lado' : ''}</span>
+              <span className="nv-hint">{combos.length > 1 ? 'arraste para o lado' : ''}</span>
             </div>
             <div className="nv-combos">
               {combos.map(b => (
                 <article key={b.id} className="nv-combo">
                   <NvComboImg b={b} />
                   <span className="nv-pill">Economize {nvFmt(b.full - b.price)}</span>
-                  <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>{b.name}</h3>
-                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  <h3 className="nv-combo-t">{b.name}</h3>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     {b.prods.map(p => <button key={p.id} className="nv-sku" onClick={() => go('produto', p.id)}>{p.sku || p.name}</button>)}
                   </div>
-                  <span style={{ fontSize: 13, lineHeight: 1.4, color: 'var(--mu)' }}>{b.desc}</span>
+                  <span className="nv-combo-d">{b.desc}</span>
                   <span className="nv-price" style={{ fontSize: 18 }}>{nvFmt(b.price)}<span className="nv-old">{nvFmt(b.full)}</span></span>
                   {b.out
-                    ? <button className="nv-btn2" style={{ height: 46, marginTop: 'auto', borderColor: 'rgba(255,196,107,.5)', color: 'var(--warn)', cursor: 'default' }} disabled>Item esgotado</button>
-                    : <button className="nv-btn" style={{ height: 46, fontSize: 14, marginTop: 'auto' }} onClick={() => addBundleToCart(b)}>Adicionar combo</button>}
+                    ? <button className="nv-btn2" style={{ height: 48, marginTop: 'auto', borderColor: 'rgba(255,196,107,.5)', color: 'var(--warn)', cursor: 'default' }} disabled>Item esgotado</button>
+                    : <button className="nv-btn" style={{ height: 48, fontSize: 15, marginTop: 'auto' }} onClick={() => addBundleToCart(b)}>Adicionar combo</button>}
                 </article>
               ))}
             </div>
@@ -239,8 +239,8 @@ function NovaLoja(P) {
             return (
               <article key={p.id} className={'nv-card' + (out ? ' out' : '')}>
                 <button className="nv-pic" onClick={() => go('produto', p.id)} aria-label={'Ver ' + p.name} tabIndex={-1}><NvProdImg p={p} eager={idx < 4} /></button>
-                <div className="nv-cbody" style={{ padding: '0 10px' }}>
-                  {out ? <span className="nv-tag" style={{ color: 'var(--warn)' }}>Lote esgotado</span> : p.badge && <span className="nv-tag">{p.badge.replace(/^[^\wÀ-ú]+\s*/, '')}</span>}
+                <div className="nv-cbody">
+                  {out ? <span className="nv-tag nv-tag-out">Lote esgotado</span> : (p.sku || p.badge) && <span className="nv-meta">{p.sku && <span className="nv-skut">{p.sku}</span>}{p.badge && <span className="nv-tag">{p.badge.replace(/^[^\wÀ-ú]+\s*/, '')}</span>}</span>}
                   <button className="nv-name" onClick={() => go('produto', p.id)}>{p.name}</button>
                   {priceLine(p)}
                 </div>
@@ -250,10 +250,10 @@ function NovaLoja(P) {
           })}
         </section>
         {cat === 'all' && !q.trim() && arts.length > 0 && (
-          <section className="nv-sec" style={{ marginTop: 18 }} aria-label="Artigos">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+          <section className="nv-sec" aria-label="Artigos">
+            <div className="nv-sechead">
               <h2 className="nv-h2">Artigos</h2>
-              {arts.length > 3 && <a href="#" onClick={e => { e.preventDefault(); go('artigos'); }} style={{ fontSize: 14, fontWeight: 600 }}>Ver todos</a>}
+              {arts.length > 3 && <a href="#" onClick={e => { e.preventDefault(); go('artigos'); }} style={{ fontSize: 14, fontWeight: 500 }}>Ver todos</a>}
             </div>
             {artList(arts.slice(0, 3))}
           </section>
@@ -638,7 +638,7 @@ function NovaLoja(P) {
       {header}
       {screen === 'loja' && <NvSorteio products={shop} go={go} />}
       {screen === 'loja' && <NvInstallBanner />}
-      {screen === 'loja' && <div className="nv-strip"><span>PIX com <b style={{ color: 'var(--ac)' }}>frete grátis</b></span><span>Envio rápido</span><span>Pureza ≥ 99%</span></div>}
+      {screen === 'loja' && <div className="nv-wrap"><div className="nv-strip"><span>PIX com <b>frete grátis</b></span><span>Envio rápido</span><span>Pureza ≥ 99%</span></div></div>}
       <div role="main">{body}</div>
       {footer}
       {cartBar}
