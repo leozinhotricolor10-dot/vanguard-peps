@@ -88,6 +88,8 @@ const NOVO_ADMIN_CSS = `
 .nvp-who small{font-size:12px;color:#a9bfcb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nvp-who code,.nvp-ph code{font-family:'Space Mono',monospace;color:#00e5c3;font-weight:700}
 .nvp-tot{font-family:'Space Mono',monospace;font-size:13px;font-weight:700;white-space:nowrap}
+.nvp-gtag{align-self:flex-start;margin:2px 0;padding:2px 8px;border-radius:8px;border:1px solid rgba(0,229,195,.35);background:rgba(0,229,195,.1);color:#5ff3dc;font-size:12px;font-weight:700;white-space:nowrap}
+.nvp-group .nvp-who small.nvp-items{white-space:normal}
 .nvp-pill{display:inline-block;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;white-space:nowrap}
 .nvp-st-pendente{background:rgba(255,107,53,.14);color:#ffb38f}
 .nvp-st-gerar_etiqueta{background:rgba(255,200,60,.14);color:#ffd166}

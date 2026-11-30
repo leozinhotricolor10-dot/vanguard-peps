@@ -89,6 +89,7 @@
             {etiquetaStep==='confirm' && etiquetaModal && <>
               <div style={{marginBottom:14,padding:'10px 14px',background:'rgba(0,229,195,0.05)',border:'1px solid rgba(0,229,195,0.2)',borderRadius:10,fontSize:'0.78rem'}}>
                 <div style={{color:'var(--accent)',fontWeight:700,marginBottom:4}}>{etiquetaModal.buyerName}</div>
+                {shipCount(etiquetaModal) > 1 && <div style={{color:'var(--text)',marginBottom:4}}>1 etiqueta para {etiquetaModal._group.length} pedidos: <span style={{fontFamily:"'Space Mono',monospace"}}>{etiquetaModal._group.map(o=>o._code||('#'+o.id)).join(', ')}</span></div>}
                 {(()=>{ const a = etiquetaModal._address || etiquetaModal.address || {}; return <>
                   <div style={{color:'var(--muted)'}}>{a.rua||'—'}, {a.numero||'s/n'} — {a.bairro||'—'}</div>
                   <div style={{color:'var(--muted)'}}>{a.cidade||'—'}/{a.estado||'—'} · CEP {a.cep||'—'}</div>

@@ -540,3 +540,42 @@
     const items = order._items && order._items.length > 0 ? order._items : [{ peptideId: order.peptideId, qty: order.qty || 1 }];
     return items.map(it => { const p2 = products.find(x => x.id === it.peptideId); return `${it.qty || 1}× ${p2 ? p2.name : (it.name || it.peptideId || '—')}`; });
   }
+  // ── Etiqueta única para o mesmo cliente ──
+  // Pedidos em "Gerar Etiqueta" do mesmo cliente (CPF; sem CPF, telefone) e do mesmo endereço (CEP + número + complemento)
+  // viram um grupo com UMA etiqueta, gravada em todos. No banco os pedidos continuam separados (código, pagamento, pontos).
+  // Motoboy (DDD 11) fica fora: não tem etiqueta. Em "Pendente Envio" o grupo é quem divide o mesmo me_order_id.
+  function shipKey(order) {
+    if (isMotoboyOrder(order)) return null;
+    const doc = (order._cpf || '').replace(/\D/g, '') || (order._phone || order.phone || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
+    const a = order._address || order.address || {};
+    const cep = String(a.cep || '').replace(/\D/g, '');
+    if (!doc || cep.length !== 8) return null;
+    const num = String(a.numero || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const comp = String(a.complemento || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+    return [doc, cep, num, comp].join('|');
+  }
+  // Junta a lista em grupos (ordem da 1ª aparição); quem não tem chave fica sozinho
+  function shipGroups(list, keyFn) {
+    const out = [], byKey = {};
+    list.forEach(o => {
+      const k = keyFn(o);
+      if (!k) { out.push([o]); return; }
+      if (!byKey[k]) { byKey[k] = []; out.push(byKey[k]); }
+      byKey[k].push(o);
+    });
+    return out;
+  }
+  function nvaShipUnits(list, filter) {
+    if (filter === 'gerar_etiqueta') return shipGroups(list, o => orderStage(o) === 'gerar_etiqueta' ? shipKey(o) : null);
+    if (filter === 'pendente_envio') return shipGroups(list, o => orderStage(o) === 'pendente_envio' && o.me_order_id ? 'me:' + o.me_order_id : null);
+    return list.map(o => [o]);
+  }
+  // Objeto que o modal da etiqueta recebe: dados de envio do 1º pedido + a lista do grupo
+  function shipGroupOrder(group) { return group.length > 1 ? { ...group[0], _group: group } : group[0]; }
+  function nvaGroupShipped(group) {
+    const codes = group.map(o => o._code || '#' + o.id).join(', ');
+    const rep = group[0];
+    const wa = rep._phone && waAuto ? '\n\nAbre o WhatsApp do cliente uma vez, citando todos os códigos.' : '';
+    if (!window.confirm(`${codes} · ${rep.buyerName || 'Cliente'}\n\nMarcar os ${group.length} pedidos como ENVIADO?${wa}`)) return;
+    markGroupShipped(group);
+  }

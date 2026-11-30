@@ -77,10 +77,10 @@
     const code = order._code || '';
     const total = order._total ? `R$ ${order._total.toLocaleString('pt-BR')}` : '';
     const msg = newStatus === 'pago'
-      ? `✅ *Olá, ${firstName}! Seu pagamento foi confirmado.*${code ? `\n\n📋 *Pedido:* ${code}` : ''}${total ? `\n💰 *Total:* ${total}` : ''}\n\nEstamos preparando seu pedido e avisaremos assim que for enviado. Qualquer dúvida, é só chamar!\n\n_Vanguard Peptides_ 🧬`
+      ? `✅ *Olá, ${firstName}! Seu pagamento foi confirmado.*${code ? `\n\n📋 *${code.includes(',') ? 'Pedidos' : 'Pedido'}:* ${code}` : ''}${total ? `\n💰 *Total:* ${total}` : ''}\n\nEstamos preparando seu pedido e avisaremos assim que for enviado. Qualquer dúvida, é só chamar!\n\n_Vanguard Peptides_ 🧬`
       : newStatus === 'enviado'
-      ? `📦 *Olá, ${firstName}! Seu pedido foi enviado!*${code ? `\n\n📋 *Pedido:* ${code}` : ''}${total ? `\n💰 *Total:* ${total}` : ''}${order.tracking_code ? `\n\n🔍 *Código de rastreio:*\n${order.tracking_code}\n\n📲 Acompanhe aqui: https://melhorrastreio.com.br/rastreio/${order.tracking_code}` : `\n\nPara acompanhar, acesse vanguardpep.com → 📦 PEDIDO${code ? ` e use o código *${code}*` : ''}.`}\n\nQualquer dúvida é só chamar! 🙏\n\n_Vanguard Peptides_ 🧬`
-      : `🎉 *Olá, ${firstName}! Seu pedido foi entregue!*${code ? `\n\n📋 *Pedido:* ${code}` : ''}\n\nEsperamos que você aproveite muito! Se tiver qualquer dúvida sobre o uso, estamos aqui para ajudar.\n\nObrigado pela confiança! 🙏\n\n_Vanguard Peptides_ 🧬`;
+      ? `📦 *Olá, ${firstName}! ${code.includes(',') ? 'Seus pedidos foram enviados!' : 'Seu pedido foi enviado!'}*${code ? `\n\n📋 *${code.includes(',') ? 'Pedidos' : 'Pedido'}:* ${code}` : ''}${total ? `\n💰 *Total:* ${total}` : ''}${order.tracking_code ? `\n\n🔍 *Código de rastreio:*\n${order.tracking_code}\n\n📲 Acompanhe aqui: https://melhorrastreio.com.br/rastreio/${order.tracking_code}` : `\n\nPara acompanhar, acesse vanguardpep.com → 📦 PEDIDO${code ? ` e use o código *${code}*` : ''}.`}\n\nQualquer dúvida é só chamar! 🙏\n\n_Vanguard Peptides_ 🧬`
+      : `🎉 *Olá, ${firstName}! Seu pedido foi entregue!*${code ? `\n\n📋 *${code.includes(',') ? 'Pedidos' : 'Pedido'}:* ${code}` : ''}\n\nEsperamos que você aproveite muito! Se tiver qualquer dúvida sobre o uso, estamos aqui para ajudar.\n\nObrigado pela confiança! 🙏\n\n_Vanguard Peptides_ 🧬`;
     window.open(`https://wa.me/${intlPhone}?text=${encodeURIComponent(msg)}`, '_blank');
   }
 
@@ -115,6 +115,30 @@
     if (newStatus === 'pago') awardPoints(order);
   }
 
+  // Grupo com etiqueta única: marca todos os pedidos pagos como enviados e abre o WhatsApp uma vez só
+  async function markGroupShipped(group) {
+    const ids = new Set(group.filter(o => (o.status || 'pendente') === 'pago').map(o => o.id));
+    if (!ids.size) return;
+    const targets = orders.filter(o => ids.has(o.id));
+    const codes = targets.map(o => o._code || '#' + o.id).join(', ');
+    const rep = targets[0] || group[0];
+    persistOrders(orders.map(o => ids.has(o.id) ? { ...o, status: 'enviado' } : o));
+    addNotif('status', `🔄 ${rep.buyerName || 'Pedido'} → enviado`, `${codes} marcados como enviado`, { orderId: rep.id });
+    if (sb) {
+      for (const id of ids) {
+        const { error } = await sb.from('orders').update({ status: 'enviado' }).eq('id', id);
+        if (error) {
+          console.warn('[Supabase] Order status error:', error.message);
+          showToast('Erro ao atualizar status. Revertendo...', 'error');
+          persistOrders(orders);
+          return;
+        }
+      }
+    }
+    const total = targets.reduce((s, o) => s + (parseFloat(o._total) || 0), 0);
+    if (waAuto) openStatusWhatsApp({ ...rep, status: 'enviado', _code: codes, _total: total, tracking_code: rep.tracking_code || targets.map(o => o.tracking_code).find(Boolean) });
+  }
+
   function persistOrders(o) { setOrders(o); saveOrders(o); }
 
   // Busca no Melhor Envios o código de rastreio de um pedido com etiqueta (o ME costuma liberar o código depois de gerar)
@@ -126,8 +150,11 @@
       const r = await callME(`/me/orders/${order.me_order_id}`, 'GET');
       const code = (r?.tracking || r?.self_tracking || '').trim();
       if (code) {
-        if (sb) await sb.from('orders').update({ tracking_code: code }).eq('id', order.id);
-        setOrders(prev => { const u = prev.map(o => o.id === order.id ? { ...o, tracking_code: code } : o); saveOrders(u); return u; });
+        // Etiqueta única de um grupo: o mesmo me_order_id em vários pedidos recebe o mesmo rastreio
+        const sameIds = orders.filter(o => o.id === order.id || (o.me_order_id && o.me_order_id === order.me_order_id)).map(o => o.id);
+        if (!sameIds.includes(order.id)) sameIds.push(order.id);
+        if (sb) for (const id of sameIds) await sb.from('orders').update({ tracking_code: code }).eq('id', id);
+        setOrders(prev => { const u = prev.map(o => sameIds.includes(o.id) ? { ...o, tracking_code: code } : o); saveOrders(u); return u; });
         setOrderDetail(d => d && d.id === order.id ? { ...d, tracking_code: code } : d);
         showToast('Rastreio vinculado: ' + code, 'success');
       } else if (!silent) showToast(r?.error ? 'Erro no Melhor Envios: ' + r.error : 'Melhor Envios ainda não liberou o código. Tente mais tarde.', r?.error ? 'error' : 'success');

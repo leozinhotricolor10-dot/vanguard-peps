@@ -225,9 +225,13 @@
                   }
 
                   // ── NORMAL PAGINATED VIEW ─────────────────────────────────
-                  const totalPages = Math.max(1, Math.ceil(filteredOrders.length / ADMIN_PAGE_SIZE));
+                  // /novo: em Gerar Etiqueta / Pendente Envio, pedidos do mesmo cliente e endereço viram um grupo (etiqueta única).
+                  // A paginação conta grupos para um grupo não ficar dividido entre páginas.
+                  const shipUnits = novoAdmin ? nvaShipUnits(filteredOrders, adminStatusFilter) : filteredOrders.map(o => [o]);
+                  const totalPages = Math.max(1, Math.ceil(shipUnits.length / ADMIN_PAGE_SIZE));
                   const safePage = Math.min(adminPage, totalPages);
-                  const pagedOrders = filteredOrders.slice((safePage-1)*ADMIN_PAGE_SIZE, safePage*ADMIN_PAGE_SIZE);
+                  const pagedUnits = shipUnits.slice((safePage-1)*ADMIN_PAGE_SIZE, safePage*ADMIN_PAGE_SIZE);
+                  const pagedOrders = pagedUnits.flat();
                   return (<>
                 {novoAdmin ? (() => {
                   // /novo: cards no celular, linhas + painel de detalhe no desktop largo
@@ -243,7 +247,41 @@
                         {pagedOrders.length === 0 && (
                           <div className="nvp-empty">{adminSearch ? `Nenhum pedido encontrado para "${adminSearch}"` : 'Nenhum pedido nesta categoria'}</div>
                         )}
-                        {pagedOrders.map(order => {
+                        {pagedUnits.map(unit => {
+                          if (unit.length > 1) {
+                            // Grupo do mesmo cliente: um card, uma etiqueta, "enviado" marca todos
+                            const rep = unit[0];
+                            const n = unit.length;
+                            const gTot = unit.reduce((s, o) => s + (parseFloat(o._total) || 0), 0);
+                            const needsLabel = unit.every(o => orderStage(o) === 'gerar_etiqueta');
+                            const gOn = sel && unit.some(o => o.id === sel.id);
+                            const gTrack = unit.map(o => o.tracking_code).find(Boolean);
+                            return (
+                              <div key={'g' + unit.map(o => o.id).join('-')} className={'nvp-row nvp-group' + (gOn ? ' on' : '') + (NVA_ALERT.includes(orderStage(rep)) ? ' nvp-alert' : '')}>
+                                <button className="nvp-head" onClick={() => pick(rep)} aria-label={`Abrir pedidos de ${rep.buyerName || 'cliente'} (${n} pedidos)`}>
+                                  <span className="nvp-who">
+                                    <b>{rep.buyerName || 'Cliente'}</b>
+                                    <span className="nvp-gtag">{n} pedidos · enviar juntos</span>
+                                    {unit.map(o => <small key={o.id} className="nvp-items"><code>{o._code || '#' + o.id}</code> · {nvFmt(parseFloat(o._total) || 0)} · {nvaItemsText(o).join(' · ')}</small>)}
+                                  </span>
+                                  <span className="nvp-tot">{nvFmt(gTot)}</span>
+                                  <span className="nvp-stc">{pill(rep)}</span>
+                                </button>
+                                <div className="nvp-acts">
+                                  {needsLabel
+                                    ? <button className="nvp-next primary" onClick={() => gerarEtiqueta(shipGroupOrder(unit))}>Gerar 1 etiqueta ({n} pedidos)</button>
+                                    : <button className="nvp-next primary" onClick={() => nvaGroupShipped(unit)}>Marcar {n} como enviados</button>}
+                                  <div className="nvp-sec">
+                                    {needsLabel && <button onClick={() => nvaGroupShipped(unit)}>Marcar {n} como enviados</button>}
+                                    {gTrack && <button onClick={() => sendTrackingWhatsApp({ ...rep, _code: unit.map(o => o._code || '#' + o.id).join(', '), tracking_code: gTrack })}>Enviar rastreio</button>}
+                                    {rep._phone && <button onClick={() => nvaWhats(rep)}>WhatsApp</button>}
+                                    {unit.map(o => <button key={o.id} onClick={() => setOrderDetail(o)}>Ver {o._code || '#' + o.id}</button>)}
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          }
+                          const order = unit[0];
                           const { main, sec } = nvaSteps(order);
                           const items = nvaItemsText(order);
                           const tot = parseFloat(order._total) || 0;
