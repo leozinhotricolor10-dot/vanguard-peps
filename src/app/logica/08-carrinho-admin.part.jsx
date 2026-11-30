@@ -512,7 +512,13 @@
     } else if (st === 'pago' && isMotoboyOrder(order)) {
       main = { label: 'Marcar como enviado', run: () => nvaAdvance(order), primary: true };
     } else if (st === 'pago' && !order.label_url) {
-      main = { label: 'Gerar etiqueta', run: () => gerarEtiqueta(order), primary: true };
+      const src = shipLabelSource(order);
+      const n = shipSiblings(order).length;
+      const gen = { label: n > 1 ? `Gerar 1 etiqueta (${n} pedidos)` : 'Gerar etiqueta', run: () => gerarEtiqueta(order), primary: true };
+      const link = src && { label: `Vincular à etiqueta de ${src._code || '#' + src.id}`, run: () => linkToLabel(order, src), primary: true };
+      // Irmão do mesmo cliente/endereço já tem etiqueta e ainda não saiu: o normal é ir no mesmo pacote
+      if (link && src.status === 'pago') { main = link; sec.push({ label: 'Gerar etiqueta nova', run: gen.run }); }
+      else { main = gen; if (link) sec.push({ ...link, primary: false }); }
       sec.push({ label: 'Marcar como enviado', run: () => nvaAdvance(order) });
     } else if (st === 'pago') {
       main = { label: 'Marcar como enviado', run: () => nvaAdvance(order), primary: true };
@@ -569,6 +575,39 @@
     if (filter === 'gerar_etiqueta') return shipGroups(list, o => orderStage(o) === 'gerar_etiqueta' ? shipKey(o) : null);
     if (filter === 'pendente_envio') return shipGroups(list, o => orderStage(o) === 'pendente_envio' && o.me_order_id ? 'me:' + o.me_order_id : null);
     return list.map(o => [o]);
+  }
+  // Pedidos que vão na mesma etiqueta que este (inclui ele): mesmo cliente + endereço, todos em "Gerar Etiqueta"
+  function shipSiblings(order) {
+    if (!order || orderStage(order) !== 'gerar_etiqueta') return [order];
+    const k = shipKey(order);
+    if (!k) return [order];
+    const list = orders.filter(o => (!sb || o._supabase) && orderStage(o) === 'gerar_etiqueta' && shipKey(o) === k);
+    return list.some(o => o.id === order.id) ? list : [order, ...list];
+  }
+  // Pedido do mesmo cliente + endereço que já tem etiqueta (pago ou enviado, criado até 10 dias de diferença):
+  // permite vincular sem gerar etiqueta nova (conserta grupo em que a etiqueta só foi gravada num pedido)
+  function shipLabelSource(order) {
+    if (!order || orderStage(order) !== 'gerar_etiqueta') return null;
+    const k = shipKey(order);
+    if (!k) return null;
+    const t = new Date(order.createdAt).getTime();
+    const near = o => { const d = Math.abs(new Date(o.createdAt).getTime() - t); return isNaN(d) || d <= 10 * 864e5; };
+    const cands = orders.filter(o => o.id !== order.id && o.me_order_id && o.label_url && ['pago', 'enviado'].includes(o.status) && shipKey(o) === k && near(o));
+    return cands.find(o => o.status === 'pago') || cands[0] || null;
+  }
+  async function linkToLabel(order, src) {
+    const code = order._code || '#' + order.id, scode = src._code || '#' + src.id;
+    if (!window.confirm(`${code} · ${order.buyerName || 'Cliente'}\n\nVincular à etiqueta de ${scode}${src.tracking_code ? ' (rastreio ' + src.tracking_code + ')' : ''}?\n\nNão gera etiqueta nova nem cobra frete: este pedido vai no MESMO pacote de ${scode}. Só confirme se os itens vão juntos.`)) return;
+    const patch = { me_order_id: src.me_order_id, tracking_code: src.tracking_code || '', label_url: src.label_url };
+    if (sb) {
+      try {
+        const { error } = await sb.from('orders').update(patch).eq('id', order.id);
+        if (error) { showToast(`Erro ao vincular ${code}: ${error.message}`, 'error'); return; }
+      } catch (err) { showToast(`Erro ao vincular ${code}: ${err.message}`, 'error'); return; }
+    }
+    setOrders(prev => { const u = prev.map(o => o.id === order.id ? { ...o, ...patch } : o); saveOrders(u); return u; });
+    setOrderDetail(d => d && d.id === order.id ? { ...d, ...patch } : d);
+    showToast(`${code} vinculado à etiqueta de ${scode}`, 'success');
   }
   // Objeto que o modal da etiqueta recebe: dados de envio do 1º pedido + a lista do grupo
   function shipGroupOrder(group) { return group.length > 1 ? { ...group[0], _group: group } : group[0]; }

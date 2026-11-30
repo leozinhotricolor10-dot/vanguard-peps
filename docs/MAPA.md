@@ -22,12 +22,12 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/novo/loja.jsx` | 667 | 43 |
 | `src/app/logica/01-estado-rotas.part.jsx` | 339 | 24 |
 | `src/app/logica/02-notificacoes-status.part.jsx` | 187 | 11 |
-| `src/app/logica/03-melhor-envios-cambio.part.jsx` | 290 | 18 |
+| `src/app/logica/03-melhor-envios-cambio.part.jsx` | 304 | 20 |
 | `src/app/logica/04-supabase-sync.part.jsx` | 376 | 20 |
 | `src/app/logica/05-checkout.part.jsx` | 199 | 10 |
 | `src/app/logica/06-pedido-manual.part.jsx` | 315 | 17 |
 | `src/app/logica/07-precos-pontos-preorders.part.jsx` | 328 | 15 |
-| `src/app/logica/08-carrinho-admin.part.jsx` | 581 | 31 |
+| `src/app/logica/08-carrinho-admin.part.jsx` | 620 | 34 |
 | `src/app/render/00-casca-portal-manual.part.jsx` | 282 | 22 |
 | `src/app/render/02-admin/00-cabecalho.part.jsx` | 118 | 11 |
 | `src/app/render/02-admin/01-pedidos.part.jsx` | 475 | 41 |
@@ -50,11 +50,11 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/app/render/04-modais/02-pedido-manual.part.jsx` | 163 | 17 |
 | `src/app/render/04-modais/04-legal.part.jsx` | 39 | 5 |
 | `src/app/render/04-modais/05-pix.part.jsx` | 65 | 5 |
-| `src/app/render/04-modais/06-etiqueta.part.jsx` | 189 | 22 |
+| `src/app/render/04-modais/06-etiqueta.part.jsx` | 190 | 22 |
 | `src/app/render/04-modais/08-cotacao.part.jsx` | 3 | 1 |
 | `src/app/render/05-rodape-fim.part.jsx` | 38 | 2 |
 | `src/main.jsx` | 3 | 0 |
-| **total** | **11153** | |
+| **total** | **11207** | |
 
 ## Conteúdo (nome:linha)
 
@@ -107,7 +107,7 @@ parseHash:7 · setView:24 · toastTimerRef:63 · adminLockRef:68 · adminPwRef:6
 addNotif:7 · markAllRead:18 · clearNotifs:22 · timeAgo:24 · loadArticles:32 · persistArticles:34 · statusLabel:36 · setOrderStatus:46 · markExtraviado:62 · openStatusWhatsApp:71 · isMotoboyOrder:88 · cycleStatus:93 · markGroupShipped:119 · persistOrders:142 · fetchTrackingFromME:146 · saveTrackingManual:168 · sendTrackingWhatsApp:178
 
 ### `src/app/logica/03-melhor-envios-cambio.part.jsx` — lógica 3/8: Melhor Envios (frete, etiqueta), limpar pedidos, busca de pedidos, câmbio
-ME_PROXY:2 · BR_STATE_MAP:4 · normUF:5 · callME:7 · calcularFrete:42 · shipCount:67 · gerarEtiqueta:69 · confirmarEtiqueta:104 · saveMeSettings:174 · clearAllOrders:207 · persistProducts:236 · persistStock:237 · searchOrders:240 · fetchCambio:265
+ME_PROXY:2 · BR_STATE_MAP:4 · normUF:5 · callME:7 · calcularFrete:42 · shipCount:67 · gerarEtiqueta:69 · confirmarEtiqueta:107 · saveMeSettings:188 · clearAllOrders:221 · persistProducts:250 · persistStock:251 · searchOrders:254 · fetchCambio:279
 
 ### `src/app/logica/04-supabase-sync.part.jsx` — lógica 4/8: Supabase (produtos, estoque, clientes, cupons, despesas, importações, pedidos) + realtime
 fetchOrdersFromSupabase:205 · fetchPreordersFromSupabase:250 · loadPublicSnapshot:272
@@ -122,7 +122,7 @@ pastCustomers:3 · fillManualFromCustomer:16 · releaseOrderStock:30 · reserveO
 effectivePrice:2 · persistCoupons:8 · persistCustomers:9 · awardPoints:11 · _checkPointsReq:33 · checkPoints:34 · applyCouponCode:61 · generateToken:77 · savePreorder:83 · removePreorder:145 · persistPreorders:153 · availableStock:176 · inStockPublic:224 · notifyPreorder:235 · sendReminder:256 · checkPreorderExpiry:271 · cancelPreorderByToken:292 · reducePreorderQty:297 · showToast:306 · saveName:312 · handleWelcomeConfirm:314 · handleNameConfirm:322
 
 ### `src/app/logica/08-carrinho-admin.part.jsx` — lógica 8/8: carrinho, combos/packs, login admin, totais, helpers do admin novo (nva*)
-myOrders:3 · myTotal:4 · bundleInfo:7 · addBundleToCart:14 · openModal:51 · addPackToCart:57 · quickAdd:80 · versionTap:101 · handleAddToCart:109 · updateQtyInCart:151 · removeFromCart:216 · openSenderPool:240 · handleAdminUnlock:245 · submitAdminPassword:255 · adminRemove:305 · copyWhatsApp:330 · adminDateOf:357 · adminMonthKeyOf:368 · adminMonthLabel:373 · adminMonthKey:374 · inAdminMonth:380 · shipDateOf:382 · adminMonthOptions:384 · amOrders:396 · amPreorders:397 · amDespesas:398 · amImportHistory:399 · amShippingCosts:400 · totalRevenue:408 · totalUnits:412 · totalBuyers:413 · peptideCartQty:421 · nvaPick:458 · NVA_ST:472 · orderStage:475 · orderSteps:483 · NVA_NEXT:486 · nvaAdvance:487 · nvaWhats:494 · nvaRemove:500 · nvaSteps:505 · nvaWhen:529 · nvaItemsText:539 · shipKey:547 · shipGroups:558 · nvaShipUnits:568 · shipGroupOrder:574 · nvaGroupShipped:575
+myOrders:3 · myTotal:4 · bundleInfo:7 · addBundleToCart:14 · openModal:51 · addPackToCart:57 · quickAdd:80 · versionTap:101 · handleAddToCart:109 · updateQtyInCart:151 · removeFromCart:216 · openSenderPool:240 · handleAdminUnlock:245 · submitAdminPassword:255 · adminRemove:305 · copyWhatsApp:330 · adminDateOf:357 · adminMonthKeyOf:368 · adminMonthLabel:373 · adminMonthKey:374 · inAdminMonth:380 · shipDateOf:382 · adminMonthOptions:384 · amOrders:396 · amPreorders:397 · amDespesas:398 · amImportHistory:399 · amShippingCosts:400 · totalRevenue:408 · totalUnits:412 · totalBuyers:413 · peptideCartQty:421 · nvaPick:458 · NVA_ST:472 · orderStage:475 · orderSteps:483 · NVA_NEXT:486 · nvaAdvance:487 · nvaWhats:494 · nvaRemove:500 · nvaSteps:505 · nvaWhen:535 · nvaItemsText:545 · shipKey:553 · shipGroups:564 · nvaShipUnits:574 · shipSiblings:580 · shipLabelSource:589 · linkToLabel:598 · shipGroupOrder:613 · nvaGroupShipped:614
 
 ### `src/app/render/00-casca-portal-manual.part.jsx` — render: return(, toast, casca do layout novo (NovaLoja/NovaAdminShell, tag de versão), portal de pré-order, formulário de pedido manual, nav do cadeado do admin (tag de versão), abre .app/main do admin
 ── CUSTOMER PORTAL ──:24 · ── MANUAL ORDER VIEW ──:39 · Produtos:138 · Dados pessoais:165 · Endereço:178 · Pagamento:196 · Observações:212 · Resumo:218 · NAV:261
@@ -191,7 +191,7 @@ LEGAL MODAL:2
 PIX MODAL:2 · Info do pedido:8 · Passo 1 — gerar no DominiPay:17 · Passo 2 — colar código e enviar:23
 
 ### `src/app/render/04-modais/06-etiqueta.part.jsx` — render modais: etiqueta Melhor Envios
-ETIQUETA MODAL:2 · STEP: settings / pool manager:18 · STEP: select service:52 · STEP: confirm:88 · STEP: loading:162 · STEP: done:165 · STEP: error:176
+ETIQUETA MODAL:2 · STEP: settings / pool manager:18 · STEP: select service:52 · STEP: confirm:88 · STEP: loading:162 · STEP: done:165 · STEP: error:177
 
 ### `src/app/render/04-modais/08-cotacao.part.jsx` — render modais: cotação para cliente (aba Pedidos do admin, componente CotacaoModal em src/novo/cotacao-admin.jsx)
 COTAÇÃO MODAL:2

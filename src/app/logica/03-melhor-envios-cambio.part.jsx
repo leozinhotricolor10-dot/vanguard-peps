@@ -67,6 +67,9 @@
   function shipCount(order) { return order && Array.isArray(order._group) && order._group.length > 1 ? order._group.length : 1; }
 
   async function gerarEtiqueta(order) {
+    // Qualquer botão "Gerar etiqueta" (card, painel lateral, detalhe, lista antiga) de um pedido que tem irmãos
+    // no mesmo grupo (mesmo cliente + endereço, todos ainda sem etiqueta) gera UMA etiqueta para o grupo inteiro.
+    if (order && !order._group && !order._poolOnly) { const sibs = shipSiblings(order); if (sibs.length > 1) order = shipGroupOrder(sibs); }
     // Pick random sender from pool; fall back to meSettings if pool empty
     const fallback = meSettings && (isSandbox ? isTestSender(meSettings) : !isTestSender(meSettings)) ? [meSettings] : [];
     const pool = activePool.length ? activePool : fallback;
@@ -148,14 +151,20 @@
       }
       const shippingCost = service.price ? parseFloat(service.price) : 0;
       const labelStr = typeof labelUrl === 'string' ? labelUrl : '';
-      // Mesma etiqueta (me_order_id, rastreio, URL) gravada em todos os pedidos do grupo
-      if (sb) for (const o of group) await sb.from('orders').update({ me_order_id: meOrderId, tracking_code: trackCode, label_url: labelStr }).eq('id', o.id);
+      // Mesma etiqueta (me_order_id, rastreio, URL) gravada em todos os pedidos do grupo; erro em qualquer um aparece
+      const patch = { me_order_id: meOrderId, tracking_code: trackCode, label_url: labelStr };
+      const failed = [];
+      if (sb) for (const o of group) {
+        try { const { error } = await sb.from('orders').update(patch).eq('id', o.id); if (error) failed.push({ o, msg: error.message }); }
+        catch (err) { failed.push({ o, msg: err.message }); }
+      }
       // Frete dividido igualmente entre os pedidos (centavos que sobram ficam no 1º), para o total do financeiro não duplicar
       const share = Math.floor(shippingCost * 100 / nShip) / 100;
       const costOf = i => i === 0 ? Math.round((shippingCost - share * (nShip - 1)) * 100) / 100 : share;
-      const idx = {}; group.forEach((o, i) => { idx[o.id] = i; });
-      const updated = orders.map(o => o.id in idx ? { ...o, me_order_id: meOrderId, tracking_code: trackCode, label_url: labelStr, shipping_cost: costOf(idx[o.id]) } : o);
-      persistOrders(updated);
+      // Só marca no estado local quem foi gravado no banco (quem falhou continua em "Gerar Etiqueta", como no banco)
+      const idx = {}; group.forEach((o, i) => { if (!failed.some(f => f.o.id === o.id)) idx[o.id] = i; });
+      // Estado atual (não o da hora do clique): o recarregamento periódico pode ter trocado a lista no meio das chamadas
+      setOrders(prev => { const u = prev.map(o => o.id in idx ? { ...o, ...patch, shipping_cost: costOf(idx[o.id]) } : o); saveOrders(u); return u; });
       // Registrar custo de envio para financeiro
       if (shippingCost > 0) {
         const sc = { ...shippingCosts };
@@ -163,7 +172,12 @@
         persistShippingCosts(sc);
       }
 
-      setEtiquetaResult({ meOrderId, trackCode, labelUrl: typeof labelUrl === 'string' ? labelUrl : '' });
+      const failTxt = failed.map(f => `${f.o._code || '#' + f.o.id} (${f.msg})`).join(' · ');
+      const warn = !failed.length ? ''
+        : failed.length < nShip ? `Etiqueta gerada, mas não foi gravada em: ${failTxt}. NÃO gere outra: nesse pedido use "Vincular à etiqueta".`
+        : `Etiqueta gerada no Melhor Envios (rastreio ${trackCode || '—'}, envio ${meOrderId}), mas não foi gravada no pedido: ${failTxt}. NÃO gere outra; anote estes dados.`;
+      if (warn) showToast('Etiqueta não gravada em todos os pedidos — veja o aviso', 'error');
+      setEtiquetaResult({ meOrderId, trackCode, labelUrl: labelStr, warn });
       setEtiquetaStep('done');
     } catch(e) {
       setEtiquetaError(e.message);
