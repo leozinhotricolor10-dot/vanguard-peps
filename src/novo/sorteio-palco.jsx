@@ -20,11 +20,15 @@ background:radial-gradient(70% 60% at 50% 0,rgba(0,229,195,.22),transparent 60%)
 .sp-prize{font-size:clamp(16px,2.6vw,32px);color:#a9bfcb;margin-bottom:18px}
 .sp-prize b{color:#00e5c3}
 .sp-body{display:flex;align-items:center;justify-content:center;gap:clamp(20px,4vw,56px);width:100%;max-width:1700px;flex:0 1 auto;min-height:0}
-.sp-img{flex:0 0 auto;height:min(56vh,640px,43vw);max-width:40vw;aspect-ratio:1000/1094;border-radius:18px;box-shadow:0 0 60px rgba(0,229,195,.3),0 20px 60px rgba(0,0,0,.6);border:1px solid rgba(0,229,195,.35);object-fit:cover}
+.sp-img{flex:0 0 auto;height:min(56vh,640px,34vw);aspect-ratio:1000/1094;border-radius:18px;box-shadow:0 0 60px rgba(0,229,195,.3),0 20px 60px rgba(0,0,0,.6);border:1px solid rgba(0,229,195,.35);object-fit:cover}
+.sp-list{flex:0 0 clamp(150px,18vw,280px);height:min(56vh,640px);display:flex;flex-direction:column;box-sizing:border-box;border-radius:18px;border:1px solid rgba(0,229,195,.35);background:rgba(5,10,14,.6);overflow:hidden;text-align:left}
+.sp-list h3{margin:0;padding:14px 16px;font-family:'Space Mono',monospace;font-size:clamp(12px,1.3vw,16px);font-weight:700;color:#00e5c3;border-bottom:1px solid rgba(0,229,195,.2)}
+.sp-list ul{flex:1 1 auto;min-height:0;margin:0;padding:8px 16px;list-style:none;overflow-y:auto;font-size:clamp(14px,1.5vw,20px);line-height:1.7;scrollbar-width:thin;scrollbar-color:rgba(0,229,195,.5) transparent}
+.sp-list li{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .sp-main{container-type:inline-size;flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-width:0}
 .sp-count{font-family:'Space Mono',monospace;font-size:clamp(14px,2vw,22px);color:#a9bfcb}
 .sp-count b{color:#00e5c3;font-size:1.6em}
-.sp-btn{padding:clamp(16px,2.4vw,26px) clamp(40px,7vw,96px);font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(24px,4vw,46px);letter-spacing:3px;border:none;border-radius:60px;cursor:pointer;color:#001a16;
+.sp-btn{max-width:100%;padding:clamp(16px,2.4vw,26px) clamp(20px,11cqw,96px);font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(22px,8cqw,46px);letter-spacing:3px;border:none;border-radius:60px;cursor:pointer;color:#001a16;
 background:linear-gradient(135deg,#00e5c3,#7dffe9);box-shadow:0 0 50px rgba(0,229,195,.55);animation:spPulse 1.8s ease-in-out infinite}
 .sp-btn:disabled{opacity:.4;animation:none;cursor:not-allowed}
 .sp-btn2{padding:12px 22px;border-radius:40px;border:1px solid rgba(0,229,195,.5);background:transparent;color:#e2eaf0;font-size:16px;cursor:pointer}
@@ -40,7 +44,7 @@ background:linear-gradient(135deg,#00e5c3,#7dffe9);box-shadow:0 0 50px rgba(0,22
 @keyframes spTick{to{transform:translateX(-100%)}}
 .sp-conf{position:absolute;top:-20px;width:10px;height:16px;opacity:.95;animation:spFall linear forwards;z-index:2;pointer-events:none}
 @keyframes spFall{to{transform:translateY(110vh) rotate(720deg)}}
-@media (max-width:760px){.sp{padding:56px 16px 56px}.sp-body{flex-direction:column;gap:16px}.sp-img{height:24vh;max-width:60vw}.sp-main{flex:0 0 auto;width:100%}.sp-btn{letter-spacing:1px}}
+@media (max-width:760px){.sp{padding:56px 16px 56px}.sp-body{flex-direction:column;gap:16px}.sp-img{height:min(24vh,60vw)}.sp-list{flex:0 1 auto;width:100%;height:auto;max-height:20vh}.sp-main{flex:0 0 auto;width:100%}.sp-btn{letter-spacing:1px}}
 @media (prefers-reduced-motion:reduce){.sp-btn,.sp-win,.sp-count-n{animation:none}}
 `;
 
@@ -59,6 +63,7 @@ function SorteioPalco({ nomes, tickets, qtd, mes, onSortear, onSair }) {
   const [confete, setConfete] = React.useState(0);
   const timers = React.useRef([]);
   const mascarados = React.useMemo(() => nomes.map(sorteioNomePalco), [nomes]);
+  const listaNomes = React.useMemo(() => [...mascarados].sort((a, b) => a.localeCompare(b, 'pt-BR')), [mascarados]); // alfabética: não revela ordem por tickets
   const limpa = () => { timers.current.forEach(clearTimeout); timers.current = []; };
   const agenda = (fn, ms) => { timers.current.push(setTimeout(fn, ms)); };
   React.useEffect(() => () => limpa(), []);
@@ -130,6 +135,10 @@ function SorteioPalco({ nomes, tickets, qtd, mes, onSortear, onSair }) {
             </div>
           </>}
         </div>
+        {listaNomes.length > 0 && <div className="sp-list">
+          <h3>Participantes ({listaNomes.length})</h3>
+          <ul tabIndex={0} aria-label="Lista de participantes">{listaNomes.map((n, i) => <li key={i}>{n}</li>)}</ul>
+        </div>}
       </div>
       {nomes.length > 0 && <div className="sp-tick" aria-hidden="true"><span className="sp-tick-in" style={{ '--d': Math.max(30, mascarados.length * 2.5) + 's' }}>{mascarados.join('   ✦   ')}</span></div>}
     </div>
