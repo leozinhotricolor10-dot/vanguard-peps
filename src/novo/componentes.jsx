@@ -152,11 +152,11 @@ function NvInstallBanner() {
 
 // ── Banner de campanha (sorteio) — para trocar/encerrar edite só estas constantes ──
 const SORTEIO = {
-  id: 'sorteio-ghkcu-2026-10',            // muda a cada campanha (reabre o banner p/ quem fechou)
-  img: '/assets/sorteio-ghkcu.webp', w: 800, h: 1200,
-  sku: 'CU50',                            // produto aberto ao clicar
-  ate: '2026-10-31T23:59:00-03:00',       // fim da vigência (horário de Brasília)
-  alt: 'Sorteio da Vanguard Labs: 2 vials de GHK-Cu 50mg para nossos clientes. Participa quem comprou nos últimos 30 dias e quem comprar até o final do mês.',
+  id: 'sorteio-rt60-2026-12',             // muda a cada campanha (reabre o banner p/ quem fechou)
+  img: '/assets/sorteio-rt60.webp', w: 1000, h: 1094,
+  sku: 'RT60',                            // produto aberto ao clicar
+  ate: '2026-12-31T23:59:59-03:00',       // fim da vigência (horário de Brasília)
+  alt: 'Sorteio da Vanguard: Retatrutida 60 mg. A cada R$ 200,00 em compras, você ganha 1 ticket. Sorteio mensal, tickets ilimitados, mínimo de 15 participantes.',
 };
 function NvSorteio({ products, go }) {
   const KEY = 'vg-sorteio-' + SORTEIO.id;
@@ -168,20 +168,20 @@ function NvSorteio({ products, go }) {
   const open = () => { if (prod) go('produto', prod.id); };
   const dismiss = () => { setGone(true); try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {} };
   return (
-    <div className="nv-wrap"><div className="nv-sorteio" role="region" aria-label="Sorteio de GHK-Cu 50mg">
+    <div className="nv-wrap"><div className="nv-sorteio" role="region" aria-label="Sorteio de Retatrutida 60 mg">
       <button className="nv-sorteio-x" onClick={dismiss} aria-label="Fechar banner do sorteio">×</button>
-      <button className="nv-sorteio-img" onClick={open} aria-label="Ver GHK-Cu 50mg" disabled={!prod}>
+      <button className="nv-sorteio-img" onClick={open} aria-label="Ver Retatrutida 60 mg" disabled={!prod}>
         <img src={SORTEIO.img} width={SORTEIO.w} height={SORTEIO.h} alt={SORTEIO.alt} loading="eager" decoding="async" />
       </button>
       <div className="nv-sorteio-t">
-        <span className="nv-sorteio-tag">Sorteio</span>
-        <h2>2 vials de GHK-Cu 50mg para nossos clientes</h2>
+        <span className="nv-sorteio-tag">Sorteio mensal</span>
+        <h2>Retatrutida 60 mg</h2>
         <ul>
-          <li>Quem comprou com a gente <b>nos últimos 30 dias</b></li>
-          <li>Quem comprar <b>até o final do mês</b></li>
+          <li>A cada <b>R$ 200,00 em compras</b>, você ganha <b>1 ticket</b></li>
+          <li><b>Tickets ilimitados</b></li>
+          <li>Mínimo de <b>15 participantes</b></li>
         </ul>
-        <p>Participação automática, sem cadastro.</p>
-        {prod && <button className="nv-btn" onClick={open}>Ver GHK-Cu 50mg</button>}
+        {prod && <button className="nv-btn" onClick={open}>Ver Retatrutida 60 mg</button>}
       </div>
     </div></div>
   );
