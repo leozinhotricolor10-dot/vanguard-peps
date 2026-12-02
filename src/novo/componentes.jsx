@@ -155,7 +155,7 @@ const SORTEIO = {
   id: 'sorteio-rt60-2026-12',             // muda a cada campanha (reabre o banner p/ quem fechou)
   img: '/assets/sorteio-rt60.webp', w: 1000, h: 1094,
   sku: 'RT60',                            // produto aberto ao clicar
-  ate: '2026-10-31T23:59:00-03:00',       // fim da vigência (horário de Brasília)
+  ate: '2026-12-31T23:59:59-03:00',       // fim da vigência (horário de Brasília)
   alt: 'Sorteio da Vanguard: Retatrutida 60 mg. A cada R$ 200,00 em compras, você ganha 1 ticket. Sorteio mensal, tickets ilimitados, mínimo de 15 participantes.',
 };
 function NvSorteio({ products, go }) {
