@@ -121,6 +121,14 @@ function orderItemsSubtotal(o, products) {
 }
 // Total = subtotal − cupom − combo − pontos − desconto manual (nunca abaixo de 0) + frete.
 // Mesma conta do create-order (itens após descontos, depois o frete).
+// Desconto manual em R$ a partir de valor + modo ('%' ou 'R$'). % incide sobre o subtotal dos itens (mesma base da cotação),
+// 0–100, arredondado em centavos; nunca passa do subtotal.
+function manualDiscountFrom(subtotal, val, mode) {
+  const sub = Math.max(0, Number(subtotal) || 0);
+  let v = Math.max(0, parseFloat(String(val == null ? '' : val).replace(',', '.')) || 0);
+  if (mode === '%') v = sub * Math.min(v, 100) / 100;
+  return Math.round(Math.min(v, sub) * 100) / 100;
+}
 function orderTotalWith(subtotal, freight, d, manual) {
   const dd = d || {};
   const items = Math.max(0, (Number(subtotal) || 0) - (dd.coupon || 0) - (dd.bundle || 0) - (dd.points || 0) - (Number(manual) || 0));

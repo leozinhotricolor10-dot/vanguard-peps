@@ -191,6 +191,16 @@
           aviso = `Pedido ${data.code} criado com R$ ${Number(data.validatedTotal).toLocaleString('pt-BR')}: a tabela ficou abaixo da cotação (R$ ${alvo.toLocaleString('pt-BR')}), então não há desconto a aplicar`;
         }
         cotacaoMarcarPedido(q.id, data.code);
+      } else {
+        // Desconto manual digitado no formulário (% ou R$): % sobre o subtotal dos itens que o servidor validou
+        const disc = manualDiscountFrom(data.validatedSubtotal, manualOrder.discVal, manualOrder.discMode === 'R$' ? 'R$' : '%');
+        if (disc > 0) {
+          const dd = { coupon: Number(data.couponDiscount) || 0, bundle: Number(data.bundleDiscount) || 0, points: Number(data.pointsDiscount) || 0 };
+          const newTotal = orderTotalWith(data.validatedSubtotal, data.freight, dd, disc);
+          let error = null;
+          try { ({ error } = await sb.from('orders').update({ manual_discount: disc, total: newTotal }).eq('id', data.orderId)); } catch (e) { error = e; }
+          if (error) aviso = `Pedido ${data.code} criado, mas o desconto manual (R$ ${disc.toLocaleString('pt-BR')}) não foi salvo — aplique em "Desconto manual" no pedido`;
+        }
       }
       if (aviso) showToast(aviso, 'error');
       else showToast('Pedido manual criado ✓ ' + data.code,'success');

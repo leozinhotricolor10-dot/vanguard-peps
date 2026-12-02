@@ -133,6 +133,25 @@
               <div style={{fontSize:'0.64rem',color:'var(--muted)',marginTop:4}}>Frete e total finais são calculados no servidor ao salvar (PIX = frete grátis).</div>
             </div>
 
+            {!manualOrder.quote && (()=>{
+              const dMode = manualOrder.discMode === 'R$' ? 'R$' : '%';
+              const dv = manualDiscountFrom(subtotal, manualOrder.discVal, dMode);
+              return (
+                <div style={{marginBottom:14}}>
+                  <label style={lSt}>🏷️ Desconto manual (opcional)</label>
+                  <div style={{display:'flex',gap:6}}>
+                    <input style={{...iSt,flex:1}} type="number" min="0" max={dMode==='%'?100:undefined} step="0.01" inputMode="decimal" value={manualOrder.discVal||''} onChange={e=>upd('discVal',e.target.value)} placeholder={dMode==='%'?'ex: 10':'ex: 30'} />
+                    <div style={{display:'flex',border:'1px solid var(--border)',borderRadius:7,overflow:'hidden',flexShrink:0}}>
+                      {['%','R$'].map(m=>(
+                        <button key={m} onClick={()=>upd('discMode',m)} style={{padding:'0 12px',border:'none',cursor:'pointer',fontFamily:"'Space Mono',monospace",fontWeight:700,fontSize:'0.75rem',background:dMode===m?'var(--accent)':'transparent',color:dMode===m?'#000':'var(--muted)'}}>{m}</button>
+                      ))}
+                    </div>
+                  </div>
+                  {dv > 0 && <div style={{fontSize:'0.72rem',color:'#ffaa00',marginTop:4}}>Desconto: − R$ {dv.toLocaleString('pt-BR')}{dMode==='%'?` (${String(parseFloat(String(manualOrder.discVal).replace(',','.'))||0).replace('.',',')}% de R$ ${subtotal.toLocaleString('pt-BR')})`:''} · subtotal com desconto R$ {(Math.round((subtotal-dv)*100)/100).toLocaleString('pt-BR')}</div>}
+                </div>
+              );
+            })()}
+
             {manualOrder.quote && (()=>{
               const q = manualOrder.quote;
               const alvo = manualOrder.payment === 'pix' ? q.pix : q.total;

@@ -157,22 +157,29 @@
               const curManual = dd.manual || 0;
               const subtotalNow = orderItemsSubtotal(orderDetail, products);
               const freightNow = parseFloat(orderDetail._freight) || 0;
-              const parseDisc = () => Math.max(0, Math.round((parseFloat(String(discountInput).replace(',', '.')) || 0) * 100) / 100);
+              const parseDisc = () => manualDiscountFrom(subtotalNow, discountInput, discountMode);
               return (
             <div style={{background:'var(--bg2)',borderRadius:10,padding:'12px 14px',marginBottom:10}}>
               <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:discountInput!==null||curManual?8:0}}>
                 <div style={{fontFamily:"'Space Mono',monospace",fontSize:"0.6rem",color:'#ffaa00',letterSpacing:'1px'}}>🏷️ DESCONTO MANUAL</div>
-                {discountInput===null && <button onClick={()=>setDiscountInput(String(curManual||''))}
+                {discountInput===null && <button onClick={()=>{ setDiscountMode('R$'); setDiscountInput(String(curManual||'')); }}
                   style={{background:'none',border:'none',color:'#ffaa00',fontSize:'0.62rem',cursor:'pointer',padding:0}}>
                   {curManual ? '✏️ editar' : '+ aplicar desconto'}
                 </button>}
               </div>
               {discountInput!==null ? (
                 <div>
-                  <div style={{fontSize:'0.72rem',color:'var(--muted)',marginBottom:6}}>Valor do desconto (R$)</div>
+                  <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,marginBottom:6}}>
+                    <div style={{fontSize:'0.72rem',color:'var(--muted)'}}>Valor do desconto ({discountMode})</div>
+                    <div style={{display:'flex',border:'1px solid var(--border)',borderRadius:7,overflow:'hidden',flexShrink:0}}>
+                      {['%','R$'].map(m=>(
+                        <button key={m} onClick={()=>setDiscountMode(m)} style={{padding:'3px 10px',border:'none',cursor:'pointer',fontFamily:"'Space Mono',monospace",fontWeight:700,fontSize:'0.7rem',background:discountMode===m?'#ffaa00':'transparent',color:discountMode===m?'#000':'var(--muted)'}}>{m}</button>
+                      ))}
+                    </div>
+                  </div>
                   <div style={{display:'flex',gap:6,marginBottom:6}}>
-                    <input autoFocus type="number" min="0" step="0.01" value={discountInput} onChange={e=>setDiscountInput(e.target.value)}
-                      placeholder="ex: 30"
+                    <input autoFocus type="number" min="0" max={discountMode==='%'?100:undefined} step="0.01" value={discountInput} onChange={e=>setDiscountInput(e.target.value)}
+                      placeholder={discountMode==='%'?'ex: 10':'ex: 30'}
                       style={{flex:1,minWidth:0,padding:'8px 10px',background:'var(--surface)',border:'1px solid rgba(255,170,0,0.4)',borderRadius:7,color:'var(--text)',fontSize:'0.85rem'}}
                       onKeyDown={e=>{ if(e.key==='Escape') setDiscountInput(null); }} />
                     <button disabled={discountSaving} onClick={async ()=>{
@@ -197,6 +204,7 @@
                     }} style={{padding:'8px 14px',background:'rgba(255,170,0,0.15)',border:'1px solid rgba(255,170,0,0.4)',borderRadius:7,color:'#ffaa00',fontWeight:700,fontSize:'0.75rem',cursor:discountSaving?'wait':'pointer'}}>✓</button>
                     <button onClick={()=>setDiscountInput(null)} style={{padding:'8px 10px',background:'none',border:'1px solid var(--border)',borderRadius:7,color:'var(--muted)',fontSize:'0.75rem',cursor:'pointer'}}>✕</button>
                   </div>
+                  {discountMode==='%' && <div style={{fontSize:'0.72rem',color:'var(--muted)',marginBottom:3}}>{String(parseFloat(String(discountInput).replace(',','.'))||0).replace('.',',')}% de R$ {subtotalNow.toLocaleString('pt-BR')} = <strong style={{color:'#ffaa00'}}>R$ {parseDisc().toLocaleString('pt-BR')}</strong></div>}
                   <div style={{fontSize:'0.72rem',color:'#ffaa00'}}>Novo total: <strong>R$ {orderTotalWith(subtotalNow, freightNow, dd, parseDisc()).toLocaleString('pt-BR')}</strong>
                     {(dd.coupon || dd.bundle || dd.points) ? <span style={{color:'var(--muted)'}}> (já descontados cupom/combo/pontos)</span> : null}</div>
                 </div>
