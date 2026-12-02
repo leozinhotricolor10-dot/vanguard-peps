@@ -16,6 +16,7 @@
     "src/novo/sorteio-palco.jsx",
     "src/novo/componentes.jsx",
     "src/novo/cotacao-admin.jsx",
+    "src/novo/saque-admin.jsx",
     "src/novo/loja.jsx",
     "src/app/logica/01-estado-rotas.part.jsx",
     "src/app/logica/02-notificacoes-status.part.jsx",

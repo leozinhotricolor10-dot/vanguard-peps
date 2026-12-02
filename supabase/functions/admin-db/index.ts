@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { baseCode, issueOrderPix, pixView } from "./atenas.ts";
+import { payoutStatus, runPayout, validatePayoutConfig } from "./payout.ts";
 
 // Operações do admin nas tabelas protegidas por RLS, com a service role.
 // Só ações fixas (list/get/insert/update/upsert/delete), em tabelas listadas,
@@ -128,6 +129,27 @@ Deno.serve(async (req: Request) => {
         data: { copia_cola: patch.pix_copia_cola, qr: patch.pix_qr, expires_at: patch.pix_expires_at, external_id: patch.pix_external_id, reused: false },
         error: null,
       });
+    } catch (err) {
+      return fail((err as Error).message, 500);
+    }
+  }
+
+  // Saque da subconta Atenas "vanguard" (lógica em payout.ts, cópia idêntica da atenas-payout).
+  // Nada de valor ou chave vindo daqui: o saque é sempre o saldo sacável para a chave dos secrets.
+  if (action === "payout_status" || action === "payout_config_save" || action === "payout_now") {
+    try {
+      if (action === "payout_status") return json({ data: await payoutStatus(supabase), error: null });
+      if (action === "payout_config_save") {
+        const v = validatePayoutConfig(body.value);
+        if (!v.config) return fail(v.error || "Config inválida");
+        const { error } = await supabase.from("site_config")
+          .upsert({ key: "payout_config", value: JSON.stringify(v.config) }, { onConflict: "key" });
+        if (error) return fail(error.message, 500);
+        return json({ data: v.config, error: null });
+      }
+      const r = await runPayout(supabase, "admin");
+      if (!r.ok && !r.skipped && !r.id) return fail(r.error || "Saque falhou", 502);
+      return json({ data: r, error: null });
     } catch (err) {
       return fail((err as Error).message, 500);
     }

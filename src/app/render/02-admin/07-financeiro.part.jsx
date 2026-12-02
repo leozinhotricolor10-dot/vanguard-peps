@@ -194,6 +194,9 @@
                     </div>
                   </div>
 
+                  {/* ── SAQUE AUTOMÁTICO · ATENAS (src/novo/saque-admin.jsx) ── */}
+                  <SaqueAtenasCard showToast={showToast} />
+
                   {/* ── BREAKDOWN IMPORTAÇÕES ── */}
                   {amImportHistory.length > 0 && (
                     <div style={{marginBottom:20}}>

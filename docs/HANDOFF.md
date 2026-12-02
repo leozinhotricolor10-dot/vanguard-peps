@@ -251,7 +251,7 @@ supabase functions deploy <nome> --workdir . --project-ref aumubzvdhzvtnqfzqeqd 
 
 **Conta compartilhada:** a conta Atenas atende outra operação. Todo PIX do Vanguard usa a subconta `shop_id: "vanguard"`; o webhook responde 200 e ignora eventos com `shop_external_ref` diferente ou de pedido que não existe. Idempotência: tabela `payment_events` (chave = `transaction_id`).
 
-**Secrets (já existem no Supabase, nunca no código):** `ATENAS_API_KEY` (só cobranças), `ATENAS_WEBHOOK_SECRET`. Os `ATENAS_PAYOUT_*` não são usados (saque automático fora do escopo).
+**Secrets (já existem no Supabase, nunca no código):** `ATENAS_API_KEY` (só cobranças), `ATENAS_WEBHOOK_SECRET`. Os `ATENAS_PAYOUT_*` são do saque automático (abaixo).
 
 **Código:** `supabase/functions/atenas-webhook/index.ts` (nova); helper `atenas.ts` **copiado idêntico** em `create-order/`, `public-api/`, `admin-db/` e `atenas-webhook/` (as funções não compartilham módulos: mudou um, copiar para os outros). Site: `NvPixBox` em `src/novo/componentes.jsx`, tela "done" em `src/novo/loja.jsx`, `sendToWhatsApp` em `05-checkout.part.jsx`, modal `04-modais/05-pix.part.jsx`, `gerarPixAtenas` em `08-carrinho-admin.part.jsx`. Testes sem rede: `node --test tests/atenas.test.mjs` (10 testes: assinatura, idempotência, subconta, valor, pontos 1x, sufixo `-N`, fallback do create-order, pix_status/pix_renew/track, admin-db).
 
@@ -264,6 +264,22 @@ supabase functions deploy <nome> --workdir . --project-ref aumubzvdhzvtnqfzqeqd 
    `supabase functions deploy admin-db --workdir . --project-ref aumubzvdhzvtnqfzqeqd --no-verify-jwt --use-api`
 3. Push do site (+ tag de versão).
 4. Teste real: pedido PIX de valor baixo (ex.: cupom) pelo celular, pagar, ver a tela virar "Pagamento confirmado" e o pedido `pago` no admin; logs do `atenas-webhook` sem `401`.
+
+### Saque automático (01/12/2026) — código pronto, NÃO publicado
+
+**O quê:** o saldo sacável (`wallet_balance`) da subconta Atenas `vanguard` vai sozinho para a chave PIX do dono. Só endpoints de subconta (`/api/shops/vanguard/balance|withdraw|withdrawals`); nunca `/api/wallet` nem `/api/withdrawals` (conta compartilhada).
+
+**Como decide (servidor, `payout.ts`):** config `site_config.payout_config` = `{enabled, min_amount, every_hours}` (padrão **desligado**, 50, 1h). Cron (pg_cron a cada 15 min → função `atenas-payout`): só se `enabled`, se o último saque não falho/adiado foi há ≥ `every_hours` e se o sacável ≥ `max(min_amount, 10)`. Valor = sacável com 2 casas para baixo; chave/tipo dos secrets `ATENAS_PAYOUT_PIX_KEY`/`_TYPE` (chave `ATENAS_PAYOUT_KEY`). O corpo da requisição é ignorado (ninguém escolhe valor/chave). Trava: linha `running` em `payouts` com `correlation_id` único por janela de 10 min (`payout-YYYYMMDDHHm`, também usado como idempotência na Atenas) + reconferência; nunca dois saques a menos de 10 min. Antes de sacar, reconcilia `running/processing/pending/unknown` com o histórico da Atenas. Respostas: 429 → `skipped` (tenta no próximo ciclo); 400 MED / 403 / 502 → `failed` com motivo; timeout → `unknown` (conferir no painel); `processing` nunca é retentado.
+
+**Admin:** Financeiro → card "Saque automático · Atenas" (`src/novo/saque-admin.jsx`): sacável, retido/a liberar, destino mascarado (4 últimos), liga/desliga, mínimo, intervalo, Salvar, "Sacar agora" (confirm com o valor; ignora `enabled`/intervalo/mínimo da config, respeita R$ 10 e 10 min) e últimos 20 saques. Via `admin-db` ações `payout_status`, `payout_config_save` (mín ≥ 10, horas inteiras 1–168), `payout_now`.
+
+**Código:** `supabase/functions/atenas-payout/` (index + `payout.ts` + `atenas-shop.ts`); `payout.ts` e `atenas-shop.ts` **copiados idênticos** em `admin-db/` (o teste confere). Testes: `node --test tests/atenas-payout.test.mjs`.
+
+**Publicar (com aprovação do dono, nesta ordem):**
+1. SQL Editor → `sql/atenas_payouts.sql` (tabela `payouts` + config desligada; conferência: `rls = true`, `politicas = 0`).
+2. `supabase functions deploy atenas-payout --workdir . --project-ref aumubzvdhzvtnqfzqeqd --no-verify-jwt --use-api` e `supabase functions deploy admin-db --workdir . --project-ref aumubzvdhzvtnqfzqeqd --no-verify-jwt --use-api`. (`--no-verify-jwt` porque a chave do site é `sb_publishable_`, que não é JWT: com verificação o cron levaria 401. A função é segura aberta: só saca para a chave do dono, com a config e as travas do servidor, e não devolve valores.)
+3. SQL Editor → `sql/atenas_payout_cron.sql` (pg_cron + pg_net; agenda `atenas-payout` a cada 15 min).
+4. Push do site. No admin: conferir saldo/destino, testar "Sacar agora" com saldo baixo e depois ligar o automático.
 
 ## Coisas que NÃO fazer
 

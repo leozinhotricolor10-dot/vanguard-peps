@@ -19,6 +19,7 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/novo/sorteio-palco.jsx` | 138 | 10 |
 | `src/novo/componentes.jsx` | 237 | 14 |
 | `src/novo/cotacao-admin.jsx` | 307 | 21 |
+| `src/novo/saque-admin.jsx` | 153 | 10 |
 | `src/novo/loja.jsx` | 739 | 48 |
 | `src/app/logica/01-estado-rotas.part.jsx` | 343 | 25 |
 | `src/app/logica/02-notificacoes-status.part.jsx` | 214 | 12 |
@@ -36,7 +37,7 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/app/render/02-admin/04-artigos.part.jsx` | 86 | 6 |
 | `src/app/render/02-admin/05-preorders.part.jsx` | 258 | 20 |
 | `src/app/render/02-admin/06-avisos.part.jsx` | 34 | 2 |
-| `src/app/render/02-admin/07-financeiro.part.jsx` | 570 | 43 |
+| `src/app/render/02-admin/07-financeiro.part.jsx` | 573 | 43 |
 | `src/app/render/02-admin/08-importacao.part.jsx` | 520 | 41 |
 | `src/app/render/02-admin/09-clientes.part.jsx` | 85 | 9 |
 | `src/app/render/02-admin/10-cupons.part.jsx` | 85 | 9 |
@@ -54,7 +55,7 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/app/render/04-modais/08-cotacao.part.jsx` | 3 | 1 |
 | `src/app/render/05-rodape-fim.part.jsx` | 38 | 2 |
 | `src/main.jsx` | 3 | 0 |
-| **total** | **11538** | |
+| **total** | **11694** | |
 
 ## Conteúdo (nome:linha)
 
@@ -96,6 +97,9 @@ nvFmt:1 · NvIcon:3 · NV_ICONS:6 · NvMarquee:21 · NvProdImg:96 · NvComboImg:
 
 ### `src/novo/cotacao-admin.jsx`
 COTACAO_LS:11 · COTACAO_MAX:12 · cotacaoLoad:13 · cotacaoSave:16 · cotacaoNum:20 · cotacaoR2:27 · cotacaoMarcarPedido:29 · cotacaoWaPhone:37 · cotacaoCalc:43 · cotacaoMensagem:53 · cotacaoCopiar:78 · CotacaoModal:92
+
+### `src/novo/saque-admin.jsx`
+SAQUE_ST:6 · saqueBRL:11 · saqueFloor2:12 · saqueData:13 · SAQUE_SKIP_MSG:14 · SaqueAtenasCard:21
 
 ### `src/novo/loja.jsx`
 NovaLoja:1
@@ -149,7 +153,7 @@ TAB: PRÉ-ORDERS:2 · FORMULÁRIO MANUAL:41 · MODAL EDITAR RESERVA:94 · Produc
 TAB: AVISOS:2
 
 ### `src/app/render/02-admin/07-financeiro.part.jsx` — render admin: aba FINANCEIRO (P&L, importações, despesas)
-TAB: FINANCEIRO:2 · ── P&L PANEL ──:161 · ── BREAKDOWN IMPORTAÇÕES ──:197 · ── DESPESAS MANUAIS ──:268 · Lista de despesas manuais:299 · Perdas por apreensão alfandegária:321 · Perdas por extravio:340 · Fretes ME registrados:356 · Cards principais:371 · Segunda linha quando há dados de custo:408 · Estoque em Trânsito:430 · Por Status:459 · Lucratividade por Produto — só aparece quando há _custoVial:478 · Ranking de Produtos:501 · Taxa de Conversão Pré-Orders:518 · Projeção Pré-Orders por Produto:537 · Últimos 7 Dias:552
+TAB: FINANCEIRO:2 · ── P&L PANEL ──:161 · ── SAQUE AUTOMÁTICO · ATENAS (src/novo/saque-admin.jsx) ──:197 · ── BREAKDOWN IMPORTAÇÕES ──:200 · ── DESPESAS MANUAIS ──:271 · Lista de despesas manuais:302 · Perdas por apreensão alfandegária:324 · Perdas por extravio:343 · Fretes ME registrados:359 · Cards principais:374 · Segunda linha quando há dados de custo:411 · Estoque em Trânsito:433 · Por Status:462 · Lucratividade por Produto — só aparece quando há _custoVial:481 · Ranking de Produtos:504 · Taxa de Conversão Pré-Orders:521 · Projeção Pré-Orders por Produto:540 · Últimos 7 Dias:555
 
 ### `src/app/render/02-admin/08-importacao.part.jsx` — render admin: aba IMPORTAÇÃO
 TAB: IMPORTAÇÃO:2 · BANNER: modo edição:231 · PARÂMETROS:239 · Segunda linha: outros custos + valor real:272 · Sumário overhead:303 · ITENS:314 · COTAÇÃO — ANÁLISE DE MARGEM:362 · Header:366 · SIMULADOR:395 · AÇÕES:425 · HISTÓRICO:440
