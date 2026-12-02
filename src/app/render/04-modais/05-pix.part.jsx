@@ -27,7 +27,13 @@
               </div>
             )}
 
-            {pixCode && pixCode.copia_cola && (
+            {pixCode && pixCode.paid && (
+              <div style={{padding:'12px',background:'rgba(60,180,110,0.12)',border:'1px solid rgba(60,180,110,0.4)',borderRadius:10,color:'#3cb46e',fontWeight:700,fontSize:'0.85rem',textAlign:'center',marginBottom:10}}>
+                ✅ PAGAMENTO CONFIRMADO · pedido marcado como pago
+              </div>
+            )}
+
+            {pixCode && pixCode.copia_cola && !pixCode.paid && (
               <div>
                 <div style={{display:'flex',gap:12,alignItems:'center',marginBottom:10}}>
                   {pixCode.qr && <img src={pixCode.qr} alt="QR Code do PIX" style={{width:130,height:130,background:'#fff',padding:6,borderRadius:8,flexShrink:0}} />}

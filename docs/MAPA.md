@@ -27,7 +27,7 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/app/logica/05-checkout.part.jsx` | 204 | 10 |
 | `src/app/logica/06-pedido-manual.part.jsx` | 374 | 20 |
 | `src/app/logica/07-precos-pontos-preorders.part.jsx` | 328 | 15 |
-| `src/app/logica/08-carrinho-admin.part.jsx` | 630 | 34 |
+| `src/app/logica/08-carrinho-admin.part.jsx` | 643 | 35 |
 | `src/app/render/00-casca-portal-manual.part.jsx` | 282 | 22 |
 | `src/app/render/02-admin/00-cabecalho.part.jsx` | 118 | 11 |
 | `src/app/render/02-admin/01-pedidos.part.jsx` | 475 | 41 |
@@ -49,12 +49,12 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/app/render/04-modais/01-pedido-detalhe.part.jsx` | 314 | 31 |
 | `src/app/render/04-modais/02-pedido-manual.part.jsx` | 183 | 19 |
 | `src/app/render/04-modais/04-legal.part.jsx` | 39 | 5 |
-| `src/app/render/04-modais/05-pix.part.jsx` | 78 | 7 |
+| `src/app/render/04-modais/05-pix.part.jsx` | 84 | 7 |
 | `src/app/render/04-modais/06-etiqueta.part.jsx` | 190 | 22 |
 | `src/app/render/04-modais/08-cotacao.part.jsx` | 3 | 1 |
 | `src/app/render/05-rodape-fim.part.jsx` | 38 | 2 |
 | `src/main.jsx` | 3 | 0 |
-| **total** | **11519** | |
+| **total** | **11538** | |
 
 ## Conteúdo (nome:linha)
 
@@ -122,7 +122,7 @@ spParts:3 · spToIso:10 · fmtDataPedido:15 · saveOrderDate:20 · pastCustomers
 effectivePrice:2 · persistCoupons:8 · persistCustomers:9 · awardPoints:11 · _checkPointsReq:33 · checkPoints:34 · applyCouponCode:61 · generateToken:77 · savePreorder:83 · removePreorder:145 · persistPreorders:153 · availableStock:176 · inStockPublic:224 · notifyPreorder:235 · sendReminder:256 · checkPreorderExpiry:271 · cancelPreorderByToken:292 · reducePreorderQty:297 · showToast:306 · saveName:312 · handleWelcomeConfirm:314 · handleNameConfirm:322
 
 ### `src/app/logica/08-carrinho-admin.part.jsx` — lógica 8/8: carrinho, combos/packs, login admin, totais, helpers do admin novo (nva*)
-myOrders:3 · myTotal:4 · bundleInfo:7 · addBundleToCart:14 · openModal:51 · addPackToCart:57 · quickAdd:80 · versionTap:101 · handleAddToCart:109 · updateQtyInCart:151 · removeFromCart:216 · openSenderPool:240 · handleAdminUnlock:245 · submitAdminPassword:255 · adminRemove:305 · copyWhatsApp:330 · adminDateOf:357 · adminMonthKeyOf:368 · adminMonthLabel:373 · adminMonthKey:374 · inAdminMonth:380 · shipDateOf:382 · adminMonthOptions:384 · amOrders:396 · amPreorders:397 · amDespesas:398 · amImportHistory:399 · amShippingCosts:400 · totalRevenue:408 · totalUnits:412 · totalBuyers:413 · peptideCartQty:421 · nvaPick:458 · NVA_ST:472 · orderStage:475 · orderSteps:483 · NVA_NEXT:486 · nvaAdvance:487 · nvaWhats:494 · nvaRemove:500 · gerarPixAtenas:508 · nvaSteps:515 · nvaWhen:545 · nvaItemsText:555 · shipKey:563 · shipGroups:574 · nvaShipUnits:584 · shipSiblings:590 · shipLabelSource:599 · linkToLabel:608 · shipGroupOrder:623 · nvaGroupShipped:624
+myOrders:3 · myTotal:4 · bundleInfo:7 · addBundleToCart:14 · openModal:51 · addPackToCart:57 · quickAdd:80 · versionTap:101 · handleAddToCart:109 · updateQtyInCart:151 · removeFromCart:216 · openSenderPool:240 · handleAdminUnlock:245 · submitAdminPassword:255 · adminRemove:305 · copyWhatsApp:330 · adminDateOf:357 · adminMonthKeyOf:368 · adminMonthLabel:373 · adminMonthKey:374 · inAdminMonth:380 · shipDateOf:382 · adminMonthOptions:384 · amOrders:396 · amPreorders:397 · amDespesas:398 · amImportHistory:399 · amShippingCosts:400 · totalRevenue:408 · totalUnits:412 · totalBuyers:413 · peptideCartQty:421 · nvaPick:458 · NVA_ST:472 · orderStage:475 · orderSteps:483 · NVA_NEXT:486 · nvaAdvance:487 · nvaWhats:494 · nvaRemove:500 · gerarPixAtenas:508 · nvaSteps:528 · nvaWhen:558 · nvaItemsText:568 · shipKey:576 · shipGroups:587 · nvaShipUnits:597 · shipSiblings:603 · shipLabelSource:612 · linkToLabel:621 · shipGroupOrder:636 · nvaGroupShipped:637
 
 ### `src/app/render/00-casca-portal-manual.part.jsx` — render: return(, toast, casca do layout novo (NovaLoja/NovaAdminShell, tag de versão), portal de pré-order, formulário de pedido manual, nav do cadeado do admin (tag de versão), abre .app/main do admin
 ── CUSTOMER PORTAL ──:24 · ── MANUAL ORDER VIEW ──:39 · Produtos:138 · Dados pessoais:165 · Endereço:178 · Pagamento:196 · Observações:212 · Resumo:218 · NAV:261

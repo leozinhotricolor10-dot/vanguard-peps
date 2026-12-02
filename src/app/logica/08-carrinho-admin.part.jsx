@@ -512,6 +512,19 @@
     if (r && r.data && r.data.copia_cola) { setPixCode(r.data); fetchOrdersFromSupabase(); }
     else setPixCode({ error: (r && r.error && r.error.message) || 'Falha ao gerar o PIX' });
   }
+  // Modal PIX aberto com cobrança: confere a cada 5s se o webhook já deu baixa e avisa na tela
+  React.useEffect(() => {
+    if (!pixModal || !pixModal._code || !pixCode || !pixCode.copia_cola || pixCode.paid) return;
+    let alive = true;
+    const t = setInterval(async () => {
+      const r = await publicApi('pix_status', { code: pixModal._code });
+      if (!alive || !r || !r.status || r.status === 'pendente') return;
+      clearInterval(t);
+      setPixCode(c => (c && c.copia_cola ? { ...c, paid: true } : c));
+      fetchOrdersFromSupabase();
+    }, 5000);
+    return () => { alive = false; clearInterval(t); };
+  }, [pixModal, pixCode]);
   function nvaSteps(order) {
     const st = order.status || 'pendente';
     const sec = [];
