@@ -21,7 +21,7 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/novo/cotacao-admin.jsx` | 307 | 21 |
 | `src/novo/loja.jsx` | 667 | 43 |
 | `src/app/logica/01-estado-rotas.part.jsx` | 340 | 25 |
-| `src/app/logica/02-notificacoes-status.part.jsx` | 187 | 11 |
+| `src/app/logica/02-notificacoes-status.part.jsx` | 197 | 11 |
 | `src/app/logica/03-melhor-envios-cambio.part.jsx` | 304 | 20 |
 | `src/app/logica/04-supabase-sync.part.jsx` | 376 | 20 |
 | `src/app/logica/05-checkout.part.jsx` | 199 | 10 |
@@ -54,7 +54,7 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/app/render/04-modais/08-cotacao.part.jsx` | 3 | 1 |
 | `src/app/render/05-rodape-fim.part.jsx` | 38 | 2 |
 | `src/main.jsx` | 3 | 0 |
-| **total** | **11253** | |
+| **total** | **11263** | |
 
 ## Conteúdo (nome:linha)
 
@@ -104,7 +104,7 @@ NovaLoja:1
 parseHash:7 · setView:24 · toastTimerRef:63 · adminLockRef:68 · adminPwRef:69 · openEditCustomer:115 · editCustomerCep:119 · saveEditCustomer:128 · MANUAL_ORDER_EMPTY:148 · setAdminMonth:179 · detailActionsRef:185 · persistDespesas:186 · persistShippingCosts:187 · persistPurchaseOrders:188 · addPurchaseOrder:189 · receivePurchaseOrder:197 · removePurchaseOrder:205 · callSendersApi:218 · setMeEnv:245 · recoverPoolFromME:253 · fetchMeBalance:275 · ME_DECLARED_ITEM:291 · setCartBundles:316 · toggleWaAuto:330
 
 ### `src/app/logica/02-notificacoes-status.part.jsx` — lógica 2/8: notificações, artigos, status do pedido, rastreio e WhatsApp de status
-addNotif:7 · markAllRead:18 · clearNotifs:22 · timeAgo:24 · loadArticles:32 · persistArticles:34 · statusLabel:36 · setOrderStatus:46 · markExtraviado:62 · openStatusWhatsApp:71 · isMotoboyOrder:88 · cycleStatus:93 · markGroupShipped:119 · persistOrders:142 · fetchTrackingFromME:146 · saveTrackingManual:168 · sendTrackingWhatsApp:178
+addNotif:7 · markAllRead:18 · clearNotifs:22 · timeAgo:24 · loadArticles:32 · persistArticles:34 · statusLabel:36 · setOrderStatus:46 · markExtraviado:62 · openStatusWhatsApp:71 · isMotoboyCep:88 · isMotoboyOrder:95 · cycleStatus:103 · markGroupShipped:129 · persistOrders:152 · fetchTrackingFromME:156 · saveTrackingManual:178 · sendTrackingWhatsApp:188
 
 ### `src/app/logica/03-melhor-envios-cambio.part.jsx` — lógica 3/8: Melhor Envios (frete, etiqueta), limpar pedidos, busca de pedidos, câmbio
 ME_PROXY:2 · BR_STATE_MAP:4 · normUF:5 · callME:7 · calcularFrete:42 · shipCount:67 · gerarEtiqueta:69 · confirmarEtiqueta:107 · saveMeSettings:188 · clearAllOrders:221 · persistProducts:250 · persistStock:251 · searchOrders:254 · fetchCambio:279

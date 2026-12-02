@@ -135,7 +135,7 @@
                           const firstName = (rep.buyerName||'Cliente').split(' ')[0];
                           const phone = (rep._phone||'').replace(/\D/g,'');
                           const ddd = phone.startsWith('55') ? phone.slice(2,4) : phone.slice(0,2);
-                          const isMotoboy = ddd === '11';
+                          const isMotoboy = isMotoboyOrder(rep);
                           const intl = phone.startsWith('55') ? phone : '55'+phone;
                           const groupTotal = group.reduce((s,o) => s + (parseFloat(o._total)||0), 0);
                           const allItems = group.flatMap(o => o._items && o._items.length > 0 ? o._items : [{peptideId:o.peptideId,qty:o.qty||1}]);
@@ -368,7 +368,7 @@
                     const totalQty = items.reduce((s,i) => s + (i.qty||1), 0);
                     const phone = (order._phone || '').replace(/\D/g,'');
                     const ddd = phone.startsWith('55') ? phone.slice(2,4) : phone.slice(0,2);
-                    const isMotoboy = ddd === '11';
+                    const isMotoboy = isMotoboyOrder(order);
                     return (
                       <div key={order.id} className="admin-table-row">
                         <div>

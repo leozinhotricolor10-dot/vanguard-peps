@@ -84,8 +84,18 @@
     window.open(`https://wa.me/${intlPhone}?text=${encodeURIComponent(msg)}`, '_blank');
   }
 
-  // Pedido entregue por motoboy (DDD 11 / Grande SP): não precisa de etiqueta do Melhor Envios
+  // Motoboy = CEP da Grande SP (prefixo de 5 dígitos 01000–09999). Sem etiqueta do Melhor Envios.
+  function isMotoboyCep(cep) {
+    const d = String(cep || '').replace(/\D/g, '');
+    if (d.length !== 8) return null; // CEP ilegível
+    const p = parseInt(d.slice(0, 5), 10);
+    return p >= 1000 && p <= 9999;
+  }
+  // Decide pelo CEP do endereço; sem CEP legível, cai no DDD 11 do telefone.
   function isMotoboyOrder(order) {
+    const a = (order && (order._address || order.address)) || {};
+    const r = isMotoboyCep(a.cep || a.CEP || a.postal_code);
+    if (r !== null) return r;
     const d = ((order && (order._phone || order.phone)) || '').replace(/\D/g, '');
     return (d.startsWith('55') ? d.slice(2, 4) : d.slice(0, 2)) === '11';
   }
