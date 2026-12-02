@@ -16,6 +16,10 @@ alter table public.orders add column if not exists payer_name       text;
 -- Pontos VG já creditados para este pedido (webhook ou admin). Evita crédito em dobro.
 alter table public.orders add column if not exists points_awarded   boolean not null default false;
 
+-- Pedidos antigos que já passaram por "pago" já tiveram os pontos creditados pelo admin
+update public.orders set points_awarded = true
+  where points_awarded = false and status in ('pago','enviado','entregue');
+
 create index if not exists orders_code_idx on public.orders (code);
 
 -- 2. Eventos de pagamento recebidos (idempotência do webhook)

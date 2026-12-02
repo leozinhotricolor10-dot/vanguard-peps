@@ -32,7 +32,7 @@ Estado do projeto e o que fazer na próxima sessão. Versão no ar: ver tag `v2.
 - **Editar itens do pedido ajusta o estoque** (admin antigo e /novo): `saveOrderItemsEdit` compara itens antes × depois (`stockDiffOfEdit`, só produtos com linha em `stock`, só pedidos do Supabase). Aumentos baixam com `reserveOrderStock` ANTES de gravar e voltam se a gravação falhar; reduções/remoções devolvem com `increment_stock` só DEPOIS de gravar. Mostra a prévia "Estoque ao salvar" e um `confirm` com o resumo; trava contra clique duplo (`itemsSavingRef`). Total pelo `orderTotalWith`.
 - **/novo redireciona para /** (mantém query e hash). **Simular frete** virou tela da loja nova (`#/frete`).
 - **C) Site principal no layout novo** (`9331c8e`): ver "Site principal no layout novo + ROLLBACK" abaixo.
-- **D) `redeem` removido da `public-api`** (`816c391`): no repo e em `C:/Users/leona/supabase/functions/public-api` (idênticos). `redeemPoints` (sem uso) saiu do `index.html`; grep não acha mais chamada a `redeem`. **Publicado em 17/10/2026** (`supabase functions deploy public-api --project-ref aumubzvdhzvtnqfzqeqd --no-verify-jwt --use-api`). Falta só conferir, num teste do dono, que `{action:"redeem"}` responde `Unknown action`.
+- **D) `redeem` removido da `public-api`** (`816c391`): no repo e em `C:/Users/leona/supabase/functions/public-api` (idênticos). `redeemPoints` (sem uso) saiu do `index.html`; grep não acha mais chamada a `redeem`. **Publicado em 17/10/2026** (`supabase functions deploy public-api --workdir . --project-ref aumubzvdhzvtnqfzqeqd --no-verify-jwt --use-api`). Falta só conferir, num teste do dono, que `{action:"redeem"}` responde `Unknown action`.
 - Teste: build + harness injetado só no `dist/` local (verify-admin/admin-db simulados, rpc de estoque simulada, create-order simulado com opção de falha, public-api só leitura real — `snapshot/points/coupon/preorder_get` —, track simulado, me-senders/melhorenvios/qualquer outra escrita bloqueada, `window.open/confirm/alert/prompt` interceptados). Conferido em 1360 e 375px sem rolagem lateral: `/`, `/novo`, `/p/tz15`, `/p/cu50`, `/antigo/` (+ admin antigo com 14 abas), `/#/produto/<id>`, `/#/faq`, `/#/carrinho`, `/#/frete`, `/#/admin`, rastreio VG-…, portal `?preorder` (encontrado/não encontrado/concluir compra), `?pedido` (sucesso, falha, sem estoque), pedido manual do admin (sucesso/falha), desconto manual (com e sem coluna), checkout da loja nova até o WhatsApp (sem `redeem`). 23 testes do create-order passando.
 
 ## Reset de dados 17/10/2026
@@ -213,7 +213,7 @@ Arquivos: `supabase/functions/create-order/guards.ts` (novo, lógica pura), `ind
 **Para publicar (dono decide):**
 1. SQL Editor do Supabase → colar `sql/create_order_guards.sql` → Run. A conferência no fim deve mostrar `rls = true`, `politicas = 0`, `anon_executa = false`.
 2. (Opcional) segredo próprio para o HMAC: `supabase secrets set RATE_LIMIT_SECRET=<texto aleatório longo> --project-ref aumubzvdhzvtnqfzqeqd`
-3. Em `C:\Users\leona`: `supabase functions deploy create-order --project-ref aumubzvdhzvtnqfzqeqd --no-verify-jwt --use-api`
+3. Em `C:\Users\leona`: `supabase functions deploy create-order --workdir . --project-ref aumubzvdhzvtnqfzqeqd --no-verify-jwt --use-api`
 4. Depois: fazer um pedido real pelo site; nos logs da função não deve aparecer `rate limit indisponível`; conferir que `order_rate_limits` ganhou linhas.
 
 **Perguntas ao dono:**
@@ -227,7 +227,7 @@ Arquivos: `supabase/functions/create-order/guards.ts` (novo, lógica pura), `ind
 Cópia do código em `supabase/functions/` neste repo; a pasta de trabalho é `C:\Users\leona\supabase\functions`. Deploy:
 
 ```bash
-supabase functions deploy <nome> --project-ref aumubzvdhzvtnqfzqeqd --no-verify-jwt --use-api
+supabase functions deploy <nome> --workdir . --project-ref aumubzvdhzvtnqfzqeqd --no-verify-jwt --use-api
 ```
 
 `admin-db`, `public-api`, `me-senders` (pool de remetentes em bucket privado), `melhorenvios-proxy` (aceita `env: "sandbox"`), `verify-admin`, `create-order` (`index.ts` + `pricing.ts` + `guards.ts`; testes em `tests/`: `node --test tests/create-order.test.ts tests/create-order.handler.test.mjs`).
@@ -258,10 +258,10 @@ supabase functions deploy <nome> --project-ref aumubzvdhzvtnqfzqeqd --no-verify-
 **Publicar (nesta ordem, com aprovação do dono):**
 1. SQL Editor → `sql/orders_atenas_pix.sql` → Run (conferência no fim: `rls = true`, `politicas = 0`, 10 colunas novas listadas).
 2. Funções (na pasta do repo, ou copiar para `C:\Users\leona\supabase\functions` e rodar de `C:\Users\leona`):
-   `supabase functions deploy atenas-webhook --project-ref aumubzvdhzvtnqfzqeqd --no-verify-jwt --use-api`
-   `supabase functions deploy create-order --project-ref aumubzvdhzvtnqfzqeqd --no-verify-jwt --use-api`
-   `supabase functions deploy public-api --project-ref aumubzvdhzvtnqfzqeqd --no-verify-jwt --use-api`
-   `supabase functions deploy admin-db --project-ref aumubzvdhzvtnqfzqeqd --no-verify-jwt --use-api`
+   `supabase functions deploy atenas-webhook --workdir . --project-ref aumubzvdhzvtnqfzqeqd --no-verify-jwt --use-api`
+   `supabase functions deploy create-order --workdir . --project-ref aumubzvdhzvtnqfzqeqd --no-verify-jwt --use-api`
+   `supabase functions deploy public-api --workdir . --project-ref aumubzvdhzvtnqfzqeqd --no-verify-jwt --use-api`
+   `supabase functions deploy admin-db --workdir . --project-ref aumubzvdhzvtnqfzqeqd --no-verify-jwt --use-api`
 3. Push do site (+ tag de versão).
 4. Teste real: pedido PIX de valor baixo (ex.: cupom) pelo celular, pagar, ver a tela virar "Pagamento confirmado" e o pedido `pago` no admin; logs do `atenas-webhook` sem `401`.
 
