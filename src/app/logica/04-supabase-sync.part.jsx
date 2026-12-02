@@ -230,6 +230,13 @@
           me_order_id: o.me_order_id,
           tracking_code: o.tracking_code,
           label_url: o.label_url,
+          // PIX automático (Atenas Pay)
+          pix_tx_id: o.pix_tx_id || null,
+          pix_external_id: o.pix_external_id || null,
+          paid_at: o.paid_at || null,
+          payer_name: o.payer_name || null,
+          pix_e2e: o.pix_e2e || null,
+          points_awarded: !!o.points_awarded,
         }));
         setOrders(prev => {
           const localCart = prev.filter(o => !o._supabase);

@@ -99,6 +99,7 @@ Frete: ${freight.value === 0 ? 'GRÁTIS' : 'R$ ' + freight.value.toLocaleString(
 
       // Salvar pedido via Edge Function (preços validados server-side)
       let orderCode = null;
+      let orderPix = null; // PIX Atenas (baixa automática) devolvido pelo create-order
       if (myOrders.length > 0) {
         const orderItems = myOrders.map(o => ({
           peptideId: o.peptideId, name: (products.find(x=>x.id===o.peptideId)||{}).name||o.peptideId,
@@ -131,6 +132,7 @@ Frete: ${freight.value === 0 ? 'GRÁTIS' : 'R$ ' + freight.value.toLocaleString(
             return;
           }
           orderCode = createData.code;
+          if (isPix && createData.pix && createData.pix.copia_cola) orderPix = createData.pix;
           if (typeof createData.validatedTotal === 'number') {
             subtotalFinal = createData.validatedSubtotal;
             if (createData.freight !== freight.value) freight = { value: createData.freight, reason: '' };
@@ -158,8 +160,11 @@ Frete: ${freight.value === 0 ? 'GRÁTIS' : 'R$ ' + freight.value.toLocaleString(
         ? msg + `\n\n🔑 *Código do pedido:* \`${orderCode}\`\n_Use este código em vanguardpep.com → 📦 PEDIDO para acompanhar o status_`
         : msg;
 
-      // Só abre WhatsApp e limpa carrinho após save confirmado
-      window.open(`https://wa.me/447418333521?text=${encodeURIComponent(msgComCodigo)}`, '_blank');
+      // Só abre WhatsApp e limpa carrinho após save confirmado.
+      // Com PIX automático o cliente paga na tela de concluído; o WhatsApp vira botão opcional.
+      const waUrl = `https://wa.me/447418333521?text=${encodeURIComponent(msgComCodigo)}`;
+      if (orderPix && orderCode) setOrderSuccessPix({ code: orderCode, pix: orderPix, waUrl, total: totalFinal });
+      else window.open(waUrl, '_blank');
       persistOrders(orders.filter(o => o._supabase || (o.buyerName || '').toLowerCase() !== myName.toLowerCase()));
       localStorage.removeItem('vg-checkout');
       setCheckoutOpen(false);

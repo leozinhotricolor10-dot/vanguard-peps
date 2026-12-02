@@ -238,8 +238,32 @@ supabase functions deploy <nome> --project-ref aumubzvdhzvtnqfzqeqd --no-verify-
 2. **Remetente ativo ainda com CPF fictício 18749536273** — dono precisa trocar pelo CPF real em 📮 REMETENTES.
 3. Token do sandbox do Melhor Envios (`MELHORENVIOS_SANDBOX_TOKEN`) para o modo Teste.
 4. ~~Fotos~~ FEITO: 18 produtos com foto padronizada (BA03 sai do catálogo).
-5. Pagamento automático: aguardando o dono dizer se o DominiPay tem API (Mercado Pago tem risco de bloqueio para esse tipo de produto).
+5. ~~Pagamento automático~~ código pronto com a Atenas Pay (ver "Atenas Pay (01/12/2026)" abaixo); falta publicar. DominiPay não é mais usado.
 6. PIX: no checkout do site o PIX dá **frete grátis, não 10%** (servidor `create-order` também). Os 10% só existem no pedido manual. Dono decide se quer 10% no site.
+
+## Atenas Pay (01/12/2026) — PIX com baixa automática
+
+**Fluxo:** checkout com PIX → `create-order` grava o pedido e cria a cobrança na Atenas (`amount` = total, `external_id` = código `VG-XXXXXX`, `shop_id: "vanguard"`, descrição neutra `Pedido VG-XXXXXX`, 30 min) → o site mostra QR + copia e cola + contagem e consulta `public-api` `pix_status` a cada 5 s (não abre mais o WhatsApp sozinho; vira botão) → o cliente paga → a Atenas chama `atenas-webhook` → assinatura HMAC conferida, reconsulta `GET /api/pix/{id}` (status `paid`, valor = `orders.total`) → pedido `pendente` vira `pago` com `paid_at`, `pix_e2e`, `payer_name` → pontos VG creditados no servidor. PIX vencido: botão "Gerar novo PIX" (`public-api` `pix_renew`, `external_id` `VG-XXXXXX-2`, `-3`...; rate limit pela `order_rate_hit` + máx. 20 por pedido). Se a Atenas falhar no checkout, o pedido é salvo igual e o site cai no fluxo antigo (WhatsApp). Rastreio mostra o QR se o pedido estiver pendente com PIX válido.
+
+**Admin:** detalhe do pedido mostra selo "⚡ PIX AUTOMÁTICO", data do pagamento e pagador. Botão 💳 PIX / "Cobrar PIX" agora gera o PIX na Atenas (`admin-db` ação `pix_atenas`, com a senha do admin; reaproveita o PIX válido; "Gerar outro PIX" força um novo). DominiPay removido.
+
+**Pontos (sem crédito em dobro):** coluna `orders.points_awarded`. O webhook só credita se ele mesmo virou o pedido de `pendente` para `pago` e se conseguir trocar `points_awarded` de false para true (mesma regra do `awardPoints` do admin: `floor(total × points_config.rate)`, soma `points` e `total_spent`). No admin, `cycleStatus` reconsulta o pedido antes de marcar pago (se o webhook já pagou, só avisa e atualiza a lista) e grava `points_awarded = true` depois de creditar.
+
+**Conta compartilhada:** a conta Atenas atende outra operação. Todo PIX do Vanguard usa a subconta `shop_id: "vanguard"`; o webhook responde 200 e ignora eventos com `shop_external_ref` diferente ou de pedido que não existe. Idempotência: tabela `payment_events` (chave = `transaction_id`).
+
+**Secrets (já existem no Supabase, nunca no código):** `ATENAS_API_KEY` (só cobranças), `ATENAS_WEBHOOK_SECRET`. Os `ATENAS_PAYOUT_*` não são usados (saque automático fora do escopo).
+
+**Código:** `supabase/functions/atenas-webhook/index.ts` (nova); helper `atenas.ts` **copiado idêntico** em `create-order/`, `public-api/`, `admin-db/` e `atenas-webhook/` (as funções não compartilham módulos: mudou um, copiar para os outros). Site: `NvPixBox` em `src/novo/componentes.jsx`, tela "done" em `src/novo/loja.jsx`, `sendToWhatsApp` em `05-checkout.part.jsx`, modal `04-modais/05-pix.part.jsx`, `gerarPixAtenas` em `08-carrinho-admin.part.jsx`. Testes sem rede: `node --test tests/atenas.test.mjs` (10 testes: assinatura, idempotência, subconta, valor, pontos 1x, sufixo `-N`, fallback do create-order, pix_status/pix_renew/track, admin-db).
+
+**Publicar (nesta ordem, com aprovação do dono):**
+1. SQL Editor → `sql/orders_atenas_pix.sql` → Run (conferência no fim: `rls = true`, `politicas = 0`, 10 colunas novas listadas).
+2. Funções (na pasta do repo, ou copiar para `C:\Users\leona\supabase\functions` e rodar de `C:\Users\leona`):
+   `supabase functions deploy atenas-webhook --project-ref aumubzvdhzvtnqfzqeqd --no-verify-jwt --use-api`
+   `supabase functions deploy create-order --project-ref aumubzvdhzvtnqfzqeqd --no-verify-jwt --use-api`
+   `supabase functions deploy public-api --project-ref aumubzvdhzvtnqfzqeqd --no-verify-jwt --use-api`
+   `supabase functions deploy admin-db --project-ref aumubzvdhzvtnqfzqeqd --no-verify-jwt --use-api`
+3. Push do site (+ tag de versão).
+4. Teste real: pedido PIX de valor baixo (ex.: cupom) pelo celular, pagar, ver a tela virar "Pagamento confirmado" e o pedido `pago` no admin; logs do `atenas-webhook` sem `401`.
 
 ## Coisas que NÃO fazer
 

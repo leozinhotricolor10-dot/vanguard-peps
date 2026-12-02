@@ -187,3 +187,51 @@ function NvSorteio({ products, go }) {
   );
 }
 
+// PIX com baixa automática (Atenas Pay): QR, copia e cola e contagem regressiva.
+// pix = { copia_cola, qr (data:image/png;base64), expires_at }. onRenew opcional (botão "Gerar novo PIX").
+function NvPixBox({ pix, onRenew, renewing, renewErr }) {
+  const exp = pix && pix.expires_at ? new Date(pix.expires_at).getTime() : 0;
+  const [now, setNow] = React.useState(Date.now());
+  const [copied, setCopied] = React.useState(false);
+  const left = Math.max(0, Math.floor((exp - now) / 1000));
+  const expired = !exp || left <= 0;
+  React.useEffect(() => {
+    setNow(Date.now());
+    if (!exp) return;
+    const id = setInterval(() => { const t = Date.now(); setNow(t); if (t >= exp) clearInterval(id); }, 1000);
+    return () => clearInterval(id);
+  }, [exp]);
+  if (!pix) return null;
+  const copy = async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(pix.copia_cola); ok = true; } catch (e) {}
+    if (!ok) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = pix.copia_cola; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); document.body.removeChild(ta);
+      } catch (e) {}
+    }
+    if (ok) { setCopied(true); setTimeout(() => setCopied(false), 2500); }
+  };
+  const mm = String(Math.floor(left / 60)).padStart(2, '0');
+  const ss = String(left % 60).padStart(2, '0');
+  if (expired) return (
+    <div className="nv-box" style={{ display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center', textAlign: 'center' }}>
+      <b style={{ fontSize: 15 }}>Este PIX venceu</b>
+      <span style={{ fontSize: 13, color: 'var(--mu)' }}>Se você já pagou, aguarde alguns segundos que a confirmação aparece aqui.</span>
+      {onRenew && <button className="nv-btn" disabled={renewing} onClick={onRenew}>{renewing ? 'Gerando...' : 'Gerar novo PIX'}</button>}
+      {renewErr && <span role="alert" style={{ fontSize: 13, color: 'var(--err)' }}>{renewErr}</span>}
+    </div>
+  );
+  return (
+    <div className="nv-box" style={{ display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'center' }}>
+      {pix.qr && <img src={pix.qr} alt="QR Code do PIX" width="220" height="220" style={{ width: 220, height: 220, maxWidth: '100%', padding: 10, borderRadius: 12, background: '#fff', imageRendering: 'pixelated' }} />}
+      <span style={{ fontSize: 13, color: 'var(--mu)' }}>Vence em <b style={{ fontFamily: "'Space Mono',monospace", color: left < 300 ? 'var(--warn)' : 'var(--tx)' }}>{mm}:{ss}</b></span>
+      <div style={{ width: '100%', boxSizing: 'border-box', padding: '10px 12px', borderRadius: 10, background: 'var(--bg3)', border: '1px solid var(--ln)', fontFamily: "'Space Mono',monospace", fontSize: 11, color: 'var(--mu)', wordBreak: 'break-all', maxHeight: 64, overflow: 'hidden' }}>{pix.copia_cola}</div>
+      <button className="nv-btn" style={{ width: '100%' }} onClick={copy}>{copied ? 'Código copiado ✓' : 'Copiar código PIX'}</button>
+      <span style={{ fontSize: 12, color: 'var(--mu2)', textAlign: 'center' }}>Aguardando pagamento · a confirmação é automática</span>
+    </div>
+  );
+}
+

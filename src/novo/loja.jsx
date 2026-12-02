@@ -5,7 +5,7 @@ function NovaLoja(P) {
     pointsBalance, setPointsBalance, appliedPoints, setAppliedPoints, pointsConfig, checkPoints,
     checkout, updateCheckout, fetchCep, checkoutErrors, calcFreight,
     couponInput, setCouponInput, appliedCoupon, setAppliedCoupon, applyCouponCode,
-    disclaimer, setDisclaimer, isSubmitting, submitOrder, orderSuccessCode, setOrderSuccessCode,
+    disclaimer, setDisclaimer, isSubmitting, submitOrder, orderSuccessCode, setOrderSuccessCode, orderSuccessPix, setOrderSuccessPix,
     trackQuery, setTrackQuery, searchOrders, trackResults, trackLoading, statusLabel,
     freteDestCep, setFreteDestCep, freteResults, freteLoading, freteError, calcularFrete,
     notices, onVersionTap, versionTag } = P;
@@ -32,10 +32,48 @@ function NovaLoja(P) {
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
+  // PIX automático (Atenas Pay) do pedido recém-criado: { code, pix:{copia_cola,qr,expires_at}, waUrl, total }
+  const [donePix, setDonePix] = React.useState(null);
+  const [donePaid, setDonePaid] = React.useState(false);
+  const [renewing, setRenewing] = React.useState(false);
+  const [renewErr, setRenewErr] = React.useState('');
   // Pedido salvo → tela de confirmação
   React.useEffect(() => {
-    if (orderSuccessCode) { setDoneCode(orderSuccessCode); setOrderSuccessCode(null); go('done'); }
+    if (orderSuccessCode) {
+      setDoneCode(orderSuccessCode);
+      setDonePix(orderSuccessPix && orderSuccessPix.code === orderSuccessCode ? orderSuccessPix : null);
+      setDonePaid(false); setRenewErr('');
+      setOrderSuccessCode(null);
+      if (setOrderSuccessPix) setOrderSuccessPix(null);
+      go('done');
+    }
   }, [orderSuccessCode]);
+  // Polling do status do PIX a cada 5s enquanto a tela de concluído mostra um PIX pendente.
+  // Para ao sair da tela, ao pagar ou ao vencer (com uma última conferência no vencimento).
+  const pixExpAt = donePix && donePix.pix ? new Date(donePix.pix.expires_at).getTime() : 0;
+  React.useEffect(() => {
+    if (screen !== 'done' || !doneCode || !donePix || donePaid) return;
+    let alive = true;
+    let timer = null;
+    const tick = async () => {
+      const r = await publicApi('pix_status', { code: doneCode });
+      if (!alive || !r || r.error) return;
+      if (r.status && r.status !== 'pendente') { setDonePaid(true); clearInterval(timer); return; }
+      if (r.pix && r.pix.copia_cola && r.pix.expires_at !== (donePix.pix && donePix.pix.expires_at)) setDonePix(d => d && { ...d, pix: r.pix });
+      if (!(pixExpAt > Date.now())) clearInterval(timer);
+    };
+    timer = setInterval(tick, 5000);
+    return () => { alive = false; clearInterval(timer); };
+  }, [screen, doneCode, donePaid, pixExpAt]);
+  async function renewPix() {
+    if (renewing || !doneCode) return;
+    setRenewing(true); setRenewErr('');
+    const r = await publicApi('pix_renew', { code: doneCode });
+    setRenewing(false);
+    if (r && r.status && r.status !== 'pendente') { setDonePaid(true); return; }
+    if (r && r.pix && r.pix.copia_cola) setDonePix(d => d && { ...d, pix: r.pix });
+    else setRenewErr((r && r.error) || 'Não foi possível gerar o PIX agora. Tente de novo ou fale no WhatsApp.');
+  }
 
   const qtyOf = id => myOrders.filter(o => o.peptideId === id && !o._packId).reduce((s, o) => s + (o.qty || 0), 0);
   const lineOf = id => myOrders.find(o => o.peptideId === id && !o._packId);
@@ -499,14 +537,47 @@ function NovaLoja(P) {
               <span><b style={{ color: 'var(--tx)' }}>Aviso legal</b><br />Declaro que tenho 18 anos ou mais e que este produto é adquirido exclusivamente para fins de pesquisa científica.</span>
             </label>
             <button className="nv-btn" disabled={isSubmitting} onClick={submitOrder}>{isSubmitting ? 'Salvando pedido...' : `Enviar pedido · ${nvFmt(totalFinal)}`}</button>
-            <span style={{ textAlign: 'center', fontSize: 12, color: 'var(--mu2)' }}>Abrimos o WhatsApp com seu pedido para combinar o pagamento.</span>
+            <span style={{ textAlign: 'center', fontSize: 12, color: 'var(--mu2)' }}>{isPix ? 'O PIX aparece na próxima tela (QR Code ou copia e cola), com confirmação automática.' : 'Abrimos o WhatsApp com seu pedido para combinar o pagamento.'}</span>
           </section>
         </>}
       </div>
     );
   }
 
-  if (screen === 'done') {
+  if (screen === 'done' && donePix) {
+    const codeBox = <div className="nv-box" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <span style={{ fontSize: 13, color: 'var(--mu)' }}>Código do pedido</span>
+      <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 18, fontWeight: 700, letterSpacing: 1, color: 'var(--ac)' }}>{doneCode}</span>
+    </div>;
+    const track = <button className="nv-btn2" onClick={() => { setTrackQuery(doneCode || ''); go('rastrear'); if (doneCode) searchOrders(doneCode); }}>Acompanhar pedido</button>;
+    const back = <button className="nv-btn2" style={{ border: 'none', color: 'var(--mu)' }} onClick={() => go('loja')}>Voltar para a loja</button>;
+    body = donePaid ? (
+      <div className="nv-wrap nv-narrow" style={{ paddingTop: 48, display: 'flex', flexDirection: 'column', gap: 22 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, textAlign: 'center' }}>
+          <div style={{ width: 72, height: 72, borderRadius: 36, background: 'rgba(0,229,195,.12)', border: '1.5px solid var(--ac)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ac)' }}><NvIcon d={NV_ICONS.check} size={34} w={2.4} /></div>
+          <h1 className="nv-h1" style={{ fontSize: 28 }}>Pagamento confirmado ✓</h1>
+          <p className="nv-sub">Recebemos o seu PIX. Vamos separar o pedido e avisar quando for enviado.</p>
+        </div>
+        {codeBox}
+        <a className="nv-btn" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 50, color: '#04110e', textDecoration: 'none' }} href={donePix.waUrl} target="_blank" rel="noreferrer">Falar no WhatsApp</a>
+        {track}
+        {back}
+      </div>
+    ) : (
+      <div className="nv-wrap nv-narrow" style={{ paddingTop: 36, display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, textAlign: 'center' }}>
+          <h1 className="nv-h1" style={{ fontSize: 26 }}>Pague com PIX</h1>
+          <p className="nv-sub">Pedido salvo. Escaneie o QR Code ou copie o código no app do seu banco. A confirmação aparece aqui sozinha.</p>
+          {typeof donePix.total === 'number' && <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 24, fontWeight: 700 }}>{nvFmt(donePix.total)}</span>}
+        </div>
+        <NvPixBox pix={donePix.pix} onRenew={renewPix} renewing={renewing} renewErr={renewErr} />
+        {codeBox}
+        {track}
+        <a href={donePix.waUrl} target="_blank" rel="noreferrer" style={{ textAlign: 'center', fontSize: 14, color: 'var(--mu)' }}>Prefere falar com a gente? Abrir WhatsApp</a>
+        {back}
+      </div>
+    );
+  } else if (screen === 'done') {
     body = (
       <div className="nv-wrap nv-narrow" style={{ paddingTop: 48, display: 'flex', flexDirection: 'column', gap: 22 }}>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, textAlign: 'center' }}>
@@ -553,9 +624,10 @@ function NovaLoja(P) {
                   </div>
                 ))}
               </div>
+              {(o.status || 'pendente') === 'pendente' && o.pix && o.pix.copia_cola && <NvPixBox pix={o.pix} />}
               {o.tracking_code && <>
                 <div className="nv-line" style={{ borderTop: '1px solid var(--ln)', paddingTop: 12 }}><span style={{ color: 'var(--mu)' }}>Rastreio</span><b style={{ fontFamily: "'Space Mono',monospace" }}>{o.tracking_code}</b></div>
-                <a className="nv-btn" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 50 }} href={`https://melhorrastreio.com.br/rastreio/${o.tracking_code}`} target="_blank" rel="noreferrer">Ver rastreio completo</a>
+                <a className="nv-btn" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 50, color: '#04110e' }} href={`https://melhorrastreio.com.br/rastreio/${o.tracking_code}`} target="_blank" rel="noreferrer">Ver rastreio completo</a>
               </>}
             </section>
           );

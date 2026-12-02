@@ -246,6 +246,15 @@
                 <div style={{background:'var(--bg2)',borderRadius:10,padding:'12px 14px'}}>
                   <div style={{fontFamily:"'Space Mono',monospace",fontSize:"0.6rem",color:'var(--accent)',letterSpacing:'1px',marginBottom:6}}>💳 PAGAMENTO</div>
                   <div style={{fontSize:'0.82rem'}}>{orderDetail._payment}</div>
+                  {(orderDetail.pix_tx_id || orderDetail.paid_at) && (
+                    <div style={{marginTop:8,display:'flex',flexDirection:'column',gap:4}}>
+                      <span style={{alignSelf:'flex-start',padding:'3px 8px',borderRadius:6,background:'rgba(0,229,195,0.12)',border:'1px solid rgba(0,229,195,0.35)',color:'var(--accent)',fontFamily:"'Space Mono',monospace",fontSize:'0.6rem',fontWeight:700,letterSpacing:'0.5px'}}>⚡ PIX AUTOMÁTICO</span>
+                      {orderDetail.paid_at
+                        ? <span style={{fontSize:'0.74rem'}}>Pago em {new Date(orderDetail.paid_at).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</span>
+                        : <span style={{fontSize:'0.74rem',color:'var(--muted)'}}>PIX gerado, aguardando pagamento</span>}
+                      {orderDetail.payer_name && <span style={{fontSize:'0.74rem',color:'var(--muted)'}}>Pagador: {orderDetail.payer_name}</span>}
+                    </div>
+                  )}
                 </div>
               )}
               {orderDetail._notes && (

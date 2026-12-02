@@ -164,6 +164,7 @@ function App() {
   const [trackResults, setTrackResults] = useState(null);
   const [trackLoading, setTrackLoading] = useState(false);
   const [orderSuccessCode, setOrderSuccessCode] = useState(null);
+  const [orderSuccessPix, setOrderSuccessPix] = useState(null); // { code, pix:{copia_cola,qr,expires_at}, waUrl, total } | null
   const [coupons, setCoupons] = useState(() => { try { return JSON.parse(localStorage.getItem('vg-coupons')||'[]'); } catch { return []; } });
   const [couponInput, setCouponInput] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState(null);

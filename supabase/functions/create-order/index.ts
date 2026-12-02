@@ -2,6 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { calcBundles, calcFreight, parseBundles, parseRedeem, planPoints, unitPrice, type PricedItem } from "./pricing.ts";
 import { checkStock, clientIp, rateLimitMessage, rateRules, type StockRow } from "./guards.ts";
+import { issueOrderPix } from "./atenas.ts";
 
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const supabase = createClient(Deno.env.get("SUPABASE_URL")!, SERVICE_KEY);
@@ -211,8 +212,25 @@ Deno.serve(async (req: Request) => {
     return reply({ ok: false, error: insertErr.message }, 500);
   }
 
+  // PIX com baixa automática (Atenas Pay). Qualquer falha aqui NÃO derruba o pedido:
+  // o site recebe a resposta sem `pix` e segue no fluxo antigo (WhatsApp).
+  let pix: { copia_cola: string; qr: string | null; expires_at: string } | null = null;
+  if (order.payment === "pix" && validatedTotal >= 1) {
+    try {
+      const patch = await issueOrderPix(code, validatedTotal, null);
+      if (patch?.pix_copia_cola) {
+        const { error: pixErr } = await supabase.from("orders").update(patch).eq("id", orderId);
+        if (pixErr) console.warn("[create-order] PIX criado mas não gravado:", pixErr.message);
+        else pix = { copia_cola: patch.pix_copia_cola, qr: patch.pix_qr, expires_at: patch.pix_expires_at };
+      }
+    } catch (e) {
+      console.warn("[create-order] PIX Atenas falhou:", (e as Error)?.message);
+    }
+  }
+
   return reply({
     ok: true, code, orderId, validatedTotal, validatedSubtotal, freight,
     couponDiscount, bundleDiscount, bundlesApplied: bundleCalc.applied, pointsUsed, pointsDiscount,
+    ...(pix ? { pix } : {}),
   });
 });

@@ -271,7 +271,7 @@
     setTrackResults(data.map(o => ({
       id: o.id, code: o.code, date: o.created_at, status: o.status || 'pendente',
       items: o.items || [], total: o.total, buyerName: o.buyer_name, payment: o.payment,
-      tracking_code: o.tracking_code,
+      tracking_code: o.tracking_code, pix: o.pix || null, // pix: só vem se pendente com PIX Atenas válido
     })));
   }
 

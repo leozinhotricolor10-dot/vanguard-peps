@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { baseCode, issueOrderPix, pixView } from "./atenas.ts";
 
 // Operações do admin nas tabelas protegidas por RLS, com a service role.
 // Só ações fixas (list/get/insert/update/upsert/delete), em tabelas listadas,
@@ -51,7 +52,7 @@ Deno.serve(async (req: Request) => {
 
   let body: {
     password?: string; action?: string; table?: string; value?: unknown; patch?: unknown; rows?: unknown;
-    path?: unknown; paths?: unknown;
+    path?: unknown; paths?: unknown; force?: boolean;
   };
   try { body = await req.json(); } catch { return fail("Invalid JSON"); }
 
@@ -96,6 +97,37 @@ Deno.serve(async (req: Request) => {
       if (!Array.isArray(paths) || !paths.length || paths.length > 20 || !paths.every(isImagePath)) return fail("Invalid paths");
       const { data, error } = await bucket.remove(paths as string[]);
       return json({ data: data ?? null, error: error ? { message: error.message } : null });
+    } catch (err) {
+      return fail((err as Error).message, 500);
+    }
+  }
+
+  // PIX Atenas para um pedido pendente (admin copia e manda ao cliente). Reaproveita o PIX
+  // atual se ainda vale e tem o valor do total; senão cria outro (external_id code-N, subconta vanguard).
+  if (action === "pix_atenas") {
+    try {
+      const id = body.value;
+      if (typeof id !== "string" && typeof id !== "number") return fail("Missing key value");
+      const { data: o, error } = await supabase.from("orders")
+        .select("id,code,status,total,pix_external_id,pix_amount,pix_copia_cola,pix_qr,pix_expires_at")
+        .eq("id", id).maybeSingle();
+      if (error) return fail(error.message, 500);
+      if (!o) return fail("Pedido não encontrado", 404);
+      if ((o.status || "pendente") !== "pendente") return fail("Pedido não está pendente");
+      const code = baseCode(o.code);
+      if (!code) return fail("Pedido sem código VG-");
+      const total = Number(o.total);
+      if (!(total >= 1)) return fail("Total abaixo de R$ 1,00");
+      const current = body.force ? null : pixView(o);
+      if (current) return json({ data: { ...current, external_id: o.pix_external_id, reused: true }, error: null });
+      const patch = await issueOrderPix(code, total, o.pix_external_id);
+      if (!patch) return fail("Atenas não gerou o PIX (veja o log da função)", 502);
+      const { error: upErr } = await supabase.from("orders").update(patch).eq("id", o.id);
+      if (upErr) return fail(upErr.message, 500);
+      return json({
+        data: { copia_cola: patch.pix_copia_cola, qr: patch.pix_qr, expires_at: patch.pix_expires_at, external_id: patch.pix_external_id, reused: false },
+        error: null,
+      });
     } catch (err) {
       return fail((err as Error).message, 500);
     }

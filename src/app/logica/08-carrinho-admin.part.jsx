@@ -502,6 +502,16 @@
     if (nvaSelOrder === order.id) setNvaSelOrder(null);
     adminRemove(order.id);
   }
+  // PIX Atenas pelo admin (modal 💳 PIX): a admin-db cria/reaproveita a cobrança do pedido
+  // (subconta vanguard, external_id code-N) e a baixa vem sozinha pelo webhook.
+  // pixCode: '' | 'loading' | { copia_cola, qr, expires_at, external_id, reused } | { error }
+  async function gerarPixAtenas(order, force) {
+    if (!order) return;
+    setPixCode('loading');
+    const r = await callAdminDb({ action: 'pix_atenas', value: order.id, force: !!force });
+    if (r && r.data && r.data.copia_cola) { setPixCode(r.data); fetchOrdersFromSupabase(); }
+    else setPixCode({ error: (r && r.error && r.error.message) || 'Falha ao gerar o PIX' });
+  }
   function nvaSteps(order) {
     const st = order.status || 'pendente';
     const sec = [];

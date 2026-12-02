@@ -107,6 +107,18 @@
     if (order.status === 'extraviado') { showToast('Pedido extraviado — use o botão no detalhe para reverter','error'); return; }
     const idx = cycle.indexOf(order.status || 'pendente');
     const newStatus = cycle[(idx+1) % cycle.length];
+    // PIX automático (Atenas): o webhook pode ter pago o pedido depois da última atualização da lista.
+    // Confere no banco antes de marcar como pago, para não creditar pontos em dobro.
+    let fresh = null;
+    if (newStatus === 'pago' && sb && order._supabase) {
+      const r = await sb.from('orders').select('*').eq('id', orderId).maybeSingle();
+      fresh = r && r.data;
+      if (fresh && (fresh.status || 'pendente') !== 'pendente') {
+        showToast(`${order._code || 'Pedido'} já está ${String(fresh.status).toUpperCase()}${fresh.paid_at ? ' (PIX automático)' : ''}`, 'success');
+        fetchOrdersFromSupabase();
+        return;
+      }
+    }
     const updated = orders.map(o => o.id === orderId ? { ...o, status: newStatus } : o);
     persistOrders(updated);
     addNotif('status', `🔄 ${order.buyerName || 'Pedido'} → ${newStatus}`, `${order._code || orderId} marcado como ${newStatus}`, { orderId });
@@ -122,7 +134,12 @@
     }
     // WhatsApp automático (opcional) para pago/enviado/entregue
     if (waAuto) openStatusWhatsApp({ ...order, status: newStatus });
-    if (newStatus === 'pago') awardPoints(order);
+    if (newStatus === 'pago' && !order.points_awarded && !(fresh && fresh.points_awarded)) {
+      awardPoints(order);
+      // Marca no pedido que os pontos já saíram (o webhook do PIX automático confere esta flag)
+      if (sb && order._supabase) sb.from('orders').update({ points_awarded: true }).eq('id', orderId)
+        .then(r => { if (r && r.error) console.warn('[Points] flag points_awarded:', r.error.message); });
+    }
   }
 
   // Grupo com etiqueta única: marca todos os pedidos pagos como enviados e abre o WhatsApp uma vez só
