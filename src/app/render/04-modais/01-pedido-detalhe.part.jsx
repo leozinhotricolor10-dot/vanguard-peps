@@ -1,7 +1,7 @@
 // @fragmento do App() — render modais: detalhe do pedido (orderDetail, editor de itens). Antes: 00-senha-admin.part.jsx | depois: 02-pedido-manual.part.jsx. Não é JS válido sozinho: tools/montar.js junta na ordem de src/manifest.json (esta linha é descartada).
       {/* ORDER DETAIL MODAL */}
       {orderDetail && (
-        <div className="modal-overlay" onClick={()=>{ setOrderDetail(null); setEditItemsMode(false); setDiscountInput(null); setEditCustomer(null); }}>
+        <div className="modal-overlay" onClick={()=>{ setOrderDetail(null); setEditItemsMode(false); setDiscountInput(null); setEditCustomer(null); setEditOrderDate(null); }}>
           <div className="modal" onClick={e=>e.stopPropagation()} style={{maxWidth:480,maxHeight:'85vh',overflowY:'auto'}}>
             <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}}>
               <div>
@@ -150,6 +150,28 @@
                 </div>
               </div>
             )}
+
+            {/* Data do pedido (coluna orders.created_at, fuso de São Paulo) */}
+            <div style={{background:'var(--bg2)',borderRadius:10,padding:'12px 14px',marginBottom:10}}>
+              <div style={{display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+                <div style={{fontFamily:"'Space Mono',monospace",fontSize:"0.6rem",color:'var(--accent)',letterSpacing:'1px'}}>📅 DATA DO PEDIDO</div>
+                {!editOrderDate && <button onClick={()=>setEditOrderDate(spParts(orderDetail.createdAt || new Date()) || spParts(new Date()))}
+                  style={{background:'none',border:'none',color:'var(--accent)',cursor:'pointer',fontSize:'0.7rem',padding:0}}>✏️ editar</button>}
+              </div>
+              {editOrderDate ? (
+                <div style={{display:'flex',gap:6,marginTop:8}}>
+                  <input type="date" max={spParts(new Date()).d} value={editOrderDate.d} onChange={e=>setEditOrderDate(f=>({...f,d:e.target.value}))}
+                    style={{flex:1,minWidth:0,padding:'8px 10px',background:'var(--surface)',border:'1px solid var(--border)',borderRadius:7,color:'var(--text)',fontSize:'0.85rem'}}
+                    onKeyDown={e=>{ if(e.key==='Escape') setEditOrderDate(null); }} />
+                  <input type="time" value={editOrderDate.t} onChange={e=>setEditOrderDate(f=>({...f,t:e.target.value}))}
+                    style={{width:96,padding:'8px 8px',background:'var(--surface)',border:'1px solid var(--border)',borderRadius:7,color:'var(--text)',fontSize:'0.85rem'}} />
+                  <button disabled={orderDateSaving} onClick={saveOrderDate} style={{padding:'8px 14px',background:'rgba(0,229,195,0.15)',border:'1px solid rgba(0,229,195,0.4)',borderRadius:7,color:'var(--accent)',fontWeight:700,fontSize:'0.75rem',cursor:orderDateSaving?'wait':'pointer'}}>✓</button>
+                  <button onClick={()=>setEditOrderDate(null)} style={{padding:'8px 10px',background:'none',border:'1px solid var(--border)',borderRadius:7,color:'var(--muted)',fontSize:'0.75rem',cursor:'pointer'}}>✕</button>
+                </div>
+              ) : (
+                <div style={{fontFamily:"'Space Mono',monospace",fontSize:'0.82rem',marginTop:6}}>{fmtDataPedido(orderDetail.createdAt)}</div>
+              )}
+            </div>
 
             {/* Desconto manual (coluna orders.manual_discount; total = subtotal − cupom − combo − pontos − manual + frete) */}
             {(() => {

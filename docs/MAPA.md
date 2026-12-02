@@ -20,12 +20,12 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/novo/componentes.jsx` | 189 | 11 |
 | `src/novo/cotacao-admin.jsx` | 307 | 21 |
 | `src/novo/loja.jsx` | 667 | 43 |
-| `src/app/logica/01-estado-rotas.part.jsx` | 340 | 25 |
+| `src/app/logica/01-estado-rotas.part.jsx` | 342 | 25 |
 | `src/app/logica/02-notificacoes-status.part.jsx` | 197 | 11 |
 | `src/app/logica/03-melhor-envios-cambio.part.jsx` | 304 | 20 |
 | `src/app/logica/04-supabase-sync.part.jsx` | 376 | 20 |
 | `src/app/logica/05-checkout.part.jsx` | 199 | 10 |
-| `src/app/logica/06-pedido-manual.part.jsx` | 325 | 18 |
+| `src/app/logica/06-pedido-manual.part.jsx` | 374 | 20 |
 | `src/app/logica/07-precos-pontos-preorders.part.jsx` | 328 | 15 |
 | `src/app/logica/08-carrinho-admin.part.jsx` | 620 | 34 |
 | `src/app/render/00-casca-portal-manual.part.jsx` | 282 | 22 |
@@ -46,15 +46,15 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/app/render/02-admin/14-config.part.jsx` | 36 | 3 |
 | `src/app/render/03-fecha-main.part.jsx` | 5 | 0 |
 | `src/app/render/04-modais/00-senha-admin.part.jsx` | 27 | 2 |
-| `src/app/render/04-modais/01-pedido-detalhe.part.jsx` | 283 | 28 |
-| `src/app/render/04-modais/02-pedido-manual.part.jsx` | 182 | 18 |
+| `src/app/render/04-modais/01-pedido-detalhe.part.jsx` | 305 | 30 |
+| `src/app/render/04-modais/02-pedido-manual.part.jsx` | 183 | 19 |
 | `src/app/render/04-modais/04-legal.part.jsx` | 39 | 5 |
 | `src/app/render/04-modais/05-pix.part.jsx` | 65 | 5 |
 | `src/app/render/04-modais/06-etiqueta.part.jsx` | 190 | 22 |
 | `src/app/render/04-modais/08-cotacao.part.jsx` | 3 | 1 |
 | `src/app/render/05-rodape-fim.part.jsx` | 38 | 2 |
 | `src/main.jsx` | 3 | 0 |
-| **total** | **11263** | |
+| **total** | **11337** | |
 
 ## Conteúdo (nome:linha)
 
@@ -101,7 +101,7 @@ COTACAO_LS:11 · COTACAO_MAX:12 · cotacaoLoad:13 · cotacaoSave:16 · cotacaoNu
 NovaLoja:1
 
 ### `src/app/logica/01-estado-rotas.part.jsx` — lógica 1/8: abre function App(), useState/useEffect iniciais e rotas por hash
-parseHash:7 · setView:24 · toastTimerRef:63 · adminLockRef:68 · adminPwRef:69 · openEditCustomer:115 · editCustomerCep:119 · saveEditCustomer:128 · MANUAL_ORDER_EMPTY:148 · setAdminMonth:179 · detailActionsRef:185 · persistDespesas:186 · persistShippingCosts:187 · persistPurchaseOrders:188 · addPurchaseOrder:189 · receivePurchaseOrder:197 · removePurchaseOrder:205 · callSendersApi:218 · setMeEnv:245 · recoverPoolFromME:253 · fetchMeBalance:275 · ME_DECLARED_ITEM:291 · setCartBundles:316 · toggleWaAuto:330
+parseHash:7 · setView:24 · toastTimerRef:63 · adminLockRef:68 · adminPwRef:69 · openEditCustomer:115 · editCustomerCep:119 · saveEditCustomer:128 · MANUAL_ORDER_EMPTY:150 · setAdminMonth:181 · detailActionsRef:187 · persistDespesas:188 · persistShippingCosts:189 · persistPurchaseOrders:190 · addPurchaseOrder:191 · receivePurchaseOrder:199 · removePurchaseOrder:207 · callSendersApi:220 · setMeEnv:247 · recoverPoolFromME:255 · fetchMeBalance:277 · ME_DECLARED_ITEM:293 · setCartBundles:318 · toggleWaAuto:332
 
 ### `src/app/logica/02-notificacoes-status.part.jsx` — lógica 2/8: notificações, artigos, status do pedido, rastreio e WhatsApp de status
 addNotif:7 · markAllRead:18 · clearNotifs:22 · timeAgo:24 · loadArticles:32 · persistArticles:34 · statusLabel:36 · setOrderStatus:46 · markExtraviado:62 · openStatusWhatsApp:71 · isMotoboyCep:88 · isMotoboyOrder:95 · cycleStatus:103 · markGroupShipped:129 · persistOrders:152 · fetchTrackingFromME:156 · saveTrackingManual:178 · sendTrackingWhatsApp:188
@@ -116,7 +116,7 @@ fetchOrdersFromSupabase:205 · fetchPreordersFromSupabase:250 · loadPublicSnaps
 calcFreight:3 · fetchCep:10 · validateCheckout:27 · saveCheckoutData:43 · updateCheckout:48 · sendToWhatsApp:53 · dismissNotice:180 · addNotice:183 · removeNotice:188 · generateOrderCode:193
 
 ### `src/app/logica/06-pedido-manual.part.jsx` — lógica 6/8: pedido manual, reserva de estoque, edição de itens, parser de texto colado
-pastCustomers:3 · fillManualFromCustomer:16 · releaseOrderStock:30 · reserveOrderStock:40 · itemsSavingRef:62 · stockDiffOfEdit:63 · saveOrderItemsEdit:75 · openManualFromQuote:121 · createManualOrder:145 · parseAndFillManualOrder:221
+spParts:3 · spToIso:10 · fmtDataPedido:15 · saveOrderDate:20 · pastCustomers:40 · fillManualFromCustomer:53 · releaseOrderStock:67 · reserveOrderStock:77 · itemsSavingRef:99 · stockDiffOfEdit:100 · saveOrderItemsEdit:112 · openManualFromQuote:158 · createManualOrder:182 · parseAndFillManualOrder:270
 
 ### `src/app/logica/07-precos-pontos-preorders.part.jsx` — lógica 7/8: preço efetivo, cupons, pontos, pré-orders, availableStock, toast/nome
 effectivePrice:2 · persistCoupons:8 · persistCustomers:9 · awardPoints:11 · _checkPointsReq:33 · checkPoints:34 · applyCouponCode:61 · generateToken:77 · savePreorder:83 · removePreorder:145 · persistPreorders:153 · availableStock:176 · inStockPublic:224 · notifyPreorder:235 · sendReminder:256 · checkPreorderExpiry:271 · cancelPreorderByToken:292 · reducePreorderQty:297 · showToast:306 · saveName:312 · handleWelcomeConfirm:314 · handleNameConfirm:322
@@ -179,7 +179,7 @@ TAB: CONFIG:2 · CEP Origem Simulador:6
 ADMIN PASSWORD MODAL:2
 
 ### `src/app/render/04-modais/01-pedido-detalhe.part.jsx` — render modais: detalhe do pedido (orderDetail, editor de itens)
-ORDER DETAIL MODAL:2 · Cliente:16 · Itens:47 · EDITOR:58 · Adicionar produto:81 · Total preview:93 · Endereço:141 · Pagamento + Obs:221 · Marcar como extraviado / reverter:267
+ORDER DETAIL MODAL:2 · Cliente:16 · Itens:47 · EDITOR:58 · Adicionar produto:81 · Total preview:93 · Endereço:141 · Pagamento + Obs:243 · Marcar como extraviado / reverter:289
 
 ### `src/app/render/04-modais/02-pedido-manual.part.jsx` — render modais: novo pedido manual
 NOVO PEDIDO MANUAL:2 · Copiar lista / colar resposta:20

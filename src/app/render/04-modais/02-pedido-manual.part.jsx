@@ -126,6 +126,7 @@
                 </select>
               </div>
               <div><label style={lSt}>Observações</label><input style={iSt} value={manualOrder.notes} onChange={e=>upd('notes',e.target.value)} placeholder="opcional" /></div>
+              <div style={{gridColumn:'span 2'}}><label style={lSt}>📅 Data do pedido (opcional)</label><input style={iSt} type="date" max={spParts(new Date()).d} value={manualOrder.dataPedido || spParts(new Date()).d} onChange={e=>upd('dataPedido',e.target.value)} /></div>
             </div>
 
             <div style={{background:'rgba(0,229,195,0.05)',border:'1px solid rgba(0,229,195,0.15)',borderRadius:8,padding:'10px 12px',marginBottom:14,fontSize:'0.8rem'}}>

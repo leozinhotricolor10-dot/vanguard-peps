@@ -144,8 +144,10 @@ function App() {
   const [addItemProductId, setAddItemProductId] = useState('');
   const [discountInput, setDiscountInput] = useState(null); // null = fechado, string = editando
   const [discountSaving, setDiscountSaving] = useState(false);
+  const [editOrderDate, setEditOrderDate] = useState(null); // null = fechado, {d:'YYYY-MM-DD', t:'HH:MM'} = editando a data do pedido (fuso de São Paulo)
+  const [orderDateSaving, setOrderDateSaving] = useState(false);
   const [discountMode, setDiscountMode] = useState('R$'); // '%' | 'R$' (desconto manual do detalhe do pedido)
-  const MANUAL_ORDER_EMPTY = { name:'', cpf:'', phone:'', email:'', cep:'', rua:'', numero:'', complemento:'', bairro:'', cidade:'', estado:'', payment:'pix', notes:'', items:[], discVal:'', discMode:'%' };
+  const MANUAL_ORDER_EMPTY = { name:'', cpf:'', phone:'', email:'', cep:'', rua:'', numero:'', complemento:'', bairro:'', cidade:'', estado:'', payment:'pix', notes:'', items:[], dataPedido:'', discVal:'', discMode:'%' };
   const [manualOrderModal, setManualOrderModal] = useState(false);
   const [manualOrder, setManualOrder] = useState(MANUAL_ORDER_EMPTY);
   const [manualCustomerSearch, setManualCustomerSearch] = useState('');

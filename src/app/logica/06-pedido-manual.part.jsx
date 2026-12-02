@@ -1,4 +1,41 @@
 // @fragmento do App() — lógica 6/8: pedido manual, reserva de estoque, edição de itens, parser de texto colado. Antes: 05-checkout.part.jsx | depois: 07-precos-pontos-preorders.part.jsx. Não é JS válido sozinho: tools/montar.js junta na ordem de src/manifest.json (esta linha é descartada).
+  // Data do pedido (orders.created_at): sempre no fuso de São Paulo (-03:00, sem horário de verão), para 01/12 não virar 30/11
+  function spParts(v) {
+    const dt = v instanceof Date ? v : new Date(v);
+    if (isNaN(dt.getTime())) return null;
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(dt).map(x => [x.type, x.value]));
+    return { d: p.year + '-' + p.month + '-' + p.day, t: p.hour + ':' + p.minute };
+  }
+  // 'YYYY-MM-DD' + 'HH:MM' (horário de SP; padrão 12:00) -> ISO UTC, ou null se inválido
+  function spToIso(d, t) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '')) return null;
+    const dt = new Date(d + 'T' + (/^\d{2}:\d{2}$/.test(t || '') ? t : '12:00') + ':00-03:00');
+    return isNaN(dt.getTime()) ? null : dt.toISOString();
+  }
+  function fmtDataPedido(v) {
+    const dt = v ? new Date(v) : null;
+    if (!dt || isNaN(dt.getTime())) return '—';
+    return dt.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+  async function saveOrderDate() {
+    if (!orderDetail || !editOrderDate || orderDateSaving) return;
+    const iso = spToIso(editOrderDate.d, editOrderDate.t);
+    if (!iso) { showToast('Data inválida','error'); return; }
+    if (new Date(iso).getTime() > Date.now()) { showToast('A data do pedido não pode ser no futuro','error'); return; }
+    setOrderDateSaving(true);
+    try {
+      if (sb && orderDetail._supabase) {
+        const { error } = await sb.from('orders').update({ created_at: iso }).eq('id', orderDetail.id);
+        if (error) { showToast('Erro ao salvar data: ' + (error.message || 'tente novamente'), 'error'); return; }
+      }
+      const updated = { ...orderDetail, createdAt: iso };
+      persistOrders(orders.map(o => o.id === orderDetail.id ? updated : o));
+      setOrderDetail(updated);
+      setEditOrderDate(null);
+      showToast('Data do pedido atualizada ✓','success');
+    } finally { setOrderDateSaving(false); }
+  }
+
   // Clientes já cadastrados (a partir de pedidos antigos com endereço), deduplicados por CPF/nome
   function pastCustomers() {
     const seen = {};
@@ -146,6 +183,13 @@
     if (manualOrderSubmitting) return;
     if (!manualOrder.name.trim()) { showToast('Informe o nome do cliente','error'); return; }
     if (!manualOrder.items.length) { showToast('Adicione pelo menos um produto','error'); return; }
+    // Data do pedido (opcional): só grava se for um dia diferente de hoje (hoje = a hora real do cadastro)
+    let dataPedidoIso = null;
+    if (manualOrder.dataPedido && manualOrder.dataPedido !== spParts(new Date()).d) {
+      dataPedidoIso = spToIso(manualOrder.dataPedido, '12:00');
+      if (!dataPedidoIso) { showToast('Data do pedido inválida','error'); return; }
+      if (new Date(dataPedidoIso).getTime() > Date.now()) { showToast('A data do pedido não pode ser no futuro','error'); return; }
+    }
     setManualOrderSubmitting(true);
     let resv = null;
     try {
@@ -201,6 +245,11 @@
           try { ({ error } = await sb.from('orders').update({ manual_discount: disc, total: newTotal }).eq('id', data.orderId)); } catch (e) { error = e; }
           if (error) aviso = `Pedido ${data.code} criado, mas o desconto manual (R$ ${disc.toLocaleString('pt-BR')}) não foi salvo — aplique em "Desconto manual" no pedido`;
         }
+      }
+      if (dataPedidoIso) {
+        let derr = null;
+        try { ({ error: derr } = await sb.from('orders').update({ created_at: dataPedidoIso }).eq('id', data.orderId)); } catch (e) { derr = e; }
+        if (derr) aviso = (aviso ? aviso + ' · ' : '') + `Pedido ${data.code} criado, mas a data não foi salva — ajuste em "Data do pedido" no detalhe`;
       }
       if (aviso) showToast(aviso, 'error');
       else showToast('Pedido manual criado ✓ ' + data.code,'success');
