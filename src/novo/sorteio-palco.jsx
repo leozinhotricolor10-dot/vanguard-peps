@@ -20,7 +20,7 @@ background:radial-gradient(70% 60% at 50% 0,rgba(0,229,195,.22),transparent 60%)
 .sp-prize{font-size:clamp(16px,2.6vw,32px);color:#a9bfcb;margin-bottom:18px}
 .sp-prize b{color:#00e5c3}
 .sp-body{display:flex;align-items:center;justify-content:center;gap:clamp(20px,4vw,56px);width:100%;max-width:1700px;flex:0 1 auto;min-height:0}
-.sp-img{flex:0 0 auto;height:min(56vh,640px);max-width:40vw;aspect-ratio:2/3;border-radius:18px;box-shadow:0 0 60px rgba(0,229,195,.3),0 20px 60px rgba(0,0,0,.6);border:1px solid rgba(0,229,195,.35);object-fit:cover}
+.sp-img{flex:0 0 auto;height:min(56vh,640px,43vw);max-width:40vw;aspect-ratio:1000/1094;border-radius:18px;box-shadow:0 0 60px rgba(0,229,195,.3),0 20px 60px rgba(0,0,0,.6);border:1px solid rgba(0,229,195,.35);object-fit:cover}
 .sp-main{container-type:inline-size;flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-width:0}
 .sp-count{font-family:'Space Mono',monospace;font-size:clamp(14px,2vw,22px);color:#a9bfcb}
 .sp-count b{color:#00e5c3;font-size:1.6em}
@@ -105,7 +105,7 @@ function SorteioPalco({ nomes, tickets, qtd, mes, onSortear, onSair }) {
       {fase === 'pronto' && pecas.map((p, i) => <span key={confete + '-' + i} className="sp-conf" style={{ left: p.left + '%', background: p.cor, animationDelay: p.delay + 's', animationDuration: p.dur + 's', transform: 'rotate(' + p.rot + 'deg)' }} />)}
       <div className="sp-brand">Vanguard Peptides</div>
       <div className="sp-title">SORTEIO</div>
-      <div className="sp-prize"><b>2 vials de GHK-Cu 50mg</b> · {sorteioMesLabel(mes)}</div>
+      <div className="sp-prize"><b>Retatrutida 60 mg</b> · {sorteioMesLabel(mes)}</div>
       <div className="sp-body">
         <img className="sp-img" src={SORTEIO.img} alt="" />
         <div className="sp-main">
