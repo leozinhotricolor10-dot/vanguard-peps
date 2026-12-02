@@ -45,8 +45,10 @@ Deno.serve(async (req: Request) => {
 
     const { data: rows, error } = await supabase
       .from("orders")
-      .select("id, me_order_id, tracking_code")
-      .eq("status", "enviado")
+      .select("id, status, me_order_id, tracking_code")
+      // simulação inclui os já entregues, para conferir como o ME os devolve
+      .in("status", dry ? ["enviado", "entregue"] : ["enviado"])
+      .order("created_at", { ascending: false })
       .not("me_order_id", "is", null)
       .neq("me_order_id", "")
       .limit(MAX_ORDERS);
@@ -86,9 +88,12 @@ Deno.serve(async (req: Request) => {
     const out: Record<string, unknown> = { ok: true, dry_run: dry, checked: meIds.length, delivered_orders: delivered, tracking_filled: tracked, batch_errors: batchErrors, write_errors: writeErrors };
     if (dry) {
       const summary: Record<string, number> = {};
+      const stById = new Map((rows || []).map((o: { id: unknown; status?: string }) => [String(o.id), o.status]));
       for (const p of plans) {
-        const k = `${p.verdict.me_status || "sem status"} -> ${p.mark_delivered ? "entregue" : "nada"}`;
-        summary[k] = (summary[k] || 0) + p.ids.length;
+        for (const id of p.ids) {
+          const k = `${stById.get(String(id))} | ME: ${p.verdict.me_status || "sem status"} -> ${p.mark_delivered ? "entregue" : "nada"}`;
+          summary[k] = (summary[k] || 0) + 1;
+        }
       }
       out.summary = summary;
     }
