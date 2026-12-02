@@ -165,7 +165,7 @@
                   </div>
                   <div style={{display:'flex',justifyContent:'space-between',fontWeight:700,marginTop:6}}><span>Total do pedido ({manualOrder.payment==='pix'?'PIX':'cartão'})</span><span data-quote-target="" style={{fontFamily:"'Space Mono',monospace",color:'#25d366'}}>R$ {alvo.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</span></div>
                   {q.pix !== q.total && <div style={{fontSize:'0.66rem',color:'var(--muted)',marginTop:2}}>Cotação: R$ {q.total.toLocaleString('pt-BR',{minimumFractionDigits:2})} · no PIX R$ {q.pix.toLocaleString('pt-BR',{minimumFractionDigits:2})}</div>}
-                  <div style={{fontSize:'0.64rem',color:'var(--muted)',marginTop:4}}>Ao criar, a diferença para a tabela entra como "Desconto manual" (frete incluso neste valor).</div>
+                  <div style={{fontSize:'0.64rem',color:'var(--muted)',marginTop:4}}>Ao criar, a diferença para a tabela entra como "Desconto manual" ({q.freight>0?`frete R$ ${q.freight.toLocaleString('pt-BR',{minimumFractionDigits:2})} da cotação gravado no pedido`:'frete incluso neste valor'}).</div>
                   {mudou && <div style={{fontSize:'0.66rem',color:'#ffaa00',marginTop:4}}>⚠️ Itens diferentes da cotação — o total ainda será ajustado para o valor acima.</div>}
                 </div>
               );

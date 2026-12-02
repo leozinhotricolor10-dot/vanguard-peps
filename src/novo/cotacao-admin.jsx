@@ -40,35 +40,41 @@ function cotacaoWaPhone(raw) {
   if (d.startsWith('55') && (d.length === 12 || d.length === 13)) return d;
   return '';
 }
-function cotacaoCalc(lines, discVal, discMode, pixPct) {
+// Frete (R$, opcional) entra DEPOIS dos descontos: nenhum desconto (%, R$, PIX) incide sobre ele.
+// `itemsTotal` = itens já com desconto (sem frete); `total` = itemsTotal + frete; `pix` = itens com % do PIX + frete.
+function cotacaoCalc(lines, discVal, discMode, pixPct, frete) {
   const subtotal = cotacaoR2(lines.reduce((s, l) => s + cotacaoNum(l.price) * (l.qty || 0), 0));
   const dv = cotacaoNum(discVal);
   const pct = discMode === '%' ? Math.min(dv, 100) : 0;
   const discount = cotacaoR2(Math.min(subtotal, discMode === '%' ? subtotal * pct / 100 : dv));
-  const total = cotacaoR2(subtotal - discount);
+  const itemsTotal = cotacaoR2(subtotal - discount);
+  const freight = cotacaoR2(/^\s*-/.test(String(frete == null ? '' : frete)) ? 0 : cotacaoNum(frete)); // negativo = 0
+  const total = cotacaoR2(itemsTotal + freight);
   const pp = Math.min(cotacaoNum(pixPct), 100);
-  const pix = cotacaoR2(total * (1 - pp / 100));
-  return { subtotal, discount, pct, total, pix, pixPct: pp };
+  const pix = cotacaoR2(itemsTotal * (1 - pp / 100) + freight);
+  return { subtotal, discount, pct, itemsTotal, freight, total, pix, pixPct: pp };
 }
 function cotacaoMensagem({ name, lines, calc, discMode, showPix }) {
   const nome = String(name || '').trim();
   const ativos = lines.filter(l => l.qty > 0);
   const temDesc = calc.discount > 0 && calc.subtotal > 0;
-  const ratio = temDesc ? calc.total / calc.subtotal : 1;
+  const ratio = temDesc ? calc.itemsTotal / calc.subtotal : 1;
   let acumulado = 0;
   const itens = ativos.map((l, i) => {
     const orig = cotacaoR2(cotacaoNum(l.price) * l.qty);
     if (!temDesc) return `• ${l.qty}x ${l.name} — ${nvFmt(orig)}`;
     // último item absorve o arredondamento para a soma bater com o total
-    const comDesc = i === ativos.length - 1 ? cotacaoR2(calc.total - acumulado) : cotacaoR2(orig * ratio);
+    const comDesc = i === ativos.length - 1 ? cotacaoR2(calc.itemsTotal - acumulado) : cotacaoR2(orig * ratio);
     acumulado = cotacaoR2(acumulado + comDesc);
     return `• ${l.qty}x ${l.name} — ~${nvFmt(orig)}~ *${nvFmt(comDesc)}*`;
   });
   const out = [`Olá${nome ? ' ' + nome : ''}! Segue sua cotação Vanguard Peptides:`, '', ...itens, ''];
   if (temDesc) {
     out.push(`Desconto: -${nvFmt(calc.discount)}${discMode === '%' ? ` (${String(calc.pct).replace('.', ',')}%)` : ''}`);
-    out.push(`Total: ~${nvFmt(calc.subtotal)}~ *${nvFmt(calc.total)}*`);
+    if (calc.freight > 0) out.push(`Frete: ${nvFmt(calc.freight)}`, `*Total: ${nvFmt(calc.total)}*`);
+    else out.push(`Total: ~${nvFmt(calc.subtotal)}~ *${nvFmt(calc.total)}*`);
   } else {
+    if (calc.freight > 0) out.push(`Frete: ${nvFmt(calc.freight)}`);
     out.push(`*Total: ${nvFmt(calc.total)}*`);
   }
   if (showPix && calc.pixPct > 0) out.push(`No PIX: ${nvFmt(calc.pix)}`);
@@ -95,6 +101,7 @@ function CotacaoModal({ products, bundles, effectivePrice, showToast, onClose, o
   const [lines, setLines] = React.useState([]);
   const [discVal, setDiscVal] = React.useState('');
   const [discMode, setDiscMode] = React.useState('%');
+  const [frete, setFrete] = React.useState('');
   const [showPix, setShowPix] = React.useState(true);
   const [pixPct, setPixPct] = React.useState('10');
   const [msgEdit, setMsgEdit] = React.useState(null); // null = mensagem automática
@@ -105,7 +112,7 @@ function CotacaoModal({ products, bundles, effectivePrice, showToast, onClose, o
   const comboList = (bundles || []).filter(b => b.active !== false && b.items.every(id => (products || []).some(p => p.id === id)));
   const comboName = b => `Combo ${b.name} (${b.items.map(id => { const p = products.find(x => x.id === id); return p ? p.name : id; }).join(' + ')})`;
 
-  const calc = cotacaoCalc(lines, discVal, discMode, pixPct);
+  const calc = cotacaoCalc(lines, discVal, discMode, pixPct, frete);
   const autoMsg = cotacaoMensagem({ name, lines, calc, discMode, showPix });
   const msg = msgEdit == null ? autoMsg : msgEdit;
   const wa = cotacaoWaPhone(phone);
@@ -129,7 +136,7 @@ function CotacaoModal({ products, bundles, effectivePrice, showToast, onClose, o
   const delLine = key => setLines(ls => ls.filter(l => l.key !== key));
 
   function registrar(extra) {
-    const q = { id: Date.now(), at: new Date().toISOString(), name: name.trim(), phone: phone.trim(), lines, discVal, discMode, showPix, pixPct, total: calc.total, ...(extra || {}) };
+    const q = { id: Date.now(), at: new Date().toISOString(), name: name.trim(), phone: phone.trim(), lines, discVal, discMode, frete, showPix, pixPct, total: calc.total, ...(extra || {}) };
     const next = [q, ...hist.filter(h => h.id !== q.id)].slice(0, COTACAO_MAX);
     setHist(next); cotacaoSave(next);
     return q;
@@ -141,8 +148,8 @@ function CotacaoModal({ products, bundles, effectivePrice, showToast, onClose, o
     const at = new Date().toISOString();
     const next = cotacaoLoad().map(x => x.id === q.id ? { ...x, acceptedAt: at } : x);
     setHist(next); cotacaoSave(next);
-    const c = cotacaoCalc(q.lines || [], q.discVal, q.discMode, q.pixPct);
-    onAccept({ id: q.id, name: q.name || '', phone: q.phone || '', lines: (q.lines || []).filter(l => l.qty > 0), total: c.total, pix: q.showPix !== false && c.pixPct > 0 ? c.pix : c.total });
+    const c = cotacaoCalc(q.lines || [], q.discVal, q.discMode, q.pixPct, q.frete);
+    onAccept({ id: q.id, name: q.name || '', phone: q.phone || '', lines: (q.lines || []).filter(l => l.qty > 0), total: c.total, freight: c.freight, pix: q.showPix !== false && c.pixPct > 0 ? c.pix : c.total });
   }
   function enviar() {
     if (!wa || !temItens) return;
@@ -158,7 +165,7 @@ function CotacaoModal({ products, bundles, effectivePrice, showToast, onClose, o
   function reabrir(h) {
     setName(h.name || ''); setPhone(h.phone || '');
     setLines(Array.isArray(h.lines) ? h.lines.map(l => ({ ...l })) : []);
-    setDiscVal(h.discVal || ''); setDiscMode(h.discMode === 'R$' ? 'R$' : '%');
+    setDiscVal(h.discVal || ''); setFrete(h.frete || ''); setDiscMode(h.discMode === 'R$' ? 'R$' : '%');
     setShowPix(h.showPix !== false); setPixPct(h.pixPct != null ? String(h.pixPct) : '10');
     setMsgEdit(null); setShowHist(false);
   }
@@ -168,7 +175,7 @@ function CotacaoModal({ products, bundles, effectivePrice, showToast, onClose, o
   }
   function limpar() {
     if (temItens && !window.confirm('Limpar a cotação atual?')) return;
-    setName(''); setPhone(''); setLines([]); setDiscVal(''); setMsgEdit(null);
+    setName(''); setPhone(''); setLines([]); setDiscVal(''); setFrete(''); setMsgEdit(null);
   }
   function fechar() {
     if (temItens && !window.confirm('Fechar a cotação? O que não foi enviado/copiado se perde.')) return;
@@ -273,6 +280,10 @@ function CotacaoModal({ products, bundles, effectivePrice, showToast, onClose, o
                 </div>
               </div>
             </div>
+            <div style={{ flex: '1 1 140px' }}>
+              <label className="modal-label">Valor do frete (R$)</label>
+              <input value={frete} onChange={e => setFrete(e.target.value)} inputMode="decimal" placeholder="sem frete" style={{ ...inputSm, width: '100%' }} />
+            </div>
             <label style={{ flex: '1 1 200px', display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.78rem', color: 'var(--text)', minHeight: 36 }}>
               <input type="checkbox" checked={showPix} onChange={e => setShowPix(e.target.checked)} />
               Mostrar valor no PIX com
@@ -283,6 +294,7 @@ function CotacaoModal({ products, bundles, effectivePrice, showToast, onClose, o
           <div style={{ background: 'rgba(0,229,195,0.04)', border: '1px solid rgba(0,229,195,0.15)', borderRadius: 10, padding: '10px 12px', marginBottom: 14 }}>
             <div style={row}><span style={{ color: 'var(--muted)' }}>Subtotal</span><span style={{ fontFamily: mono }}>{nvFmt(calc.subtotal)}</span></div>
             {calc.discount > 0 && <div style={row}><span style={{ color: 'var(--muted)' }}>Desconto{discMode === '%' ? ` (${String(calc.pct).replace('.', ',')}%)` : ''}</span><span style={{ fontFamily: mono, color: '#ff8080' }}>−{nvFmt(calc.discount)}</span></div>}
+            {calc.freight > 0 && <div style={row}><span style={{ color: 'var(--muted)' }}>Frete</span><span style={{ fontFamily: mono }}>{nvFmt(calc.freight)}</span></div>}
             <div style={{ ...row, fontWeight: 700, fontSize: '0.95rem' }}><span>Total</span><span style={{ fontFamily: mono, color: 'var(--accent)' }}>{nvFmt(calc.total)}</span></div>
             {showPix && calc.pixPct > 0 && <div style={{ ...row, marginBottom: 0 }}><span style={{ color: 'var(--muted)' }}>No PIX (−{String(calc.pixPct).replace('.', ',')}%)</span><span style={{ fontFamily: mono }}>{nvFmt(calc.pix)}</span></div>}
           </div>

@@ -18,7 +18,7 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/novo/sorteio-admin.jsx` | 703 | 47 |
 | `src/novo/sorteio-palco.jsx` | 138 | 10 |
 | `src/novo/componentes.jsx` | 237 | 14 |
-| `src/novo/cotacao-admin.jsx` | 307 | 21 |
+| `src/novo/cotacao-admin.jsx` | 319 | 22 |
 | `src/novo/saque-admin.jsx` | 153 | 10 |
 | `src/novo/loja.jsx` | 739 | 48 |
 | `src/app/logica/01-estado-rotas.part.jsx` | 343 | 25 |
@@ -26,7 +26,7 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/app/logica/03-melhor-envios-cambio.part.jsx` | 304 | 20 |
 | `src/app/logica/04-supabase-sync.part.jsx` | 383 | 20 |
 | `src/app/logica/05-checkout.part.jsx` | 204 | 10 |
-| `src/app/logica/06-pedido-manual.part.jsx` | 374 | 20 |
+| `src/app/logica/06-pedido-manual.part.jsx` | 385 | 22 |
 | `src/app/logica/07-precos-pontos-preorders.part.jsx` | 328 | 15 |
 | `src/app/logica/08-carrinho-admin.part.jsx` | 643 | 35 |
 | `src/app/render/00-casca-portal-manual.part.jsx` | 282 | 22 |
@@ -55,7 +55,7 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/app/render/04-modais/08-cotacao.part.jsx` | 3 | 1 |
 | `src/app/render/05-rodape-fim.part.jsx` | 38 | 2 |
 | `src/main.jsx` | 3 | 0 |
-| **total** | **11694** | |
+| **total** | **11717** | |
 
 ## Conteúdo (nome:linha)
 
@@ -96,7 +96,7 @@ sorteioNomePalco:6 · SORTEIO_PALCO_CSS:14 · sorteioFonte:48 · SorteioPalco:53
 nvFmt:1 · NvIcon:3 · NV_ICONS:6 · NvMarquee:21 · NvProdImg:96 · NvComboImg:110 · NvInstallBanner:122 · SORTEIO:154 · NvSorteio:161 · NvPixBox:192
 
 ### `src/novo/cotacao-admin.jsx`
-COTACAO_LS:11 · COTACAO_MAX:12 · cotacaoLoad:13 · cotacaoSave:16 · cotacaoNum:20 · cotacaoR2:27 · cotacaoMarcarPedido:29 · cotacaoWaPhone:37 · cotacaoCalc:43 · cotacaoMensagem:53 · cotacaoCopiar:78 · CotacaoModal:92
+COTACAO_LS:11 · COTACAO_MAX:12 · cotacaoLoad:13 · cotacaoSave:16 · cotacaoNum:20 · cotacaoR2:27 · cotacaoMarcarPedido:29 · cotacaoWaPhone:37 · cotacaoCalc:45 · cotacaoMensagem:57 · cotacaoCopiar:84 · CotacaoModal:98
 
 ### `src/novo/saque-admin.jsx`
 SAQUE_ST:6 · saqueBRL:11 · saqueFloor2:12 · saqueData:13 · SAQUE_SKIP_MSG:14 · SaqueAtenasCard:21
@@ -120,7 +120,7 @@ fetchOrdersFromSupabase:205 · fetchPreordersFromSupabase:257 · loadPublicSnaps
 calcFreight:3 · fetchCep:10 · validateCheckout:27 · saveCheckoutData:43 · updateCheckout:48 · sendToWhatsApp:53 · dismissNotice:185 · addNotice:188 · removeNotice:193 · generateOrderCode:198
 
 ### `src/app/logica/06-pedido-manual.part.jsx` — lógica 6/8: pedido manual, reserva de estoque, edição de itens, parser de texto colado
-spParts:3 · spToIso:10 · fmtDataPedido:15 · saveOrderDate:20 · pastCustomers:40 · fillManualFromCustomer:53 · releaseOrderStock:67 · reserveOrderStock:77 · itemsSavingRef:99 · stockDiffOfEdit:100 · saveOrderItemsEdit:112 · openManualFromQuote:158 · createManualOrder:182 · parseAndFillManualOrder:270
+spParts:3 · spToIso:10 · fmtDataPedido:15 · saveOrderDate:20 · pastCustomers:40 · fillManualFromCustomer:53 · releaseOrderStock:67 · reserveOrderStock:77 · itemsSavingRef:99 · stockDiffOfEdit:100 · saveOrderItemsEdit:112 · openManualFromQuote:158 · createManualOrder:182 · parseAndFillManualOrder:281
 
 ### `src/app/logica/07-precos-pontos-preorders.part.jsx` — lógica 7/8: preço efetivo, cupons, pontos, pré-orders, availableStock, toast/nome
 effectivePrice:2 · persistCoupons:8 · persistCustomers:9 · awardPoints:11 · _checkPointsReq:33 · checkPoints:34 · applyCouponCode:61 · generateToken:77 · savePreorder:83 · removePreorder:145 · persistPreorders:153 · availableStock:176 · inStockPublic:224 · notifyPreorder:235 · sendReminder:256 · checkPreorderExpiry:271 · cancelPreorderByToken:292 · reducePreorderQty:297 · showToast:306 · saveName:312 · handleWelcomeConfirm:314 · handleNameConfirm:322

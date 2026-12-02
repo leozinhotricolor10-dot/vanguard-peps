@@ -127,7 +127,7 @@
     try {
       const newSubtotal = editItems.reduce((s, it) => { const p2 = products.find(x => x.id === it.peptideId); return s + (it.price || (p2 ? p2.price : 0)) * (it.qty || 1); }, 0);
       const isPix = (od._payment || '').toLowerCase().includes('pix');
-      const newFreight = isPix ? 0 : (od._freight ?? 60);
+      const newFreight = isPix ? (Number(od._freight) || 0) : (od._freight ?? 60); // PIX: 0, salvo frete gravado pela cotação
       const newTotal = orderTotalWith(newSubtotal, newFreight, od._discounts, od._discounts && od._discounts.manual);
       const resv = await reserveOrderStock(add);
       if (!resv.ok) { showToast(resv.error + ' — pedido não alterado', 'error'); return; }
@@ -171,7 +171,7 @@
     });
     const items = Object.entries(agg).map(([peptideId, qty]) => ({ peptideId, qty }));
     setManualOrder({ ...MANUAL_ORDER_EMPTY, name: q.name || '', phone: q.phone || '', items,
-      quote: { id: q.id, total: q.total, pix: q.pix, bundleIds, items: items.map(it => it.peptideId + ':' + it.qty).sort().join(',') } });
+      quote: { id: q.id, total: q.total, pix: q.pix, freight: Number(q.freight) || 0, bundleIds, items: items.map(it => it.peptideId + ':' + it.qty).sort().join(',') } });
     setManualCustomerSearch(''); setManualAddItemId(''); setManualPasteOpen(false);
     setQuoteOpen(false);
     setManualOrderModal(true);
@@ -222,11 +222,22 @@
       const q = manualOrder.quote;
       let aviso = null;
       if (q) {
-        // Desconto manual = total do servidor − valor da cotação (o frete, se houver, fica dentro do valor da cotação)
+        // Desconto manual = total do servidor − valor da cotação (com frete na cotação: grava o frete da cotação e o desconto só sobre os itens; sem frete: o frete do servidor fica dentro do valor da cotação)
         const alvo = manualOrder.payment === 'pix' ? q.pix : q.total;
         const dd = { coupon: Number(data.couponDiscount) || 0, bundle: Number(data.bundleDiscount) || 0, points: Number(data.pointsDiscount) || 0 };
-        const disc = Math.round(((Number(data.validatedTotal) || 0) - alvo) * 100) / 100;
-        if (disc > 0) {
+        const qFrete = Number(q.freight) || 0;
+        // Com frete na cotação: o frete do pedido passa a ser o da cotação (sem desconto sobre ele) e o desconto manual
+        // cobre só os itens (itens do servidor − (valor da cotação − frete)). Sem frete na cotação: conta antiga, igual.
+        const itensServidor = Math.round(((Number(data.validatedTotal) || 0) - (Number(data.freight) || 0)) * 100) / 100;
+        const disc = qFrete > 0 ? Math.round((itensServidor - (alvo - qFrete)) * 100) / 100 : Math.round(((Number(data.validatedTotal) || 0) - alvo) * 100) / 100;
+        if (qFrete > 0) {
+          const dAplic = Math.max(0, disc);
+          const newTotal = orderTotalWith(data.validatedSubtotal, qFrete, dd, dAplic);
+          let error = null;
+          try { ({ error } = await sb.from('orders').update({ freight: qFrete, manual_discount: dAplic, total: newTotal }).eq('id', data.orderId)); } catch (e) { error = e; }
+          if (error) aviso = `Pedido ${data.code} criado, mas o frete (R$ ${qFrete.toLocaleString('pt-BR')}) e o desconto da cotação não foram salvos — ajuste no pedido`;
+          else if (disc < 0) aviso = `Pedido ${data.code} criado com frete R$ ${qFrete.toLocaleString('pt-BR')}: a tabela ficou abaixo da cotação, então não há desconto a aplicar (total R$ ${newTotal.toLocaleString('pt-BR')}, cotação R$ ${alvo.toLocaleString('pt-BR')})`;
+        } else if (disc > 0) {
           const newTotal = orderTotalWith(data.validatedSubtotal, data.freight, dd, disc);
           let error = null;
           try { ({ error } = await sb.from('orders').update({ manual_discount: disc, total: newTotal }).eq('id', data.orderId)); } catch (e) { error = e; }
