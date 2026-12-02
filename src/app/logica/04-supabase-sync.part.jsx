@@ -180,23 +180,23 @@
     if (!enviados.length) return;
     let seen = {};
     try { seen = JSON.parse(localStorage.getItem('vg-tracking-seen')||'{}'); } catch {}
-    const KEY_EVENTS = ['alfandega','customs','falhou','ausente','aguardando retirada','endereço incorreto','devolvido','retido'];
+    // Rota oficial do ME (POST /me/shipment/tracking): devolve status por etiqueta, sem lista de eventos.
+    // Os valores de status não estão na doc; avisamos só os de problema (devolvido/não entregue/etc.).
+    const PROBLEM = { undelivered: 'não entregue', returned: 'devolvido', lost: 'extraviado', suspended: 'suspenso', expired: 'expirado', canceled: 'cancelado', cancelled: 'cancelado' };
     (async () => {
-      for (const order of enviados.slice(0, 8)) {
-        try {
-          const res = await callME(`/me/shipment/${order.me_order_id}/tracking`, 'GET');
-          const events = Array.isArray(res) ? res : (res?.tracking || []);
-          for (const ev of events) {
-            const evId = `${order.me_order_id}|${ev.created_at||''}|${(ev.message||ev.description||'').slice(0,40)}`;
-            if (seen[evId]) continue;
-            const msg = (ev.message || ev.description || ev.status || '').toLowerCase();
-            if (KEY_EVENTS.some(k => msg.includes(k))) {
-              addNotif('tracking', `📍 Rastreio: ${order._code||''}`, ev.message || ev.description || ev.status, { orderId: order.id });
-              seen[evId] = true;
-            }
-          }
-        } catch { /* ignore per-order errors */ }
-      }
+      try {
+        const batch = enviados.slice(0, 20);
+        const ids = [...new Set(batch.map(o => String(o.me_order_id)))];
+        const res = await callME('/me/shipment/tracking', 'POST', { orders: ids });
+        for (const order of batch) {
+          const st = String(res?.[order.me_order_id]?.status || '').toLowerCase();
+          if (!PROBLEM[st]) continue;
+          const evId = `${order.me_order_id}|${st}`;
+          if (seen[evId]) continue;
+          addNotif('tracking', `📍 Rastreio: ${order._code||''}`, `Melhor Envios: ${PROBLEM[st]}`, { orderId: order.id });
+          seen[evId] = true;
+        }
+      } catch { /* ignore: aviso é só informativo */ }
       try { localStorage.setItem('vg-tracking-seen', JSON.stringify(seen)); } catch {}
     })();
   }, [adminUnlocked]);

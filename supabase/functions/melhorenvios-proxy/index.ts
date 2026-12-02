@@ -25,6 +25,7 @@ const ROUTES: { method: string; re: RegExp; public?: boolean }[] = [
   { method: "POST", re: /^\/me\/cart$/ },
   { method: "POST", re: /^\/me\/shipment\/(checkout|generate|print)$/ },
   { method: "GET",  re: /^\/me\/shipment\/[A-Za-z0-9-]{1,64}\/tracking$/ },
+  { method: "POST", re: /^\/me\/shipment\/tracking$/ }, // doc oficial: {orders:[ids]} -> status/delivered_at por etiqueta
 ];
 
 const cors = {
