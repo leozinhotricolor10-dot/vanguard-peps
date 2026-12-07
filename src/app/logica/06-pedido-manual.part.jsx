@@ -61,41 +61,30 @@
     showToast('Dados do cliente preenchidos ✓','success');
   }
 
-  // Pedidos manuais (admin e link "Formulário de Pedido") não passam pelo carrinho, então reservam
-  // aqui, com a mesma RPC do carrinho (decrement_stock: nunca deixa o saldo negativo, devolve -1).
-  // Só produtos com controle de estoque (linha em stock). Se faltar algum, devolve o que já reservou.
+  // Ajuste de estoque da edição de itens (só admin): pela admin-db, que chama reserve_stock (tudo ou nada)
+  // e release_stock no servidor. Pedidos novos (manual, link do cliente, carrinho) baixam no create-order.
   async function releaseOrderStock(reserved) {
     if (!sb || !reserved || !reserved.length) return;
-    for (const r of reserved) {
-      try {
-        const { data: back, error } = await sb.rpc('increment_stock', { p_product_id: r.pid, p_qty: r.qty });
-        if (error) { console.warn('[Estoque] devolução falhou:', r.pid, error.message); continue; }
-        if (back != null) setStock(prev => { const s = { ...prev, [r.pid]: back }; try { localStorage.setItem('vg-stock', JSON.stringify(s)); } catch {} return s; });
-      } catch (e) { console.warn('[Estoque] devolução falhou:', r.pid, e && e.message); }
-    }
+    const { error } = await callAdminDb({ action: 'stock_release', rows: reserved.map(r => ({ peptideId: r.pid, qty: r.qty })) });
+    if (error) console.warn('[Estoque] devolução falhou:', error.message);
   }
   async function reserveOrderStock(items) {
     const agg = {};
     (items || []).forEach(it => { const q = Math.max(0, parseInt(it.qty, 10) || 0); if (it.peptideId && q) agg[it.peptideId] = (agg[it.peptideId] || 0) + q; });
-    const reserved = [];
-    for (const [pid, qty] of Object.entries(agg)) {
-      if (!sb || stock[pid] == null) continue; // sem controle de estoque
-      let nq = null, error = null;
-      try { ({ data: nq, error } = await sb.rpc('decrement_stock', { p_product_id: pid, p_qty: qty })); } catch (e) { error = e; }
-      if (error || nq === -1) {
-        await releaseOrderStock(reserved);
-        const p = products.find(x => x.id === pid);
-        return { ok: false, reserved: [], error: error ? 'Não foi possível reservar o estoque. Tente de novo.' : `Estoque insuficiente de ${p ? p.name : pid}` };
-      }
-      reserved.push({ pid, qty });
-      if (nq != null) setStock(prev => { const s = { ...prev, [pid]: nq }; try { localStorage.setItem('vg-stock', JSON.stringify(s)); } catch {} return s; });
+    const reserved = Object.entries(agg).filter(([pid]) => stock[pid] != null).map(([pid, qty]) => ({ pid, qty })); // só com controle de estoque
+    if (!sb || !reserved.length) return { ok: true, reserved: [] };
+    const { data, error } = await callAdminDb({ action: 'stock_reserve', rows: reserved.map(r => ({ peptideId: r.pid, qty: r.qty })) });
+    if (error || !data) return { ok: false, reserved: [], error: 'Não foi possível reservar o estoque. Tente de novo.' };
+    if (data.ok === false) {
+      const p = products.find(x => x.id === data.product_id);
+      return { ok: false, reserved: [], error: `Estoque insuficiente de ${p ? p.name : data.product_id}` };
     }
     return { ok: true, reserved };
   }
 
   // Editar itens de um pedido do admin: ajusta o estoque só pela diferença (antes × depois).
-  // Aumentos baixam (decrement_stock, via reserveOrderStock) ANTES de gravar e voltam se a gravação
-  // falhar; reduções/remoções devolvem (increment_stock) só DEPOIS de gravar. Só produtos com linha em stock.
+  // Aumentos baixam (reserveOrderStock) ANTES de gravar e voltam se a gravação
+  // falhar; reduções/remoções devolvem (releaseOrderStock) só DEPOIS de gravar. Só produtos com linha em stock.
   const itemsSavingRef = React.useRef(false);
   function stockDiffOfEdit(oldItems, newItems) {
     const sum = list => (list || []).reduce((m, it) => { const q = parseInt(it.qty, 10) || 0; if (it.peptideId && q > 0) m[it.peptideId] = (m[it.peptideId] || 0) + q; return m; }, {});
@@ -191,15 +180,12 @@
       if (new Date(dataPedidoIso).getTime() > Date.now()) { showToast('A data do pedido não pode ser no futuro','error'); return; }
     }
     setManualOrderSubmitting(true);
-    let resv = null;
     try {
       const orderItems = manualOrder.items.map(it => {
         const p = products.find(x=>x.id===it.peptideId);
         return { peptideId: it.peptideId, name: p?p.name:it.peptideId, qty: it.qty||1, _packId: it._packId||null };
       });
-      // Baixa o estoque antes de criar (o create-order recusa só saldo negativo, então passa)
-      resv = await reserveOrderStock(orderItems);
-      if (!resv.ok) { showToast(resv.error, 'error'); resv = null; return; }
+      // O estoque baixa no create-order (tudo ou nada); sem estoque ele devolve o erro
       const res = await fetch('https://aumubzvdhzvtnqfzqeqd.supabase.co/functions/v1/create-order', {
         method: 'POST',
         headers: { 'Content-Type':'application/json', 'apikey': SUPABASE_KEY },
@@ -217,8 +203,7 @@
         }),
       });
       const data = await res.json();
-      if (!data.ok) { await releaseOrderStock(resv.reserved); resv = null; showToast('Erro ao criar pedido: ' + (data.error||'tente novamente'),'error'); return; }
-      resv = null; // pedido gravado: a reserva fica com ele (remover o pedido devolve o estoque)
+      if (!data.ok) { showToast('Erro ao criar pedido: ' + (data.error||'tente novamente'),'error'); return; }
       const q = manualOrder.quote;
       let aviso = null;
       if (q) {
@@ -270,7 +255,6 @@
       setManualAddItemId('');
       fetchOrdersFromSupabase();
     } catch {
-      if (resv) { await releaseOrderStock(resv.reserved); resv = null; }
       showToast('Erro de conexão ao criar pedido','error');
     } finally {
       setManualOrderSubmitting(false);

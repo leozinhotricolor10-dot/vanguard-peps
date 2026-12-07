@@ -219,33 +219,16 @@
   }
 
   async function clearAllOrders() {
-    if (!window.confirm("Apagar TODOS os pedidos? O estoque será restaurado automaticamente.")) return;
-    const prevOrders = orders;
-    const prevStock = stock;
-    try {
-      if (sb) {
-        const supabaseOrders = orders.filter(o => o._supabase);
-        for (const o of supabaseOrders) {
-          const items = o._items || [{ peptideId: o.peptideId, qty: o.qty }];
-          for (const item of items) {
-            if (item.peptideId && item.qty > 0 && stock[item.peptideId] != null) {
-              const { data: nq, error: incErr } = await sb.rpc('increment_stock', { p_product_id: item.peptideId, p_qty: item.qty });
-              if (incErr) throw new Error(incErr.message);
-              if (nq != null) setStock(prev => ({ ...prev, [item.peptideId]: nq }));
-            }
-          }
-          const { error: delErr } = await sb.from('orders').delete().eq('id', o.id);
-          if (delErr) throw new Error(delErr.message);
-        }
-      }
-      persistOrders([]);
-      showToast("Pedidos apagados", "info");
-    } catch (err) {
-      console.warn('[clearAllOrders] Error:', err.message);
-      showToast('Erro ao apagar pedidos. Revertendo...', 'error');
-      persistOrders(prevOrders);
-      setStock(prevStock);
+    if (!window.confirm("Apagar TODOS os pedidos? O estoque dos pendentes/pagos será restaurado automaticamente.")) return;
+    // Um por um pela admin-db: apaga primeiro e só devolve o estoque se apagou e era pendente/pago
+    const left = [];
+    for (const o of orders.filter(o => o._supabase)) {
+      const { error } = sb ? await callAdminDb({ action: 'order_delete', value: o.id }) : { error: null };
+      if (error) { console.warn('[clearAllOrders] Error:', o.id, error.message); left.push(o); }
     }
+    persistOrders(left);
+    if (left.length) showToast(`Erro ao apagar ${left.length} pedido(s); os outros foram apagados`, 'error');
+    else showToast("Pedidos apagados", "info");
   }
   function persistProducts(p) { setProducts(p); saveProducts(p); }
   function persistStock(s) { setStock(s); saveStock(s); }

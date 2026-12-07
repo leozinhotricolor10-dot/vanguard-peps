@@ -33,12 +33,26 @@ async function hmac12(text: string): Promise<string> {
   const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(text)));
   return Array.from(sig.slice(0, 12), (x) => x.toString(16).padStart(2, "0")).join("");
 }
+const ipOf = (req: Request) => (req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") ||
+  (req.headers.get("x-forwarded-for") || "").split(",")[0] || "").trim();
 async function renewLimited(req: Request, code: string): Promise<boolean> {
+  const ip = ipOf(req);
+  const rules = [{ key: `pixr10m:${code}`, window: 600, max: 6 }];
+  if (ip) rules.push({ key: `pixrip10m:${await hmac12("ip:" + ip)}`, window: 600, max: 12 });
+  return rateHit(rules);
+}
+// Pré-reserva: cada uma (até 50 un.) desconta do estoque exibido, então limita por IP e por WhatsApp
+async function preorderLimited(req: Request, whatsapp: string): Promise<boolean> {
+  const ip = ipOf(req);
+  const rules: { key: string; window: number; max: number }[] = [];
+  if (ip) rules.push({ key: `preip1h:${await hmac12("ip:" + ip)}`, window: 3600, max: 5 });
+  let tel = whatsapp.replace(/\D/g, "");
+  if (tel.length >= 12 && tel.startsWith("55")) tel = tel.slice(2);
+  if (tel.length >= 10) rules.push({ key: `pretel1h:${await hmac12("tel:" + tel)}`, window: 3600, max: 3 });
+  return rules.length ? rateHit(rules) : false;
+}
+async function rateHit(rules: { key: string; window: number; max: number }[]): Promise<boolean> {
   try {
-    const ip = (req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") ||
-      (req.headers.get("x-forwarded-for") || "").split(",")[0] || "").trim();
-    const rules = [{ key: `pixr10m:${code}`, window: 600, max: 6 }];
-    if (ip) rules.push({ key: `pixrip10m:${await hmac12("ip:" + ip)}`, window: 600, max: 12 });
     const { data, error } = await supabase.rpc("order_rate_hit", { p_rules: rules });
     if (error) { console.warn("[public-api] rate limit indisponível:", error.message); return false; }
     return !!data && data.ok === false;
@@ -159,6 +173,9 @@ Deno.serve(async (req: Request) => {
         const qty = Math.floor(Number(e.qty) || 0);
         if (!/^[a-f0-9]{32}$/.test(str(e.token)) || !e.product_id || qty < 1 || qty > 50 || !str(e.name).trim()) {
           return json({ ok: false, error: "Dados inválidos" }, 400);
+        }
+        if (await preorderLimited(req, str(e.whatsapp, 30))) {
+          return json({ ok: false, error: "Muitas reservas em pouco tempo. Tente de novo mais tarde ou fale com a gente no WhatsApp." }, 429);
         }
         const { error } = await supabase.from("preorders").insert({
           id: str(e.id, 60), token: e.token, product_id: str(e.product_id, 60), product_name: str(e.product_name),

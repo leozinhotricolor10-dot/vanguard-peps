@@ -103,24 +103,7 @@ function PortalView({ po, preorders, persistPreorders, cancelPreorderByToken, sh
                 const _oid = `${_now.getFullYear()}${_pad(_now.getMonth()+1)}${_pad(_now.getDate())}${_pad(_now.getHours())}${_pad(_now.getMinutes())}${_pad(_now.getSeconds())}_${_rand}`;
                 const newOrder = { id: _oid, peptideId: po.productId, buyerName: po.name, qty: po.qty, createdAt: new Date().toISOString() };
                 persistOrders([...orders.filter(o=>!o._supabase), newOrder]);
-                // Decremento atômico via RPC
-                if (sb && stock[po.productId] != null) {
-                  const { data: newQty2, error } = await sb.rpc('decrement_stock', {
-                    p_product_id: po.productId, p_qty: po.qty
-                  });
-                  if (error || newQty2 === -1) {
-                    showToast('Estoque insuficiente no momento 😅', 'error');
-                    return;
-                  }
-                  const ns = { ...stock, [po.productId]: newQty2 };
-                  localStorage.setItem('vg-stock', JSON.stringify(ns));
-                  setStock(ns);
-                } else {
-                  const ns = {...stock};
-                  if (ns[po.productId] != null) ns[po.productId] = Math.max(0, ns[po.productId] - po.qty);
-                  saveStock(ns);
-                  setStock(ns);
-                }
+                // Estoque: a baixa é no create-order ao finalizar (o carrinho não reserva mais)
                 // Sincronizar nome para myOrders filtrar corretamente
                 setMyName(po.name);
                 localStorage.setItem('vg-nome', po.name);

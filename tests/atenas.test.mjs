@@ -29,7 +29,7 @@ function makeDb(seed) {
         (db[table] ||= []).push(...structuredClone(list)); return { data: list, error: null };
       }
       if (q.op === "update") { const hit = rows(); hit.forEach((r) => Object.assign(r, q.payload)); return { data: hit, error: null }; }
-      if (q.op === "delete") { const hit = new Set(rows()); db[table] = db[table].filter((r) => !hit.has(r)); return { data: null, error: null }; }
+      if (q.op === "delete") { const hit = new Set(rows()); db[table] = db[table].filter((r) => !hit.has(r)); return { data: [...hit], error: null }; }
     };
     const api = {
       select() { return api; },
@@ -44,7 +44,12 @@ function makeDb(seed) {
     };
     return api;
   };
-  const rpc = async () => ({ data: { ok: true }, error: null });
+  // Registra as chamadas; __rateBlocked simula o order_rate_hit estourado
+  const rpc = async (name, args) => {
+    (db.__rpc ||= []).push({ name, args });
+    if (name === "order_rate_hit" && db.__rateBlocked) return { data: { ok: false, retry_after: 60 }, error: null };
+    return { data: { ok: true }, error: null };
+  };
   return { db, client: { from, rpc } };
 }
 
@@ -272,4 +277,51 @@ test("admin-db: pix_atenas exige senha, gera e reaproveita; force gera outro", a
   a.db.orders[0].status = "pago";
   r = await a.post({ password: "senha", action: "pix_atenas", value: "o1" });
   assert.match(r.body.error.message, /pendente/);
+});
+
+// ── Estoque e pré-reserva (dez/2026) ──
+test("admin-db order_delete: apaga primeiro e só devolve estoque de pendente/pago", async () => {
+  const items = [{ peptideId: "tirzepatida", qty: 2 }, { peptideId: "ghkcu", qty: 1 }];
+  const seed = { admin_rate_limits: [], orders: [
+    { id: "p1", status: "pendente", items }, { id: "p2", status: "pago", items },
+    { id: "e1", status: "enviado", items }, { id: "e2", status: "entregue", items },
+  ] };
+  const a = await load("admin-db", seed);
+  assert.equal((await a.post({ action: "order_delete", value: "p1" })).status, 401);
+  for (const [id, released] of [["p1", true], ["p2", true], ["e1", false], ["e2", false]]) {
+    const r = await a.post({ password: "senha", action: "order_delete", value: id });
+    assert.deepEqual(r.body.data, { deleted: true, released }, id);
+  }
+  assert.equal(a.db.orders.length, 0);
+  const rel = a.db.__rpc.filter((c) => c.name === "release_stock");
+  assert.equal(rel.length, 2);
+  assert.deepEqual(rel[0].args.p_items, [{ product_id: "tirzepatida", qty: 2 }, { product_id: "ghkcu", qty: 1 }]);
+  // pedido que não existe (já apagado): não devolve nada
+  const r = await a.post({ password: "senha", action: "order_delete", value: "p1" });
+  assert.deepEqual(r.body.data, { deleted: false, released: false });
+  assert.equal(a.db.__rpc.filter((c) => c.name === "release_stock").length, 2);
+});
+
+test("admin-db stock_reserve/stock_release: exigem senha e itens válidos", async () => {
+  const a = await load("admin-db", { admin_rate_limits: [] });
+  assert.equal((await a.post({ action: "stock_reserve", rows: [{ peptideId: "x", qty: 1 }] })).status, 401);
+  assert.equal((await a.post({ password: "senha", action: "stock_reserve", rows: [{ peptideId: "x", qty: -1 }] })).status, 400);
+  const r = await a.post({ password: "senha", action: "stock_release", rows: [{ peptideId: "x", qty: 3 }] });
+  assert.equal(r.body.error, null);
+  assert.deepEqual(a.db.__rpc.at(-1), { name: "release_stock", args: { p_items: [{ product_id: "x", qty: 3 }] } });
+});
+
+test("public-api preorder_add: rate limit por IP e WhatsApp; estourado = 429 sem gravar", async () => {
+  const entry = { id: "po1", token: "a".repeat(32), product_id: "tirzepatida", name: "Ana", whatsapp: "+55 (11) 99999-0000", qty: 50 };
+  const p = await load("public-api", { preorders: [] });
+  let r = await p.post({ action: "preorder_add", entry }, { "cf-connecting-ip": "10.9.9.9" });
+  assert.equal(r.body.ok, true);
+  const rules = p.db.__rpc.find((c) => c.name === "order_rate_hit").args.p_rules;
+  assert.deepEqual(rules.map((x) => [x.key.split(":")[0], x.window, x.max]), [["preip1h", 3600, 5], ["pretel1h", 3600, 3]]);
+  assert.ok(!JSON.stringify(rules).includes("10.9.9.9") && !JSON.stringify(rules).includes("99999"));
+  p.db.__rateBlocked = true;
+  r = await p.post({ action: "preorder_add", entry: { ...entry, id: "po2" } }, { "cf-connecting-ip": "10.9.9.9" });
+  assert.equal(r.status, 429);
+  assert.match(r.body.error, /Muitas reservas/);
+  assert.equal(p.db.preorders.length, 1);
 });

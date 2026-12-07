@@ -55,37 +55,32 @@ export function rateLimitMessage(retryAfterSec: number): string {
 }
 
 // ── Estoque ──────────────────────────────────────────────────────────────────
-// IMPORTANTE: no carrinho o navegador JÁ reservou (rpc decrement_stock) antes de chamar o
-// create-order, então `stock.quantity` aqui é o que sobrou DEPOIS da reserva deste cliente.
-// Exigir quantity >= qty recusaria quem levou as últimas unidades. Já os formulários de pedido
-// manual (admin e link do cliente) não reservam nada, e o servidor não consegue distinguir os
-// fluxos. Por isso esta checagem só recusa o que é errado em qualquer fluxo:
-//   1. produto que não existe no banco (antes entrava com preço 0);
-//   2. produto com controle de estoque cujo saldo está NEGATIVO (já vendeu além do que tinha).
-// Produto sem linha em `stock` (ou quantity null) = sem controle de estoque, igual ao site.
+// Desde dez/2026 o estoque só baixa aqui no servidor (função SQL reserve_stock, tudo ou nada,
+// sql/reserve_stock.sql); o carrinho do site não reserva mais nada. Este arquivo só monta os
+// itens e as mensagens. Produto sem linha em `stock` (ou quantity null) = sem controle de estoque.
 // Packs: a linha do pack já traz qty em unidades (pack.qty); combos são linhas normais por item.
-export type StockRow = { product_id: string; quantity: number | null };
 export type StockItem = { peptideId: string; qty: number; name?: unknown };
 
-export function checkStock(items: StockItem[], productIds: string[], stockRows: StockRow[]):
+const label = (it: StockItem) => (typeof it.name === "string" && it.name.trim() ? it.name.trim().slice(0, 80) : String(it.peptideId));
+
+// Produto que não existe no banco (antes entrava no pedido com preço 0)
+export function checkStock(items: StockItem[], productIds: string[]):
   { ok: true } | { ok: false; status: number; error: string } {
   const known = new Set(productIds);
-  const label = (it: StockItem) => (typeof it.name === "string" && it.name.trim() ? it.name.trim().slice(0, 80) : String(it.peptideId));
   const missing = items.find((it) => !known.has(it.peptideId));
   if (missing) {
     return { ok: false, status: 400, error: `Produto indisponível: ${label(missing)}. Remova do carrinho e tente de novo.` };
   }
-  const qtyOf = new Map<string, number>();
-  for (const r of stockRows || []) {
-    if (r && typeof r.product_id === "string" && r.quantity !== null && r.quantity !== undefined && Number.isFinite(Number(r.quantity))) {
-      qtyOf.set(r.product_id, Number(r.quantity));
-    }
-  }
-  for (const it of items) {
-    const q = qtyOf.get(it.peptideId);
-    if (q !== undefined && q < 0) {
-      return { ok: false, status: 409, error: `Sem estoque de ${label(it)} no momento. Remova do carrinho ou use "Reservar".` };
-    }
-  }
   return { ok: true };
+}
+
+// Formato que reserve_stock/release_stock recebem (o SQL soma ids repetidos: pack + unidade, combos)
+export function stockItems(items: StockItem[]): { product_id: string; qty: number }[] {
+  return items.map((it) => ({ product_id: String(it.peptideId), qty: it.qty }));
+}
+
+// Mensagem quando reserve_stock devolve {ok:false, product_id}
+export function noStockError(items: StockItem[], productId: unknown): string {
+  const it = items.find((i) => i.peptideId === productId);
+  return `Sem estoque de ${it ? label(it) : String(productId ?? "um produto")} no momento. Remova do carrinho ou use "Reservar".`;
 }

@@ -94,12 +94,9 @@
           if (Object.keys(errs).length > 0) { showToast('Preencha todos os campos obrigatórios', 'error'); return; }
           if (manualSubmitting) return;
           setManualSubmitting(true);
-          let resv = null;
           try {
+            // O estoque baixa no create-order (tudo ou nada); sem estoque ele devolve o erro
             const orderItems = manualItems.map(item => ({ peptideId: item.peptideId, name: (products.find(x=>x.id===item.peptideId)||{}).name||item.peptideId, qty: item.qty }));
-            // Reserva o estoque como o carrinho faz; devolve se o pedido não for gravado
-            resv = await reserveOrderStock(orderItems);
-            if (!resv.ok) { showToast(resv.error, 'error'); resv = null; setManualSubmitting(false); return; }
             const res = await fetch('https://aumubzvdhzvtnqfzqeqd.supabase.co/functions/v1/create-order', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY },
@@ -115,11 +112,9 @@
               }),
             });
             const data = await res.json();
-            if (!data.ok) { await releaseOrderStock(resv.reserved); resv = null; showToast('Erro ao registrar pedido: ' + (data.error||'tente novamente'), 'error'); setManualSubmitting(false); return; }
-            resv = null;
+            if (!data.ok) { showToast('Erro ao registrar pedido: ' + (data.error||'tente novamente'), 'error'); setManualSubmitting(false); return; }
             setManualSuccess({ code: data.code, total: data.validatedTotal });
           } catch {
-            if (resv) { await releaseOrderStock(resv.reserved); resv = null; }
             showToast('Erro de conexão. Tente novamente.', 'error'); setManualSubmitting(false);
           }
         }

@@ -21,21 +21,7 @@
       const avail = availableStock(p.id);
       if (avail !== null && avail <= 0) { showToast(`${p.name} esgotado — combo indisponível`, 'error'); return; }
     }
-    let newStock = { ...stock };
-    const done = [];
-    for (const p of items) {
-      if (sb && stock[p.id] != null) {
-        const { data: q, error } = await sb.rpc('decrement_stock', { p_product_id: p.id, p_qty: 1 });
-        if (error || q === -1) {
-          // devolve o que já foi reservado deste combo
-          for (const d of done) { const { data: back } = await sb.rpc('increment_stock', { p_product_id: d, p_qty: 1 }); if (back != null) newStock[d] = back; }
-          localStorage.setItem('vg-stock', JSON.stringify(newStock)); setStock(newStock);
-          showToast(`Estoque insuficiente de ${p.name} 😅`, 'error'); return;
-        }
-        newStock[p.id] = q; done.push(p.id);
-      }
-    }
-    if (done.length) { localStorage.setItem('vg-stock', JSON.stringify(newStock)); setStock(newStock); }
+    // Estoque: o carrinho só confere o disponível (availableStock já desconta o carrinho); a baixa é no create-order
     let next = [...orders];
     const _now = new Date(); const _pad = n => String(n).padStart(2, '0');
     items.forEach((p, i) => {
@@ -64,13 +50,6 @@
     const packUnitPrice = Math.round(effectivePrice(product) * (1 - pack.discount / 100));
     const _now = new Date(); const _pad = n=>String(n).padStart(2,'0'); const _rand = Math.random().toString(36).slice(2,6);
     const newOrder = { id: `${_now.getFullYear()}${_pad(_now.getMonth()+1)}${_pad(_now.getDate())}${_pad(_now.getHours())}${_pad(_now.getMinutes())}${_pad(_now.getSeconds())}_${_rand}`, peptideId: product.id, buyerName: name, qty: pack.qty, createdAt: new Date().toISOString(), _packId: pack.id, _packName: pack.name, _packPrice: packUnitPrice };
-    if (sb && stock[product.id] != null) {
-      const { data: newQty, error } = await sb.rpc('decrement_stock', { p_product_id: product.id, p_qty: pack.qty });
-      if (error || newQty === -1) { showToast('Estoque insuficiente para este pack 😅', 'error'); return; }
-      const newStock = { ...stock, [product.id]: newQty };
-      localStorage.setItem('vg-stock', JSON.stringify(newStock));
-      setStock(newStock);
-    }
     persistOrders([...orders, newOrder]);
     saveName(name);
     showToast(`Pack "${pack.name}" adicionado ao carrinho ✓`, 'success');
@@ -85,13 +64,6 @@
     const existing = orders.find(o => !o._supabase && !o._packId && o.peptideId === product.id && (o.buyerName || '').toLowerCase() === name.toLowerCase());
     if (existing) { await updateQtyInCart(existing.id, qty); return; }
     if (avail !== null && avail < qty) { showToast(`Estoque insuficiente — apenas ${avail} disponível(is)`, 'error'); return; }
-    if (sb && stock[product.id] != null) {
-      const { data: newQty, error } = await sb.rpc('decrement_stock', { p_product_id: product.id, p_qty: qty });
-      if (error || newQty === -1) { showToast('Estoque insuficiente — outro cliente acabou de reservar 😅', 'error'); return; }
-      const newStock = { ...stock, [product.id]: newQty };
-      localStorage.setItem('vg-stock', JSON.stringify(newStock));
-      setStock(newStock);
-    }
     const _now = new Date(); const _pad = n => String(n).padStart(2, '0'); const _rand = Math.random().toString(36).slice(2, 6);
     const id = `${_now.getFullYear()}${_pad(_now.getMonth() + 1)}${_pad(_now.getDate())}${_pad(_now.getHours())}${_pad(_now.getMinutes())}${_pad(_now.getSeconds())}_${_rand}`;
     persistOrders([...orders, { id, peptideId: product.id, buyerName: name, qty, createdAt: _now.toISOString() }]);
@@ -116,9 +88,9 @@
     if (avail === 0) { showToast('Produto esgotado — use o botão Reservar', 'error'); setModal(null); return; }
 
     const existing = orders.find(o => !o._supabase && o.peptideId === modal.peptide.id && (o.buyerName || '').toLowerCase() === name.toLowerCase());
-    const alreadyInCart = existing ? existing.qty : 0;
-    if (avail > 0 && (alreadyInCart + formQty) > avail) {
-      showToast(`Estoque insuficiente — apenas ${avail - alreadyInCart} unidade(s) disponível(is)`, 'error');
+    // availableStock já desconta o que está no carrinho
+    if (avail !== null && formQty > avail) {
+      showToast(`Estoque insuficiente — apenas ${avail} unidade(s) disponível(is)`, 'error');
       return;
     }
     let newOrders;
@@ -130,20 +102,6 @@
       showToast(`${modal.peptide.name} adicionado ao carrinho ✓`);
     }
     saveName(name);
-
-    // Decremento atômico via Supabase RPC
-    if (sb && stock[modal.peptide.id] != null) {
-      const { data: newQty, error } = await sb.rpc('decrement_stock', { p_product_id: modal.peptide.id, p_qty: formQty });
-      if (error || newQty === -1) { showToast('Estoque insuficiente — outro cliente acabou de reservar 😅', 'error'); return; }
-      const newStock = { ...stock, [modal.peptide.id]: newQty };
-      localStorage.setItem('vg-stock', JSON.stringify(newStock));
-      setStock(newStock);
-    } else {
-      const newStock = { ...stock };
-      if (newStock[modal.peptide.id] != null) newStock[modal.peptide.id] = Math.max(0, newStock[modal.peptide.id] - formQty);
-      saveStock(newStock); setStock(newStock);
-    }
-
     persistOrders(newOrders);
     setModal(null);
   }
@@ -153,85 +111,22 @@
     if (!order) return;
     const newQty = order.qty + delta;
     if (delta > 0) {
+      // availableStock já desconta o carrinho (null = sem controle de estoque)
       const avail = availableStock(order.peptideId);
-      if (avail <= 0) {
+      if (avail !== null && avail < delta) {
         showToast(`Estoque esgotado para este produto`, 'error');
         return;
       }
     }
     if (newQty <= 0) {
-      // Devolver ao estoque via RPC
-      if (sb && stock[order.peptideId] != null) {
-        const { data: newQty2, error: incErr } = await sb.rpc('increment_stock', { p_product_id: order.peptideId, p_qty: order.qty });
-        if (incErr) {
-          console.warn('[Supabase] increment_stock error:', incErr.message);
-        } else if (newQty2 != null) {
-          const newStock = { ...stock, [order.peptideId]: newQty2 };
-          localStorage.setItem('vg-stock', JSON.stringify(newStock));
-          setStock(newStock);
-        }
-      } else {
-        const newStock = { ...stock };
-        if (newStock[order.peptideId] != null) newStock[order.peptideId] += order.qty;
-        saveStock(newStock);
-        setStock(newStock);
-      }
       persistOrders(orders.filter(o => o.id !== orderId));
       showToast("Item removido do carrinho", "info");
     } else {
-      if (sb && stock[order.peptideId] != null) {
-        if (delta > 0) {
-          // Adicionar unidade: decrementa estoque no banco
-          const { data: newQty2, error } = await sb.rpc('decrement_stock', {
-            p_product_id: order.peptideId, p_qty: delta
-          });
-          if (error || newQty2 === -1) {
-            showToast('Estoque insuficiente — outro cliente acabou de reservar 😅', 'error');
-            return;
-          }
-          const newStock = { ...stock, [order.peptideId]: newQty2 };
-          localStorage.setItem('vg-stock', JSON.stringify(newStock));
-          setStock(newStock);
-        } else {
-          // Reduzir unidade: devolve ao estoque no banco
-          const { data: newQty2, error: incErr2 } = await sb.rpc('increment_stock', { p_product_id: order.peptideId, p_qty: Math.abs(delta) });
-          if (incErr2) {
-            console.warn('[Supabase] increment_stock error:', incErr2.message);
-          } else if (newQty2 != null) {
-            const newStock = { ...stock, [order.peptideId]: newQty2 };
-            localStorage.setItem('vg-stock', JSON.stringify(newStock));
-            setStock(newStock);
-          }
-        }
-      } else {
-        const newStock = { ...stock };
-        if (newStock[order.peptideId] != null) newStock[order.peptideId] = Math.max(0, newStock[order.peptideId] - delta);
-        saveStock(newStock);
-        setStock(newStock);
-      }
       persistOrders(orders.map(o => o.id === orderId ? { ...o, qty: newQty } : o));
     }
   }
 
   async function removeFromCart(orderId) {
-    const order = orders.find(o => o.id === orderId);
-    if (order) {
-      if (sb && stock[order.peptideId] != null) {
-        const { data: newQty2, error: incErr } = await sb.rpc('increment_stock', { p_product_id: order.peptideId, p_qty: order.qty });
-        if (incErr) {
-          console.warn('[Supabase] increment_stock error:', incErr.message);
-        } else if (newQty2 != null) {
-          const newStock = { ...stock, [order.peptideId]: newQty2 };
-          localStorage.setItem('vg-stock', JSON.stringify(newStock));
-          setStock(newStock);
-        }
-      } else {
-        const newStock = { ...stock };
-        if (newStock[order.peptideId] != null) newStock[order.peptideId] += order.qty;
-        saveStock(newStock);
-        setStock(newStock);
-      }
-    }
     persistOrders(orders.filter(o => o.id !== orderId));
     showToast("Item removido", "info");
   }
@@ -304,22 +199,12 @@
 
   async function adminRemove(orderId) {
     const order = orders.find(o => o.id === orderId);
-    const prevOrders = orders;
-    const prevStock = stock;
     if (order && sb && order._supabase) {
-      const items = order._items || [{ peptideId: order.peptideId, qty: order.qty }];
-      // Restaura estoque de todos os itens de forma atômica
-      await Promise.all(items.map(async item => {
-        if (item.peptideId && item.qty > 0 && stock[item.peptideId] != null) {
-          const { data: newQty } = await sb.rpc('increment_stock', { p_product_id: item.peptideId, p_qty: item.qty });
-          if (newQty != null) setStock(prev => ({ ...prev, [item.peptideId]: newQty }));
-        }
-      }));
-      const { error } = await sb.from('orders').delete().eq('id', orderId);
+      // A admin-db apaga primeiro e só devolve o estoque se apagou e o pedido estava pendente/pago
+      const { error } = await callAdminDb({ action: 'order_delete', value: orderId });
       if (error) {
         console.warn('[Supabase] Delete order error:', error.message);
-        showToast('Erro ao remover pedido no servidor. Verifique as permissões do banco.', 'error');
-        setStock(prevStock);
+        showToast('Erro ao remover pedido no servidor: ' + error.message, 'error');
         return;
       }
     }

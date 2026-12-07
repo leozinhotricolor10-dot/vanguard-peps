@@ -176,7 +176,9 @@
   function availableStock(productId) {
     // If product has no stock control (key absent), it's always available (null = unlimited)
     if (!(productId in stock)) return null;
-    const total = stock[productId] ?? 0;
+    // O carrinho não baixa mais o estoque no banco (só o create-order baixa): desconta aqui o que está no carrinho local
+    const inCart = orders.filter(o => !o._supabase && o.peptideId === productId).reduce((s, o) => s + (o.qty || 0), 0);
+    const total = (stock[productId] ?? 0) - inCart;
     const reservedByPreorders = preorders
       .filter(po => po.productId === productId && ['pending','notified'].includes(po.status || 'pending'))
       .reduce((sum, po) => sum + (po.qty || 1), 0);

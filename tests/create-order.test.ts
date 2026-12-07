@@ -2,7 +2,7 @@
 // Rodar: node --test tests/create-order.test.ts   (Node 24 roda TypeScript direto)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkStock, clientIp, rateLimitMessage, rateRules, RATE_LIMITS } from "../supabase/functions/create-order/guards.ts";
+import { checkStock, clientIp, noStockError, rateLimitMessage, rateRules, RATE_LIMITS, stockItems } from "../supabase/functions/create-order/guards.ts";
 import { calcBundles, calcFreight, parseBundles, planPoints, unitPrice } from "../supabase/functions/create-order/pricing.ts";
 
 const hdr = (h: Record<string, string>) => (k: string) => h[k] ?? null;
@@ -56,41 +56,28 @@ test("rateLimitMessage: em português, com minutos ou horas", () => {
 // ── Estoque ──
 const ids = ["tirzepatida", "tesamorelin", "ghkcu", "semcontrole"];
 
-test("estoque: pedido do carrinho já reservado passa mesmo com saldo 0 (levou as últimas)", () => {
-  const r = checkStock([{ peptideId: "tirzepatida", qty: 3 }], ids, [{ product_id: "tirzepatida", quantity: 0 }]);
-  assert.deepEqual(r, { ok: true });
-});
-
-test("estoque: produto sem linha em stock ou quantity null = sem controle", () => {
-  assert.deepEqual(checkStock([{ peptideId: "semcontrole", qty: 99 }], ids, []), { ok: true });
-  assert.deepEqual(checkStock([{ peptideId: "ghkcu", qty: 5 }], ids, [{ product_id: "ghkcu", quantity: null }]), { ok: true });
-});
-
-test("estoque: saldo negativo recusa com 409 e nome do produto", () => {
-  const r = checkStock([{ peptideId: "ghkcu", qty: 1, name: "GHK-Cu 50mg" }, { peptideId: "tirzepatida", qty: 1 }], ids,
-    [{ product_id: "ghkcu", quantity: -2 }, { product_id: "tirzepatida", quantity: 4 }]);
-  assert.equal(r.ok, false);
-  if (!r.ok) { assert.equal(r.status, 409); assert.match(r.error, /Sem estoque de GHK-Cu 50mg/); }
-});
-
 test("estoque: produto que não existe no banco recusa com 400 (antes entrava com preço 0)", () => {
-  const r = checkStock([{ peptideId: "tirzepatida", qty: 1 }, { peptideId: "removido", qty: 1, name: "Produto Velho" }], ids, []);
+  const r = checkStock([{ peptideId: "tirzepatida", qty: 1 }, { peptideId: "removido", qty: 1, name: "Produto Velho" }], ids);
   assert.equal(r.ok, false);
   if (!r.ok) { assert.equal(r.status, 400); assert.match(r.error, /Produto indisponível: Produto Velho/); }
+  assert.deepEqual(checkStock([{ peptideId: "semcontrole", qty: 99 }], ids), { ok: true });
 });
 
-test("estoque: pack + unidade do mesmo produto e combo (linhas por item) passam com saldo >= 0", () => {
+test("estoque: itens para o reserve_stock (pack em unidades + unidade + combo, o SQL soma)", () => {
   const items = [
     { peptideId: "tirzepatida", qty: 3, _packId: "pack3" }, // pack: qty já em unidades
     { peptideId: "tirzepatida", qty: 1 },
-    { peptideId: "tesamorelin", qty: 1 }, // combo emagrecimento = linhas normais
+    { peptideId: "tesamorelin", qty: 1 }, // combo = linhas normais
   ];
-  assert.deepEqual(checkStock(items, ids, [{ product_id: "tirzepatida", quantity: 0 }, { product_id: "tesamorelin", quantity: 2 }]), { ok: true });
+  assert.deepEqual(stockItems(items), [
+    { product_id: "tirzepatida", qty: 3 }, { product_id: "tirzepatida", qty: 1 }, { product_id: "tesamorelin", qty: 1 },
+  ]);
 });
 
-test("estoque: linha de stock com lixo é ignorada (não derruba pedido)", () => {
-  const rows = [{ product_id: "tirzepatida", quantity: "abc" as unknown as number }, null as unknown as { product_id: string; quantity: number }];
-  assert.deepEqual(checkStock([{ peptideId: "tirzepatida", qty: 1 }], ids, rows), { ok: true });
+test("estoque: mensagem de sem estoque usa o nome do item (ou o id)", () => {
+  const items = [{ peptideId: "ghkcu", qty: 1, name: "GHK-Cu 50mg" }, { peptideId: "tirzepatida", qty: 1 }];
+  assert.match(noStockError(items, "ghkcu"), /^Sem estoque de GHK-Cu 50mg no momento/);
+  assert.match(noStockError(items, "tirzepatida"), /Sem estoque de tirzepatida/);
 });
 
 // ── Regressão das travas de preço existentes (pricing.ts não mudou) ──

@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { calcBundles, calcFreight, parseBundles, parseRedeem, planPoints, unitPrice, type PricedItem } from "./pricing.ts";
-import { checkStock, clientIp, rateLimitMessage, rateRules, type StockRow } from "./guards.ts";
+import { checkStock, clientIp, noStockError, rateLimitMessage, rateRules, stockItems } from "./guards.ts";
 import { issueOrderPix } from "./atenas.ts";
 
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -90,22 +90,33 @@ Deno.serve(async (req: Request) => {
       { "Retry-After": String(retryAfter) });
   }
 
-  // Preços, combos, regra de pontos e estoque vêm do banco — fonte da verdade
+  // Preços, combos e regra de pontos vêm do banco — fonte da verdade
   const productIds = [...new Set(order.items.map((i) => String(i.peptideId)))];
-  const [{ data: dbProducts, error: prodErr }, { data: cfgRows }, { data: stockRows, error: stockErr }] = await Promise.all([
+  const [{ data: dbProducts, error: prodErr }, { data: cfgRows }] = await Promise.all([
     supabase.from("products").select("id, price, packs, promo").in("id", productIds),
     supabase.from("site_config").select("key, value").in("key", ["bundles", "points_config"]),
-    supabase.from("stock").select("product_id, quantity").in("product_id", productIds),
   ]);
 
   if (prodErr || !dbProducts) return reply({ ok: false, error: "Failed to fetch products" }, 500);
   const cfg = (k: string) => (cfgRows || []).find((r) => r.key === k)?.value;
 
-  // Estoque: o carrinho já reservou no navegador, então só recusa produto inexistente ou
-  // saldo negativo (detalhes em guards.ts). Falha ao ler o estoque não bloqueia o pedido.
-  if (stockErr) console.warn("[create-order] estoque não lido:", stockErr.message);
-  const stockCheck = checkStock(order.items, dbProducts.map((p) => p.id), stockErr ? [] : (stockRows || []) as StockRow[]);
+  const stockCheck = checkStock(order.items, dbProducts.map((p) => p.id));
   if (!stockCheck.ok) return reply({ ok: false, error: stockCheck.error }, stockCheck.status);
+
+  // Estoque: baixa aqui, tudo ou nada (sql/reserve_stock.sql), antes de cupom/pontos.
+  // Daqui em diante toda saída com erro devolve o estoque (abort).
+  const reserved = stockItems(order.items);
+  const { data: resv, error: resvErr } = await supabase.rpc("reserve_stock", { p_items: reserved });
+  if (resvErr || !resv) {
+    console.error("[create-order] reserve_stock falhou:", resvErr?.message);
+    return reply({ ok: false, error: "Não foi possível conferir o estoque agora. Tente de novo em instantes." }, 503);
+  }
+  if (resv.ok === false) return reply({ ok: false, error: noStockError(order.items, resv.product_id) }, 409);
+  const abort = async (body: unknown, status: number) => {
+    const { error } = await supabase.rpc("release_stock", { p_items: reserved });
+    if (error) console.error("[create-order] Falha ao devolver estoque:", error.message, JSON.stringify(reserved));
+    return reply(body, status);
+  };
 
   // Validate each item price against DB
   let validatedSubtotal = 0;
@@ -154,16 +165,16 @@ Deno.serve(async (req: Request) => {
   let pointsUsed = 0;
   let pointsDiscount = 0;
   if (Math.floor(Number(order.points) || 0) > 0) {
-    if (cpfClean.length !== 11) return reply({ ok: false, error: "Informe o CPF para usar pontos" }, 400);
+    if (cpfClean.length !== 11) return abort({ ok: false, error: "Informe o CPF para usar pontos" }, 400);
     const { data: cust } = await supabase.from("customers").select("points").eq("cpf", cpfClean).maybeSingle();
     const balance = cust?.points || 0;
     const plan = planPoints(order.points, balance, parseRedeem(cfg("points_config")), itemsAfterDiscounts);
-    if (plan.error) return reply({ ok: false, error: plan.error }, 400);
+    if (plan.error) return abort({ ok: false, error: plan.error }, 400);
     if (plan.used > 0) {
       // Trava otimista: só debita se o saldo ainda for o que foi lido
       const { data: upd } = await supabase.from("customers").update({ points: balance - plan.used })
         .eq("cpf", cpfClean).eq("points", balance).select("cpf");
-      if (!upd?.length) return reply({ ok: false, error: "Saldo de pontos mudou, tente novamente" }, 409);
+      if (!upd?.length) return abort({ ok: false, error: "Saldo de pontos mudou, tente novamente" }, 409);
       pointsUsed = plan.used;
       pointsDiscount = plan.discount;
     }
@@ -209,7 +220,7 @@ Deno.serve(async (req: Request) => {
   if (insertErr) {
     console.error("[create-order] Insert error:", insertErr.message);
     if (pointsUsed > 0) await refundPoints(cpfClean, pointsUsed);
-    return reply({ ok: false, error: insertErr.message }, 500);
+    return abort({ ok: false, error: insertErr.message }, 500);
   }
 
   // PIX com baixa automática (Atenas Pay). Qualquer falha aqui NÃO derruba o pedido:

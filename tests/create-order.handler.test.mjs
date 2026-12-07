@@ -44,6 +44,19 @@ function makeDb(seed) {
   const rl = new Map();
   const rpc = async (name, args) => {
     calls.push({ rpc: name, args });
+    // Mesma regra do sql/reserve_stock.sql: soma por produto, tudo ou nada; sem linha/null = sem controle
+    if (name === "reserve_stock" || name === "release_stock") {
+      if (db.__noStockFn) return { data: null, error: { message: "function reserve_stock does not exist" } };
+      const sum = {};
+      for (const i of args.p_items) sum[i.product_id] = (sum[i.product_id] || 0) + i.qty;
+      const row = (pid) => db.stock.find((r) => r.product_id === pid && r.quantity !== null);
+      if (name === "reserve_stock") {
+        const bad = Object.keys(sum).sort().find((pid) => row(pid) && row(pid).quantity < sum[pid]);
+        if (bad) return { data: { ok: false, product_id: bad }, error: null };
+      }
+      for (const [pid, q] of Object.entries(sum)) if (row(pid)) row(pid).quantity += name === "reserve_stock" ? -q : q;
+      return { data: { ok: true }, error: null };
+    }
     if (name !== "order_rate_hit") return { data: null, error: { message: "rpc desconhecida" } };
     if (db.__noRateFn) return { data: null, error: { message: "function order_rate_hit does not exist" } };
     // Mesma regra do SQL (janela fixa; sem tempo real no teste)
@@ -106,7 +119,7 @@ const SEED = () => ({
     { id: "ghkcu", price: 299, packs: [], promo: 0 },
   ],
   site_config: [],
-  stock: [{ product_id: "tirzepatida", quantity: 0 }, { product_id: "tesamorelin", quantity: 5 }, { product_id: "ghkcu", quantity: -1 }],
+  stock: [{ product_id: "tirzepatida", quantity: 50 }, { product_id: "tesamorelin", quantity: 5 }, { product_id: "ghkcu", quantity: -1 }],
   customers: [{ cpf: "52998224725", points: 300 }],
   coupons: [],
   orders: [],
@@ -119,13 +132,45 @@ const ORDER = (over = {}) => ({
 
 test.after(() => { if (tmp) rmSync(tmp, { recursive: true, force: true }); });
 
-test("carrinho já reservado (saldo 0 depois da reserva) grava o pedido normalmente", async () => {
+test("pedido com estoque grava e baixa o estoque no servidor", async () => {
   const h = await handlerWith(SEED());
   const r = await h.call(ORDER());
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.equal(r.body.ok, true);
   assert.equal(h.db.orders.length, 1);
   assert.equal(h.db.orders[0].total, 349);
+  assert.equal(h.db.stock[0].quantity, 49);
+});
+
+test("sem estoque: 409 claro, nada baixa (tudo ou nada), pontos intactos, nada gravado", async () => {
+  const h = await handlerWith(SEED());
+  const r = await h.call(ORDER({ items: [{ peptideId: "tirzepatida", qty: 2 }, { peptideId: "tesamorelin", qty: 3, name: "Tesamorelin 5mg" },
+    { peptideId: "tesamorelin", qty: 3 }], points: 200 }));
+  assert.equal(r.status, 409);
+  assert.match(r.body.error, /Sem estoque de Tesamorelin 5mg/);
+  assert.deepEqual(h.db.stock.map((s) => s.quantity), [50, 5, -1], "nenhuma baixa parcial");
+  assert.equal(h.db.customers[0].points, 300);
+  assert.equal(h.db.orders.length, 0);
+  // exatamente o saldo passa (levou as últimas)
+  assert.equal((await h.call(ORDER({ items: [{ peptideId: "tesamorelin", qty: 5 }] }))).status, 200);
+  assert.equal(h.db.stock[1].quantity, 0);
+});
+
+test("erro depois da reserva devolve o estoque (pontos inválidos, insert falhou)", async () => {
+  const h = await handlerWith(SEED());
+  const r = await h.call(ORDER({ items: [{ peptideId: "tesamorelin", qty: 2 }], points: 400 }));
+  assert.equal(r.status, 400);
+  assert.equal(h.db.stock[1].quantity, 5);
+  const f = await handlerWith({ ...SEED(), __failInsert: true });
+  assert.equal((await f.call(ORDER({ items: [{ peptideId: "tesamorelin", qty: 2 }] }))).status, 500);
+  assert.equal(f.db.stock[1].quantity, 5);
+});
+
+test("sem a função reserve_stock (SQL não aplicado) recusa com 503, sem gravar", async () => {
+  const h = await handlerWith({ ...SEED(), __noStockFn: true });
+  const r = await h.call(ORDER());
+  assert.equal(r.status, 503);
+  assert.equal(h.db.orders.length, 0);
 });
 
 test("versão antiga do site (sem bundles/points) continua funcionando, com frete", async () => {

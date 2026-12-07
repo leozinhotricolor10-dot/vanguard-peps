@@ -222,6 +222,15 @@ Arquivos: `supabase/functions/create-order/guards.ts` (novo, lógica pura), `ind
 - Os limites acima estão bons?
 - ~~Desconto manual~~ corrigido (`a3facab`), falta aplicar `sql/orders_manual_discount.sql`.
 
+## Estoque só no servidor + limite de pré-reserva (07/12/2026) — código pronto, NÃO publicado
+
+- **Antes:** o navegador baixava o estoque no "adicionar ao carrinho" (`rpc decrement_stock`, chamável pela chave pública) → qualquer um mexia no estoque e carrinho abandonado prendia unidades. `preorder_add` não tinha limite.
+- **Agora:** o carrinho só confere `availableStock` (que desconta o próprio carrinho local). O `create-order` baixa tudo ou nada com `reserve_stock(jsonb)` (antes de cupom/pontos; 409 "Sem estoque de X" se faltar; 503 se a função SQL não existir) e devolve com `release_stock` se algo falhar depois. Pedido manual e link do cliente não reservam mais no navegador (o servidor faz). Admin: remover pedido / apagar todos = `admin-db` `order_delete` (apaga primeiro; devolve só se apagou e era pendente/pago); edição de itens = `stock_reserve`/`stock_release`. Pedido pendente que falhar/cancelar: o admin remove e o estoque volta (sem job automático).
+- `preorder_add`: `order_rate_hit` por IP (5/h) e WhatsApp (3/h), HMAC; 429 "Muitas reservas...".
+- SQL: `sql/reserve_stock.sql` (Parte A cria as funções, só service_role; Parte B, comentada, revoga `decrement_stock`/`increment_stock` de anon/authenticated).
+- **Ordem:** Parte A → deploy `create-order`, `admin-db`, `public-api` → push do site → Parte B. Entre o deploy do `create-order` e o push, o site antigo ainda reserva no navegador e o servidor baixa de novo (baixa dupla): fazer os dois em seguida. Carrinhos abertos antes do push ficam com a reserva antiga presa (conferir o estoque no admin depois).
+- Teste no navegador: bloquear `functions/v1/create-order` e `admin-db` (o carrinho não chama mais RPC).
+
 ## Edge Functions (Supabase `aumubzvdhzvtnqfzqeqd`)
 
 Cópia do código em `supabase/functions/` neste repo; a pasta de trabalho é `C:\Users\leona\supabase\functions`. Deploy:

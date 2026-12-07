@@ -46,6 +46,14 @@ const IMAGE_PATH_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,119}\.(jpe?g|png|webp|gif|av
 const isImagePath = (p: unknown): p is string =>
   typeof p === "string" && IMAGE_PATH_RE.test(p) && !p.includes("..");
 
+// Status em que o pedido ainda segura o estoque (remover devolve). Enviado/entregue não devolvem.
+const RELEASE_ON_DELETE = ["pendente", "pago"];
+// Itens do pedido ({peptideId, qty}) → formato do reserve_stock/release_stock; ignora linhas inválidas
+const stockRows = (list: unknown) =>
+  (Array.isArray(list) ? list as { peptideId?: unknown; qty?: unknown }[] : []).slice(0, 50)
+    .map((i) => ({ product_id: String(i?.peptideId ?? ""), qty: Number(i?.qty) }))
+    .filter((i) => i.product_id && Number.isInteger(i.qty) && i.qty > 0 && i.qty <= 999);
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS_HEADERS });
   if (req.method !== "POST") return fail("Method not allowed", 405);
@@ -150,6 +158,37 @@ Deno.serve(async (req: Request) => {
       const r = await runPayout(supabase, "admin");
       if (!r.ok && !r.skipped && !r.id) return fail(r.error || "Saque falhou", 502);
       return json({ data: r, error: null });
+    } catch (err) {
+      return fail((err as Error).message, 500);
+    }
+  }
+
+  // Estoque (dez/2026): só o servidor mexe (reserve_stock/release_stock, sql/reserve_stock.sql).
+  // order_delete: apaga primeiro e só devolve o estoque se apagou e o pedido estava pendente/pago
+  // (enviado/entregue já saíram da prateleira). stock_reserve/stock_release: edição de itens no admin.
+  if (action === "order_delete" || action === "stock_reserve" || action === "stock_release") {
+    try {
+      if (action === "order_delete") {
+        const id = body.value;
+        if (typeof id !== "string" && typeof id !== "number") return fail("Missing key value");
+        const { data: o, error } = await supabase.from("orders").select("id,status,items").eq("id", id).maybeSingle();
+        if (error) return fail(error.message, 500);
+        if (!o) return json({ data: { deleted: false, released: false }, error: null });
+        const { data: gone, error: delErr } = await supabase.from("orders").delete().eq("id", id).select("id");
+        if (delErr) return fail(delErr.message, 500);
+        const items = stockRows(o.items);
+        const released = !!gone?.length && RELEASE_ON_DELETE.includes(o.status || "pendente") && items.length > 0;
+        if (released) {
+          const { error: relErr } = await supabase.rpc("release_stock", { p_items: items });
+          if (relErr) return fail("Pedido removido, mas o estoque não voltou: " + relErr.message, 500);
+        }
+        return json({ data: { deleted: !!gone?.length, released }, error: null });
+      }
+      const items = stockRows(body.rows);
+      if (!items.length) return fail("Invalid rows");
+      const { data, error } = await supabase.rpc(action === "stock_reserve" ? "reserve_stock" : "release_stock", { p_items: items });
+      if (error) return fail(error.message, 500);
+      return json({ data, error: null });
     } catch (err) {
       return fail((err as Error).message, 500);
     }
