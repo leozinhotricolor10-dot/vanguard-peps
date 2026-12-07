@@ -1,0 +1,70 @@
+{
+  "sku": "P41",
+  "saida": "p41-como-usar",
+  "nome": "PT-141",
+  "subtitulo": "BREMELANOTIDA",
+  "mg": "10 MG",
+  "chamada": "COMO UTILIZAR?",
+  "foto": "p41-v2.webp",
+  "personagem": "dra_vanguard.png",
+  "fundo": "p41_fundo.png",
+  "cards": [
+    {
+      "num": "01",
+      "titulo": "RECONSTITUA",
+      "subtitulo": "O SEU PT-141",
+      "arte": "p41_card1.png",
+      "itens": [
+        ["gota", "Adicione água bacteriostática conforme indicado no frasco."],
+        ["relogio", "Injete a água lentamente pela parede do frasco."],
+        ["girar", "Gire suavemente até dissolver. Não agite."]
+      ],
+      "destaque": "MANTENHA REFRIGERADO (2–8 °C) APÓS RECONSTITUIR"
+    },
+    {
+      "num": "02",
+      "titulo": "ARMAZENAMENTO",
+      "subtitulo": "CONSERVE CORRETAMENTE",
+      "arte": "p41_card2.png",
+      "itens": [
+        ["sol", "Liofilizado: local fresco e seco, longe da luz."],
+        ["termometro", "Após reconstituído: geladeira, entre 2 e 8 °C."],
+        ["aviso", "Não congele após reconstituir."],
+        ["cadeado", "Mantenha fora do alcance de crianças."]
+      ]
+    },
+    {
+      "num": "03",
+      "titulo": "ESPECIFICAÇÕES",
+      "subtitulo": "PT-141 10 MG",
+      "arte": "p41_card3.png",
+      "itens": [
+        ["molecula", "Bremelanotida 10 mg"],
+        ["cubo", "Pó liofilizado"],
+        ["check", "Alta pureza"],
+        ["cadeado", "Frasco lacrado"]
+      ]
+    },
+    {
+      "num": "04",
+      "titulo": "QUALIDADE",
+      "subtitulo": "VANGUARD LABS",
+      "arte": "p41_card4.png",
+      "itens": [
+        ["escudo", "Alta pureza"],
+        ["etiqueta", "Lote rastreável"],
+        ["caixa", "Envio discreto"],
+        ["conversa", "Suporte pelo WhatsApp"]
+      ]
+    }
+  ],
+  "rodape_icones": [
+    ["molecula", "CIÊNCIA"],
+    ["grafico", "RESULTADOS"],
+    ["escudo", "CONFIANÇA"],
+    ["coracao", "BEM-ESTAR"],
+    ["folha", "LONGEVIDADE"]
+  ],
+  "lema": "CIÊNCIA  |  DISCIPLINA  |  RESULTADOS",
+  "aviso": "Produto destinado à pesquisa. Siga orientação profissional."
+}

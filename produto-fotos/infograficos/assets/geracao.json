@@ -1,0 +1,52 @@
+{
+  "comfyui": "local (http://127.0.0.1:8188), ComfyUI 0.47.3, RTX 3060 Ti 8 GB",
+  "observacao": "Arquivos escolhidos copiados para esta pasta. Em lote (batch_size>1) cada imagem usa a seed do lote + posição; para refazer igual, rode o lote inteiro.",
+  "dra_vanguard.png": {
+    "modelo": "novaAnimeXL_ilV190.safetensors (checkpoint SDXL/Illustrious)",
+    "tamanho": "832x1216",
+    "seed_lote": 141040,
+    "batch_size": 4,
+    "escolhida": "4a imagem do lote",
+    "sampler": "euler_ancestral / normal, 28 passos, cfg 5.5",
+    "prompt": "masterpiece, best quality, very aware, semi-realistic, detailed anime illustration, 1girl, solo, mature female, adult woman, doctor, scientist, white lab coat, buttoned lab coat, dark navy turtleneck, stethoscope around neck, crossed arms, dark brown hair, hair bun, tied hair, gentle smile, looking at viewer, upper body, cowboy shot, simple background, black background, magenta rim light, pink backlight, glowing outline, soft lighting, professional",
+    "negativo": "lowres, bad anatomy, bad hands, extra fingers, missing fingers, text, letters, watermark, signature, logo, cleavage, nsfw, revealing clothes, loli, child, blurry, jpeg artifacts, worst quality, low quality, cropped head"
+  },
+  "z_image_comum": {
+    "modelo": "z_image_turbo_bf16.safetensors + qwen_3_4b (lumina2) + ae.safetensors",
+    "sampler": "res_multistep / simple, 8 passos, cfg 1.0, ModelSamplingAuraFlow shift 3",
+    "negativo": "(vazio, ConditioningZeroOut)"
+  },
+  "p41_fundo.png": {
+    "modelo": "z_image_turbo",
+    "tamanho": "1024x1536",
+    "seed_lote": 141100,
+    "batch_size": 2,
+    "escolhida": "2a imagem do lote",
+    "prompt": "Abstract dark scientific background, deep black backdrop with soft neon magenta and hot pink glow, faint glowing molecular structures with ball-and-stick atoms, thin hexagon grid lines and hexagonal chemistry patterns, subtle bokeh particles, mostly empty dark space in the center, glow concentrated near the edges and corners, elegant premium, minimal, low contrast, no text, no letters, no words, no logo, no watermark"
+  },
+  "p41_card1.png": {
+    "modelo": "z_image_turbo",
+    "tamanho": "768x576",
+    "seed": 141201,
+    "prompt": "Dark moody laboratory illustration, glass beakers, pipette and small clear glass vials on a lab bench, soft magenta pink neon light, black background, shallow depth of field, cinematic, minimal, no people, no text, no letters, no labels, no logo, no watermark"
+  },
+  "p41_card2.png": {
+    "modelo": "z_image_turbo",
+    "tamanho": "768x576",
+    "seed": 141202,
+    "prompt": "Stylized illustration of small glass medicine vials standing inside a clean refrigerator shelf, cool frosty light mixed with soft magenta pink neon glow, black background, minimal, cinematic, no people, no text, no letters, no labels, no logo, no watermark"
+  },
+  "p41_card3.png": {
+    "modelo": "z_image_turbo",
+    "tamanho": "768x576",
+    "seed": 141203,
+    "prompt": "Macro close-up of white lyophilized powder crystals inside clear glass, abstract scientific, soft magenta pink neon rim light, black background, glowing molecular structure faintly behind, minimal, no people, no text, no letters, no labels, no logo, no watermark"
+  },
+  "p41_card4.png": {
+    "modelo": "z_image_turbo",
+    "tamanho": "768x576",
+    "seed": 141204,
+    "prompt": "Clean modern quality control laboratory, microscope and sealed glass vials on a dark bench, soft magenta pink neon accent lights, black background, cinematic, minimal, no people, no text, no letters, no labels, no logo, no watermark"
+  },
+  "descartadas": "8 retratos no z_image_turbo (seeds de lote 141001 e 141020): saíram fotográficos, fora do estilo ilustração; 2 e 3 do lote novaAnime: malha justa, descartadas por cuidado (nada sensual)."
+}
