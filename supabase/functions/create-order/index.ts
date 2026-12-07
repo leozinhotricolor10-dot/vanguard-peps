@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { calcBundles, calcFreight, parseBundles, parseRedeem, planPoints, unitPrice, type PricedItem } from "./pricing.ts";
-import { checkStock, clientIp, noStockError, rateLimitMessage, rateRules, stockItems } from "./guards.ts";
+import { checkStock, clientIp, noStockError, phoneKey, rateLimitMessage, rateRules, stockItems } from "./guards.ts";
 import { issueOrderPix } from "./atenas.ts";
 
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -166,7 +166,13 @@ Deno.serve(async (req: Request) => {
   let pointsDiscount = 0;
   if (Math.floor(Number(order.points) || 0) > 0) {
     if (cpfClean.length !== 11) return abort({ ok: false, error: "Informe o CPF para usar pontos" }, 400);
-    const { data: cust } = await supabase.from("customers").select("points").eq("cpf", cpfClean).maybeSingle();
+    const { data: cust } = await supabase.from("customers").select("points,phone").eq("cpf", cpfClean).maybeSingle();
+    // Só o dono gasta: o WhatsApp do pedido tem que ser o já registrado no CPF (customers.phone).
+    // Sem cadastro, sem telefone ou telefone diferente: a mesma mensagem (não revela se o CPF tem pontos).
+    const tel = phoneKey(cust?.phone);
+    if (!tel || tel !== phoneKey(order.phone)) {
+      return abort({ ok: false, error: "Os pontos deste CPF estão ligados a outro telefone. Use o mesmo WhatsApp das compras anteriores." }, 400);
+    }
     const balance = cust?.points || 0;
     const plan = planPoints(order.points, balance, parseRedeem(cfg("points_config")), itemsAfterDiscounts);
     if (plan.error) return abort({ ok: false, error: plan.error }, 400);

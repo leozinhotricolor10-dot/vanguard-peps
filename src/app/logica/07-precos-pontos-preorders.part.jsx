@@ -31,15 +31,16 @@
 
   // Ref para cancelar checkPoints stale em caso de digitação rápida
   const _checkPointsReq = React.useRef(0);
-  async function checkPoints(cpf) {
+  async function checkPoints(cpf, phone = checkout.telefone) {
     if (!PONTOS_VG_VISIVEL) { setPointsBalance(null); return; } // pontos ocultos: nem consulta o saldo
     const clean = (cpf||'').replace(/\D/g,'');
-    if (clean.length < 11) { setPointsBalance(null); return; }
+    // O servidor só mostra o saldo com CPF + WhatsApp do cadastro: sem WhatsApp digitado, nem consulta
+    if (clean.length < 11 || (phone||'').replace(/\D/g,'').length < 10) { setPointsBalance(null); return; }
     const reqId = ++_checkPointsReq.current;
     let data = null;
     if (sb) {
       // Só o saldo de pontos — o CPF não devolve nome/telefone/e-mail de ninguém
-      const r = await publicApi('points', { cpf: clean });
+      const r = await publicApi('points', { cpf: clean, phone });
       if (reqId !== _checkPointsReq.current) return; // resposta stale, ignora
       if (!r.error && r.points) data = { cpf: clean, points: r.points };
     } else {

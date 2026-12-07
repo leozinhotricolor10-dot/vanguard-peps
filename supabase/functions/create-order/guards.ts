@@ -23,6 +23,14 @@ export function clientIp(get: (h: string) => string | null | undefined): string 
     pick((get("x-forwarded-for") || "").split(",")[0]) || "unknown";
 }
 
+// Telefone comparável: só dígitos, sem DDI 55, últimos 11 (DDD + número). "" se tiver menos de 10.
+export function phoneKey(v: unknown): string {
+  let d = String(v ?? "").replace(/\D/g, "");
+  if (d.length >= 12 && d.startsWith("55")) d = d.slice(2); // +55 e sem +55 contam juntos
+  d = d.slice(-11);
+  return d.length >= 10 ? d : "";
+}
+
 async function hmacHex(secret: string, text: string): Promise<string> {
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
@@ -41,9 +49,8 @@ export async function rateRules(ip: string, cpf: unknown, phone: unknown, secret
   if (ip && ip !== "unknown") await add("ip", ip);
   const cpfD = String(cpf ?? "").replace(/\D/g, "");
   if (cpfD.length === 11) await add("cpf", cpfD);
-  let telD = String(phone ?? "").replace(/\D/g, "");
-  if (telD.length >= 12 && telD.startsWith("55")) telD = telD.slice(2); // +55 e sem +55 contam juntos
-  if (telD.length >= 10) await add("phone", telD);
+  const telD = phoneKey(phone);
+  if (telD) await add("phone", telD);
   await add("global", "");
   return out;
 }

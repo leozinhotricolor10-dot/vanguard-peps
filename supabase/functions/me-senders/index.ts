@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { clientIp, lockState, recordFail } from "./admin-lock.ts";
 
 // Pool de remetentes do Melhor Envios, guardada num bucket privado.
 // Só lê/grava com a senha de admin (mesma do verify-admin).
@@ -11,8 +12,6 @@ const supabase = createClient(
 
 const BUCKET = "admin-private";
 const FILE = "me-senders.json";
-const MAX_ATTEMPTS = 5;
-const LOCKOUT_MS = 15 * 60 * 1000;
 
 const CORS_HEADERS = {
   "Content-Type": "application/json",
@@ -40,17 +39,8 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ ok: false, error: "Method not allowed" }, 405);
   if (!ADMIN_PASSWORD) return json({ ok: false, error: "Not configured" }, 500);
 
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
-    req.headers.get("cf-connecting-ip") ||
-    "unknown";
-
-  const { data: rl } = await supabase
-    .from("admin_rate_limits")
-    .select("attempts, locked_until")
-    .eq("ip", ip)
-    .maybeSingle();
-  if (rl?.locked_until && new Date(rl.locked_until) > new Date()) {
+  const lock = await lockState(supabase, clientIp((h) => req.headers.get(h)));
+  if (lock.locked) {
     return json({ ok: false, locked: true }, 429);
   }
 
@@ -60,12 +50,7 @@ Deno.serve(async (req: Request) => {
   // Sem senha = página antiga/em cache, não um chute: recusa sem contar tentativa
   if (!body.password) return json({ ok: false, error: "Unauthorized" }, 401);
   if (body.password !== ADMIN_PASSWORD) {
-    const attempts = (rl?.attempts || 0) + 1;
-    const locked_until = attempts >= MAX_ATTEMPTS ? new Date(Date.now() + LOCKOUT_MS).toISOString() : null;
-    await supabase.from("admin_rate_limits").upsert(
-      { ip, attempts, locked_until, updated_at: new Date().toISOString() },
-      { onConflict: "ip" },
-    );
+    await recordFail(supabase, lock);
     return json({ ok: false, error: "Unauthorized" }, 401);
   }
 

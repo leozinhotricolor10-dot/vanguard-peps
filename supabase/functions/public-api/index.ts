@@ -51,6 +51,20 @@ async function preorderLimited(req: Request, whatsapp: string): Promise<boolean>
   if (tel.length >= 10) rules.push({ key: `pretel1h:${await hmac12("tel:" + tel)}`, window: 3600, max: 3 });
   return rules.length ? rateHit(rules) : false;
 }
+// Saldo de pontos: por IP e por CPF (HMAC), contra quem varre CPFs/telefones
+async function pointsLimited(req: Request, cpf: string): Promise<boolean> {
+  const ip = ipOf(req);
+  const rules = [{ key: `ptscpf10m:${await hmac12("cpf:" + cpf)}`, window: 600, max: 10 }];
+  if (ip) rules.push({ key: `ptsip10m:${await hmac12("ip:" + ip)}`, window: 600, max: 30 });
+  return rateHit(rules);
+}
+// Igual ao phoneKey do create-order/guards.ts: só dígitos, sem 55, últimos 11; "" se < 10
+const phoneKey = (v: unknown) => {
+  let d = String(v ?? "").replace(/\D/g, "");
+  if (d.length >= 12 && d.startsWith("55")) d = d.slice(2);
+  d = d.slice(-11);
+  return d.length >= 10 ? d : "";
+};
 async function rateHit(rules: { key: string; window: number; max: number }[]): Promise<boolean> {
   try {
     const { data, error } = await supabase.rpc("order_rate_hit", { p_rules: rules });
@@ -149,10 +163,13 @@ Deno.serve(async (req: Request) => {
       }
 
       case "points": {
+        // Só com CPF + o WhatsApp registrado no CPF; senão sempre 0 (não revela se o CPF existe)
         const cpf = cleanCpf(b.cpf);
-        if (cpf.length !== 11) return json({ points: 0 });
-        const { data } = await supabase.from("customers").select("points").eq("cpf", cpf).maybeSingle();
-        return json({ points: data?.points ?? 0 });
+        const tel = phoneKey(b.phone);
+        if (cpf.length !== 11 || !tel) return json({ points: 0 });
+        if (await pointsLimited(req, cpf)) return json({ points: 0 }, 429);
+        const { data } = await supabase.from("customers").select("points,phone").eq("cpf", cpf).maybeSingle();
+        return json({ points: data && phoneKey(data.phone) === tel ? data.points ?? 0 : 0 });
       }
 
       // "redeem" removido (out/2026): deixava gastar pontos de qualquer CPF. Os pontos agora

@@ -27,7 +27,7 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/app/logica/04-supabase-sync.part.jsx` | 383 | 20 |
 | `src/app/logica/05-checkout.part.jsx` | 204 | 10 |
 | `src/app/logica/06-pedido-manual.part.jsx` | 369 | 21 |
-| `src/app/logica/07-precos-pontos-preorders.part.jsx` | 330 | 16 |
+| `src/app/logica/07-precos-pontos-preorders.part.jsx` | 331 | 16 |
 | `src/app/logica/08-carrinho-admin.part.jsx` | 528 | 29 |
 | `src/app/render/00-casca-portal-manual.part.jsx` | 277 | 22 |
 | `src/app/render/02-admin/00-cabecalho.part.jsx` | 118 | 11 |
@@ -55,7 +55,7 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/app/render/04-modais/08-cotacao.part.jsx` | 3 | 1 |
 | `src/app/render/05-rodape-fim.part.jsx` | 38 | 2 |
 | `src/main.jsx` | 3 | 0 |
-| **total** | **11574** | |
+| **total** | **11575** | |
 
 ## Conteúdo (nome:linha)
 
@@ -123,7 +123,7 @@ calcFreight:3 · fetchCep:10 · validateCheckout:27 · saveCheckoutData:43 · up
 spParts:3 · spToIso:10 · fmtDataPedido:15 · saveOrderDate:20 · pastCustomers:40 · fillManualFromCustomer:53 · releaseOrderStock:66 · reserveOrderStock:71 · itemsSavingRef:88 · stockDiffOfEdit:89 · saveOrderItemsEdit:101 · openManualFromQuote:147 · createManualOrder:171 · parseAndFillManualOrder:265
 
 ### `src/app/logica/07-precos-pontos-preorders.part.jsx` — lógica 7/8: preço efetivo, cupons, pontos, pré-orders, availableStock, toast/nome
-effectivePrice:2 · persistCoupons:8 · persistCustomers:9 · awardPoints:11 · _checkPointsReq:33 · checkPoints:34 · applyCouponCode:61 · generateToken:77 · savePreorder:83 · removePreorder:145 · persistPreorders:153 · availableStock:176 · inStockPublic:226 · notifyPreorder:237 · sendReminder:258 · checkPreorderExpiry:273 · cancelPreorderByToken:294 · reducePreorderQty:299 · showToast:308 · saveName:314 · handleWelcomeConfirm:316 · handleNameConfirm:324
+effectivePrice:2 · persistCoupons:8 · persistCustomers:9 · awardPoints:11 · _checkPointsReq:33 · checkPoints:34 · applyCouponCode:62 · generateToken:78 · savePreorder:84 · removePreorder:146 · persistPreorders:154 · availableStock:177 · inStockPublic:227 · notifyPreorder:238 · sendReminder:259 · checkPreorderExpiry:274 · cancelPreorderByToken:295 · reducePreorderQty:300 · showToast:309 · saveName:315 · handleWelcomeConfirm:317 · handleNameConfirm:325
 
 ### `src/app/logica/08-carrinho-admin.part.jsx` — lógica 8/8: carrinho, combos/packs, login admin, totais, helpers do admin novo (nva*)
 myOrders:3 · myTotal:4 · bundleInfo:7 · addBundleToCart:14 · openModal:37 · addPackToCart:43 · quickAdd:59 · versionTap:73 · handleAddToCart:81 · updateQtyInCart:109 · removeFromCart:129 · openSenderPool:135 · handleAdminUnlock:140 · submitAdminPassword:150 · adminRemove:200 · copyWhatsApp:215 · adminDateOf:242 · adminMonthKeyOf:253 · adminMonthLabel:258 · adminMonthKey:259 · inAdminMonth:265 · shipDateOf:267 · adminMonthOptions:269 · amOrders:281 · amPreorders:282 · amDespesas:283 · amImportHistory:284 · amShippingCosts:285 · totalRevenue:293 · totalUnits:297 · totalBuyers:298 · peptideCartQty:306 · nvaPick:343 · NVA_ST:357 · orderStage:360 · orderSteps:368 · NVA_NEXT:371 · nvaAdvance:372 · nvaWhats:379 · nvaRemove:385 · gerarPixAtenas:393 · nvaSteps:413 · nvaWhen:443 · nvaItemsText:453 · shipKey:461 · shipGroups:472 · nvaShipUnits:482 · shipSiblings:488 · shipLabelSource:497 · linkToLabel:506 · shipGroupOrder:521 · nvaGroupShipped:522

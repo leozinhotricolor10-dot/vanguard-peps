@@ -93,10 +93,10 @@ function NovaLoja(P) {
   const ptsValue = pts => Math.floor((pts || 0) / 100) * ((pointsConfig && pointsConfig.redeem) || 5);
   const pointsDiscount = PONTOS_VG_VISIVEL ? ptsValue(appliedPoints) : 0;
   const totalFinal = myTotal - couponDiscount - bundleDiscount - pointsDiscount + freight.value;
-  // CPF salvo de visita anterior: consulta o saldo ao abrir o checkout
+  // CPF salvo de visita anterior (ou WhatsApp digitado depois do CPF): consulta o saldo
   React.useEffect(() => {
     if (screen === 'checkout' && pointsBalance == null && (checkout.cpf || '').replace(/\D/g, '').length === 11) checkPoints(checkout.cpf);
-  }, [screen]);
+  }, [screen, checkout.telefone]);
   // Combos exibíveis: todos os itens no catálogo e preço do combo abaixo da soma atual
   const combos = (bundles || []).filter(b => b.active !== false).map(b => {
     const full = nvBundleFull(b, products, effectivePrice);
@@ -500,7 +500,7 @@ function NovaLoja(P) {
                 </div>}
             {PONTOS_VG_VISIVEL && (() => {
               const bal = pointsBalance ? (pointsBalance.points || 0) : 0;
-              if (pointsBalance == null) return <span style={{ fontSize: 13, color: 'var(--mu2)' }}>Tem pontos VG? Informe o CPF acima para ver o saldo.</span>;
+              if (pointsBalance == null) return <span style={{ fontSize: 13, color: 'var(--mu2)' }}>Tem pontos VG? Informe o WhatsApp e o CPF acima para ver o saldo.</span>;
               if (appliedPoints > 0) return (
                 <div className="nv-line" style={{ padding: '12px 14px', borderRadius: 12, background: 'rgba(255,196,107,.08)', border: '1px solid rgba(255,196,107,.35)' }}>
                   <span><b style={{ fontFamily: "'Space Mono',monospace", color: 'var(--warn)' }}>{appliedPoints} pts</b> · −{nvFmt(pointsDiscount)}</span>

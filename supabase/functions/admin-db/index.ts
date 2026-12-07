@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { clientIp, lockState, recordFail } from "./admin-lock.ts";
 import { baseCode, issueOrderPix, pixView } from "./atenas.ts";
 import { payoutStatus, runPayout, validatePayoutConfig } from "./payout.ts";
 
@@ -27,8 +28,6 @@ const TABLES: Record<string, [string, string]> = {
   stock: ["product_id", "product_id"],
   site_config: ["key", "key"],
 };
-const MAX_ATTEMPTS = 5;
-const LOCKOUT_MS = 15 * 60 * 1000;
 
 const CORS_HEADERS = {
   "Content-Type": "application/json",
@@ -68,23 +67,10 @@ Deno.serve(async (req: Request) => {
   // Sem senha = página antiga/em cache, não um chute: recusa sem contar tentativa
   if (!body.password) return fail("Unauthorized", 401);
 
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
-    req.headers.get("cf-connecting-ip") ||
-    "unknown";
-  const { data: rl } = await supabase
-    .from("admin_rate_limits")
-    .select("attempts, locked_until")
-    .eq("ip", ip)
-    .maybeSingle();
-  if (rl?.locked_until && new Date(rl.locked_until) > new Date()) return fail("Locked", 429);
+  const lock = await lockState(supabase, clientIp((h) => req.headers.get(h)));
+  if (lock.locked) return fail("Locked", 429);
   if (body.password !== ADMIN_PASSWORD) {
-    const attempts = (rl?.attempts || 0) + 1;
-    const locked_until = attempts >= MAX_ATTEMPTS ? new Date(Date.now() + LOCKOUT_MS).toISOString() : null;
-    await supabase.from("admin_rate_limits").upsert(
-      { ip, attempts, locked_until, updated_at: new Date().toISOString() },
-      { onConflict: "ip" },
-    );
+    await recordFail(supabase, lock);
     return fail("Unauthorized", 401);
   }
 

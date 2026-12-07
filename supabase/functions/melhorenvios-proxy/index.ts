@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { clientIp, lockState, recordFail } from "./admin-lock.ts";
 
 const ME_TOKEN = Deno.env.get("MELHORENVIOS_TOKEN")!;
 const ME_BASE  = "https://www.melhorenvio.com.br/api/v2";
@@ -13,8 +14,6 @@ const supabase = createClient(
   Deno.env.get("SUPABASE_URL")!,
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
 );
-const MAX_ATTEMPTS = 5;
-const LOCKOUT_MS = 15 * 60 * 1000;
 
 // Só as rotas que o site usa. `public` = liberada sem senha (cotação de frete na loja).
 const ROUTES: { method: string; re: RegExp; public?: boolean }[] = [
@@ -37,27 +36,14 @@ const json = (body: unknown, status = 200) =>
 
 async function checkAdmin(req: Request, password: unknown): Promise<Response | null> {
   if (!ADMIN_PASSWORD) return json({ error: "Not configured" }, 500);
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
-    req.headers.get("cf-connecting-ip") ||
-    "unknown";
-  const { data: rl } = await supabase
-    .from("admin_rate_limits")
-    .select("attempts, locked_until")
-    .eq("ip", ip)
-    .maybeSingle();
-  if (rl?.locked_until && new Date(rl.locked_until) > new Date()) {
+  const lock = await lockState(supabase, clientIp((h) => req.headers.get(h)));
+  if (lock.locked) {
     return json({ error: "Locked", locked: true }, 429);
   }
   // Sem senha = página antiga/em cache, não um chute: recusa sem contar tentativa
   if (!password) return json({ error: "Unauthorized" }, 401);
   if (password !== ADMIN_PASSWORD) {
-    const attempts = (rl?.attempts || 0) + 1;
-    const locked_until = attempts >= MAX_ATTEMPTS ? new Date(Date.now() + LOCKOUT_MS).toISOString() : null;
-    await supabase.from("admin_rate_limits").upsert(
-      { ip, attempts, locked_until, updated_at: new Date().toISOString() },
-      { onConflict: "ip" },
-    );
+    await recordFail(supabase, lock);
     return json({ error: "Unauthorized" }, 401);
   }
   return null;

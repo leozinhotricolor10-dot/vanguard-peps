@@ -231,6 +231,12 @@ Arquivos: `supabase/functions/create-order/guards.ts` (novo, lógica pura), `ind
 - **Ordem:** Parte A → deploy `create-order`, `admin-db`, `public-api` → push do site → Parte B. Entre o deploy do `create-order` e o push, o site antigo ainda reserva no navegador e o servidor baixa de novo (baixa dupla): fazer os dois em seguida. Carrinhos abertos antes do push ficam com a reserva antiga presa (conferir o estoque no admin depois).
 - Teste no navegador: bloquear `functions/v1/create-order` e `admin-db` (o carrinho não chama mais RPC).
 
+## Senha do admin + pontos VG (07/12/2026, auditoria itens 3 e 4) — código pronto, NÃO publicado
+
+- **Senha do admin:** `verify-admin`, `admin-db`, `me-senders` e `melhorenvios-proxy` usam `admin-lock.ts` (cópia idêntica nas 4 pastas; `tests/admin-lock.test.ts` confere). IP pelo mesmo `clientIp` do `create-order` (borda antes do `x-forwarded-for`). Por IP segue igual (5 erros = 15 min, `admin_rate_limits`). **Novo limite geral:** 30 senhas erradas em 1 h, somando todos os IPs, fecham o login até a janela de 1 h acabar; conta pelo `order_rate_hit` (chave `adminpw1h:global`, já aplicado). Senha certa nunca conta. Custo aceito: quem errar 30 vezes trocando de IP fecha o login do dono por até 1 h. Sem migração.
+- **Pontos:** `create-order` só usa pontos se o WhatsApp do pedido = `customers.phone` do CPF (só dígitos, sem 55, últimos 11). Diferente, vazio ou CPF sem cadastro: 400 "Os pontos deste CPF estão ligados a outro telefone. Use o mesmo WhatsApp das compras anteriores." (mesma mensagem nos 3 casos). `public-api` `points` exige `cpf` + `phone`, devolve `{points: 0}` se não baterem, com rate limit (`order_rate_hit`: 10/10 min por CPF, 30/10 min por IP). O site manda o WhatsApp digitado e só consulta com ele preenchido (pontos estão ocultos: `PONTOS_VG_VISIVEL = false`).
+- **Publicar** (somam com a rodada de estoque acima, também não publicada): `public-api` → push do site; `create-order`; `verify-admin`, `admin-db`, `me-senders`, `melhorenvios-proxy`. Todas com `--workdir . --project-ref aumubzvdhzvtnqfzqeqd --no-verify-jwt --use-api`.
+
 ## Edge Functions (Supabase `aumubzvdhzvtnqfzqeqd`)
 
 Cópia do código em `supabase/functions/` neste repo; a pasta de trabalho é `C:\Users\leona\supabase\functions`. Deploy:

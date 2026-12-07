@@ -70,13 +70,14 @@ function makeDb(seed) {
   return { db, calls, client: { from, rpc } };
 }
 
-let tmp, modUrl;
-async function loadHandler() {
-  if (modUrl) return;
-  tmp = mkdtempSync(path.join(tmpdir(), "co-test-"));
-  const out = path.join(tmp, "fn.mjs");
+let tmp;
+const modUrls = {};
+async function loadHandler(fn) {
+  if (modUrls[fn]) return modUrls[fn];
+  tmp ||= mkdtempSync(path.join(tmpdir(), "co-test-"));
+  const out = path.join(tmp, fn + ".mjs");
   await build({
-    entryPoints: [path.join(root, "supabase/functions/create-order/index.ts")],
+    entryPoints: [path.join(root, `supabase/functions/${fn}/index.ts`)],
     bundle: true, format: "esm", platform: "neutral", outfile: out, logLevel: "silent",
     plugins: [{
       name: "stub-jsr",
@@ -89,11 +90,11 @@ async function loadHandler() {
       },
     }],
   });
-  modUrl = pathToFileURL(out).href;
+  return (modUrls[fn] = pathToFileURL(out).href);
 }
 
-async function handlerWith(seed, env = {}) {
-  await loadHandler();
+async function handlerWith(seed, env = {}, fn = "create-order") {
+  const modUrl = await loadHandler(fn);
   const fake = makeDb(seed);
   let handler;
   globalThis.__fakeSb = { from: (t) => fake.client.from(t), rpc: (...a) => fake.client.rpc(...a) };
@@ -120,7 +121,7 @@ const SEED = () => ({
   ],
   site_config: [],
   stock: [{ product_id: "tirzepatida", quantity: 50 }, { product_id: "tesamorelin", quantity: 5 }, { product_id: "ghkcu", quantity: -1 }],
-  customers: [{ cpf: "52998224725", points: 300 }],
+  customers: [{ cpf: "52998224725", points: 300, phone: "+55 11 90000-0000" }],
   coupons: [],
   orders: [],
 });
@@ -262,4 +263,70 @@ test("chaves do rate limit não levam CPF/telefone/IP em claro", async () => {
   const rl = h.calls.find((c) => c.rpc === "order_rate_hit");
   const s = JSON.stringify(rl.args);
   assert.ok(!s.includes("52998224725") && !s.includes("10.0.0.1") && !s.includes("900000000"));
+});
+
+// ── Pontos só com o WhatsApp registrado no CPF (customers.phone) ──
+const TEL_MSG = /ligados a outro telefone/;
+
+test("pontos: telefone certo (com ou sem +55/máscara) debita", async () => {
+  const h = await handlerWith(SEED());
+  const r = await h.call(ORDER({ items: [{ peptideId: "tesamorelin", qty: 1 }], points: 200, phone: "11900000000" }));
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(h.db.customers[0].points, 100);
+  assert.equal(h.db.orders[0].points_used, 200);
+});
+
+test("pontos: telefone errado recusa com mensagem clara, sem debitar nem gravar", async () => {
+  const h = await handlerWith(SEED());
+  const r = await h.call(ORDER({ items: [{ peptideId: "tesamorelin", qty: 1 }], points: 200, phone: "(21) 98888-7777" }));
+  assert.equal(r.status, 400);
+  assert.match(r.body.error, TEL_MSG);
+  assert.equal(h.db.customers[0].points, 300);
+  assert.equal(h.db.orders.length, 0);
+  assert.equal(h.db.stock.find((x) => x.product_id === "tesamorelin").quantity, 5, "estoque devolvido");
+});
+
+test("pontos: CPF sem telefone registrado (ou sem cadastro) não usa pontos, mesma mensagem", async () => {
+  const h = await handlerWith({ ...SEED(), customers: [{ cpf: "52998224725", points: 300, phone: "" }] });
+  const r = await h.call(ORDER({ items: [{ peptideId: "tesamorelin", qty: 1 }], points: 200 }));
+  assert.equal(r.status, 400);
+  assert.match(r.body.error, TEL_MSG);
+  assert.equal(h.db.customers[0].points, 300);
+  const n = await handlerWith({ ...SEED(), customers: [] });
+  assert.match((await n.call(ORDER({ items: [{ peptideId: "tesamorelin", qty: 1 }], points: 200 }))).body.error, TEL_MSG);
+});
+
+test("pedido sem pontos não depende do telefone do cadastro", async () => {
+  const h = await handlerWith(SEED());
+  const r = await h.call(ORDER({ phone: "(21) 98888-7777" }));
+  assert.equal(r.status, 200);
+});
+
+// ── public-api "points": saldo só com CPF + WhatsApp do cadastro ──
+const pts = async (h, body, ip = "10.9.0.1") => h.call({ action: "points", ...body }, { "cf-connecting-ip": ip });
+
+test("public-api points: CPF + telefone certo devolve o saldo", async () => {
+  const h = await handlerWith(SEED(), {}, "public-api");
+  const r = await pts(h, { cpf: "529.982.247-25", phone: "(11) 90000-0000" });
+  assert.deepEqual(r.body, { points: 300 });
+});
+
+test("public-api points: sem telefone ou telefone errado = 0, igual a CPF inexistente", async () => {
+  const h = await handlerWith(SEED(), {}, "public-api");
+  const sem = await pts(h, { cpf: "52998224725" });
+  const errado = await pts(h, { cpf: "52998224725", phone: "21988887777" });
+  const inexistente = await pts(h, { cpf: "11144477735", phone: "11900000000" });
+  assert.deepEqual(sem.body, { points: 0 });
+  assert.deepEqual(errado.body, inexistente.body);
+  assert.deepEqual(errado.body, { points: 0 });
+  assert.equal(errado.status, inexistente.status);
+  assert.equal(h.calls.filter((c) => c.table === "customers").length, 2, "sem telefone nem consulta o banco");
+});
+
+test("public-api points: rate limit por CPF (11ª consulta em 10 min = 429, saldo 0)", async () => {
+  const h = await handlerWith(SEED(), {}, "public-api");
+  for (let i = 0; i < 10; i++) assert.equal((await pts(h, { cpf: "52998224725", phone: "21988887777" }, `10.9.1.${i}`)).status, 200);
+  const r = await pts(h, { cpf: "52998224725", phone: "11900000000" }, "10.9.1.99");
+  assert.equal(r.status, 429);
+  assert.deepEqual(r.body, { points: 0 });
 });

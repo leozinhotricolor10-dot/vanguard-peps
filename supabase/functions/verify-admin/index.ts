@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { clientIp, lockState, MAX_ATTEMPTS, recordFail } from "./admin-lock.ts";
 
 const ADMIN_PASSWORD = Deno.env.get("ADMIN_PASSWORD");
 const supabase = createClient(
@@ -12,9 +13,6 @@ const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "content-type, apikey, authorization",
 };
-
-const MAX_ATTEMPTS = 5;
-const LOCKOUT_MS = 15 * 60 * 1000; // 15 minutes
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
@@ -34,19 +32,9 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
-    req.headers.get("cf-connecting-ip") ||
-    "unknown";
-
-  // Check existing rate limit record
-  const { data: rl } = await supabase
-    .from("admin_rate_limits")
-    .select("attempts, locked_until")
-    .eq("ip", ip)
-    .maybeSingle();
-
-  if (rl?.locked_until && new Date(rl.locked_until) > new Date()) {
+  const ip = clientIp((h) => req.headers.get(h));
+  const lock = await lockState(supabase, ip);
+  if (lock.locked) {
     return new Response(JSON.stringify({ ok: false, locked: true }), {
       status: 429,
       headers: CORS_HEADERS,
@@ -74,19 +62,10 @@ Deno.serve(async (req: Request) => {
     return new Response(JSON.stringify({ ok: true }), { headers: CORS_HEADERS });
   }
 
-  const attempts = (rl?.attempts || 0) + 1;
-  const locked_until =
-    attempts >= MAX_ATTEMPTS
-      ? new Date(Date.now() + LOCKOUT_MS).toISOString()
-      : null;
-
-  await supabase.from("admin_rate_limits").upsert(
-    { ip, attempts, locked_until, updated_at: new Date().toISOString() },
-    { onConflict: "ip" },
-  );
+  await recordFail(supabase, lock);
 
   return new Response(
-    JSON.stringify({ ok: false, locked: !!locked_until }),
+    JSON.stringify({ ok: false, locked: lock.attempts + 1 >= MAX_ATTEMPTS }),
     { headers: CORS_HEADERS },
   );
 });
