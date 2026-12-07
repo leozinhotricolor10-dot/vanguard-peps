@@ -38,7 +38,7 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/app/render/02-admin/05-preorders.part.jsx` | 258 | 20 |
 | `src/app/render/02-admin/06-avisos.part.jsx` | 34 | 2 |
 | `src/app/render/02-admin/07-financeiro.part.jsx` | 573 | 43 |
-| `src/app/render/02-admin/08-importacao.part.jsx` | 520 | 41 |
+| `src/app/render/02-admin/08-importacao.part.jsx` | 536 | 42 |
 | `src/app/render/02-admin/09-clientes.part.jsx` | 85 | 9 |
 | `src/app/render/02-admin/10-cupons.part.jsx` | 85 | 9 |
 | `src/app/render/02-admin/11-combos.part.jsx` | 136 | 14 |
@@ -55,7 +55,7 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/app/render/04-modais/08-cotacao.part.jsx` | 3 | 1 |
 | `src/app/render/05-rodape-fim.part.jsx` | 38 | 2 |
 | `src/main.jsx` | 3 | 0 |
-| **total** | **11726** | |
+| **total** | **11742** | |
 
 ## Conteúdo (nome:linha)
 
@@ -156,7 +156,7 @@ TAB: AVISOS:2
 TAB: FINANCEIRO:2 · ── P&L PANEL ──:161 · ── SAQUE AUTOMÁTICO · ATENAS (src/novo/saque-admin.jsx) ──:197 · ── BREAKDOWN IMPORTAÇÕES ──:200 · ── DESPESAS MANUAIS ──:271 · Lista de despesas manuais:302 · Perdas por apreensão alfandegária:324 · Perdas por extravio:343 · Fretes ME registrados:359 · Cards principais:374 · Segunda linha quando há dados de custo:411 · Estoque em Trânsito:433 · Por Status:462 · Lucratividade por Produto — só aparece quando há _custoVial:481 · Ranking de Produtos:504 · Taxa de Conversão Pré-Orders:521 · Projeção Pré-Orders por Produto:540 · Últimos 7 Dias:555
 
 ### `src/app/render/02-admin/08-importacao.part.jsx` — render admin: aba IMPORTAÇÃO
-TAB: IMPORTAÇÃO:2 · BANNER: modo edição:231 · PARÂMETROS:239 · Segunda linha: outros custos + valor real:272 · Sumário overhead:303 · ITENS:314 · COTAÇÃO — ANÁLISE DE MARGEM:362 · Header:366 · SIMULADOR:395 · AÇÕES:425 · HISTÓRICO:440
+TAB: IMPORTAÇÃO:2 · BANNER: modo edição:244 · PARÂMETROS:252 · Segunda linha: outros custos + valor real:285 · Sumário overhead:316 · ITENS:327 · COTAÇÃO — ANÁLISE DE MARGEM:375 · Header:379 · SIMULADOR:408 · AÇÕES:438 · HISTÓRICO:453
 
 ### `src/app/render/02-admin/09-clientes.part.jsx` — render admin: aba CLIENTES
 TAB: CLIENTES:2 · Config de conversão:27

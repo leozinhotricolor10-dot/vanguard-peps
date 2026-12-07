@@ -195,6 +195,19 @@
                   showToast(`Status: ${IMPORT_STATUS[newStatus]?.label || newStatus}`);
                 }
               }
+              function deleteImport(id) {
+                const lote = importHistory.find(h => h.id === id);
+                if (!lote) return;
+                const entregue = (lote.status||'aguardando') === 'entregue';
+                const nome = `${lote.label ? lote.label + ' — ' : ''}${lote.date} (USD ${(parseFloat(lote.totalOrderUsd)||0).toFixed(2)})`;
+                if (!window.confirm(`Excluir a importação "${nome}"?\n\nEla será removida do histórico e do banco, e não dá para desfazer.${entregue ? '\n\nAtenção: esta importação já foi ENTREGUE; o estoque que ela deu entrada NÃO será desfeito.' : ''}`)) return;
+                const hist = importHistory.filter(h => h.id !== id);
+                setImportHistory(hist);
+                localStorage.setItem('vg-imports', JSON.stringify(hist));
+                if (editingImportId === id) setEditingImportId(null);
+                if (sb) sb.from('import_history').delete().eq('id', String(id)).then(({error})=>{ if(error){ console.warn('[Supabase] Import delete:', error.message); showToast('Removida daqui, mas falhou no banco: '+error.message,'error'); } });
+                showToast('Importação excluída 🗑️','success');
+              }
               function saveImport() {
                 if (calcs.length === 0) { showToast('Preencha SKU, caixas e preço USD de pelo menos um produto','error'); return; }
                 const isEditing = !!editingImportId;
@@ -478,6 +491,9 @@
                                 ⚠️ Apreender
                               </button>
                             )}
+                            <button onClick={()=>deleteImport(h.id)} title="Excluir importação" style={{background:'rgba(255,80,80,0.07)',border:'1px solid rgba(255,80,80,0.3)',borderRadius:6,color:'#ff5050',cursor:'pointer',fontSize:'0.68rem',fontFamily:"'Space Mono',monospace",padding:'3px 10px'}}>
+                              🗑️ Excluir
+                            </button>
                           </div>
                         </div>
                         <div style={{display:'flex',flexWrap:'wrap',gap:4}}>
