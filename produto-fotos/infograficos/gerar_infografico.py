@@ -7,12 +7,16 @@ Infográfico "COMO UTILIZAR?" de produto (Vanguard Labs), vertical 1080x1620.
     do produto (assets/produtos/<foto> na raiz do site), nunca imagem de IA.
 
 Uso:
-  python gerar_infografico.py dados/p41.json
+  python gerar_infografico.py dados/p41.json           # ilustrações fixas de assets/ (reproduzível)
+  python gerar_infografico.py dados/p41.json --comfy   # as mais novas de <output do ComfyUI>/vanguard/
+                                                       # (personagem, fundo, card1..card4); faltou -> assets/
+  Pasta de output do ComfyUI: variável COMFYUI_OUTPUT (padrão: a do ComfyUI Desktop desta máquina).
 
 Saída: saida/<saida>.png (1080x1620) e saida/<saida>.jpg (qualidade 90).
 O script avisa (ATENCAO) se algum texto não coube, sobrepôs outro ou usou caractere sem desenho na fonte.
 Dependências: Python 3 + Pillow + numpy. Fontes: Montserrat (instalada) e Segoe Fluent Icons (Windows 11).
 """
+import glob
 import json
 import os
 import sys
@@ -27,6 +31,20 @@ FOTOS = os.path.join(ROOT, "assets", "produtos")
 LOGO_IMG = os.path.join(ROOT, "pwa", "logo-original.png")
 ASSETS = os.path.join(HERE, "assets")
 SAIDA = os.path.join(HERE, "saida")
+COMFY_OUT = os.environ.get("COMFYUI_OUTPUT", r"C:\Users\leona\AppData\Local\Comfy-Desktop\ComfyUI-Shared\output")
+USAR_COMFY = False
+
+
+def ilustracao(nome_assets, prefixo):
+    """Caminho da ilustração: no modo --comfy, a mais nova de output/vanguard/<prefixo>_*.png; senão assets/."""
+    if USAR_COMFY:
+        achados = glob.glob(os.path.join(COMFY_OUT, "vanguard", prefixo + "_*.png"))
+        if achados:
+            f = max(achados, key=lambda a: (os.path.getmtime(a), a))   # empate no lote -> maior número
+            print("  %-10s <- ComfyUI %s" % (prefixo, os.path.basename(f)))
+            return f
+        print("  %-10s <- assets/%s (não achei vanguard/%s_*.png no ComfyUI)" % (prefixo, nome_assets, prefixo))
+    return os.path.join(ASSETS, nome_assets)
 
 S = 2                       # renderiza em 2x e reduz no final (texto mais nítido)
 W, H = 1080, 1620
@@ -311,14 +329,14 @@ def colar(base, im, x, y, mask=None, opacidade=1.0):
 # ----------------------------------------------------------------------------------------------
 def montar(d):
     # fundo da IA, escurecido para o texto ler bem
-    fundo = cover(Image.open(os.path.join(ASSETS, d["fundo"])).convert("RGB"), W * S, H * S)
+    fundo = cover(Image.open(ilustracao(d["fundo"], "fundo")).convert("RGB"), W * S, H * S)
     fundo = Image.fromarray((np.asarray(fundo).astype(np.float32) * 0.62).astype(np.uint8)).convert("RGBA")
     fundo = Image.alpha_composite(fundo, Image.new("RGBA", fundo.size, (6, 0, 6, 70)))
     fundo = colar(fundo, brilho(560 * S, 520 * S, PINK, 0.30), 260, 30)        # atrás do título
     fundo = colar(fundo, brilho(420 * S, 560 * S, PINK, 0.35), 690, 40)        # atrás do frasco
 
     # personagem (fundo preto da imagem some nas bordas esmaecidas)
-    dra = Image.open(os.path.join(ASSETS, d["personagem"])).convert("RGB")
+    dra = Image.open(ilustracao(d["personagem"], "personagem")).convert("RGB")
     dra = recortar_fundo_preto(dra.crop((0, 30, dra.width, dra.height - 40)))
     alt = 470
     larg = round(dra.width * alt / dra.height)
@@ -407,7 +425,7 @@ def cartao(t, c, x0, y0, w, h):
     # textura da IA no canto superior direito, esmaecida
     if c.get("arte"):
         aw, ah = round(w * 0.56), 170
-        arte = cover(Image.open(os.path.join(ASSETS, c["arte"])).convert("RGB"), aw * S, ah * S)
+        arte = cover(Image.open(ilustracao(c["arte"], "card" + str(int(c["num"])))).convert("RGB"), aw * S, ah * S)
         m = mascara_bordas(aw * S, ah * S, int(aw * S * 0.75), 14 * S, 14 * S, int(ah * S * 0.7))
         t.base = colar(t.base, arte, x1 - aw - 3, y0 + 3, mask=m, opacidade=0.55)
     t.box(x0, y0, x1, y1, r=18, fill=(12, 2, 12, 150), borda=PINK, w=2)
@@ -444,6 +462,8 @@ def checar_sobreposicao(caixas):
 
 
 def main():
+    global USAR_COMFY
+    USAR_COMFY = "--comfy" in sys.argv[2:]
     if len(sys.argv) < 2:
         raise SystemExit("uso: python gerar_infografico.py dados/<produto>.json")
     caminho = sys.argv[1]
