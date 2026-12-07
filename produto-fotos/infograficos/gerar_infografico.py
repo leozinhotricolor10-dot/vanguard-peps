@@ -370,11 +370,16 @@ def montar(d):
     t.linha_txt("logo2", vx, 67, "LABS", "SemiBold", 15, PINK_L, 200, tracking=5)
 
     # título central
-    cx0, cw = 372, 352
-    _, ts = t.linha_txt("titulo", cx0, 128, d["nome"], "Black", 104, WHITE, cw, align="center", min_size=60)
+    cx0, cw = d.get("coluna_titulo", [372, 352])     # [x, largura]; nome longo pode alargar
+    ts = 104
+    while ts > 40 and F("Black", ts).getlength(d["nome"]) / S > cw:
+        ts -= 0.5
+    ty = 128 + (104 - ts) * 0.55          # nome longo fica menor: desce para centralizar no espaço
+    _, ts = t.linha_txt("titulo", cx0, ty, d["nome"], "Black", ts, WHITE, cw, align="center", min_size=40)
     ft = F("Black", ts)
-    t.dg.text(((cx0 + cw / 2) * S, 128 * S + ft.getmetrics()[0]), d["nome"], font=ft, fill=PINK + (230,), anchor="ms")
-    t.linha_txt("subtitulo", cx0, 262, d["subtitulo"], "Bold", 30, PINK, cw, align="center", tracking=3)
+    t.dg.text(((cx0 + cw / 2) * S, ty * S + ft.getmetrics()[0]), d["nome"], font=ft, fill=PINK + (230,), anchor="ms")
+    t.linha_txt("subtitulo", cx0, 262, d["subtitulo"], "Bold", 30, PINK, cw, align="center", tracking=3,
+                min_size=18)
     t.linha_txt("mg", cx0, 306, d["mg"], "SemiBold", 22, GREY, cw, align="center", tracking=6)
     # selo "COMO UTILIZAR?"
     t.box(cx0 + 26, 372, cx0 + cw - 26, 432, r=30, fill=(40, 4, 30, 230), borda=PINK, w=2)
