@@ -58,6 +58,7 @@ CATALOGO = [
     ("SNAP10", "SNAP-8", "10MG"),
     ("TR60", "Tirzepatide", "60MG"),
     ("TSM5", "Tesamorelin", "5MG"),
+    ("TS20", "Tesamorelin", "20MG"),
     ("TZ15", "Tirzepatide", "15MG"),
     ("TZ40", "Tirzepatide", "40MG"),
 ]
