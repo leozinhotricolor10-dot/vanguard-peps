@@ -8,7 +8,7 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/styles/antigo-2.css` | 257 | 19 |
 | `src/core/catalogo.jsx` | 200 | 18 |
 | `src/core/supabase.jsx` | 154 | 7 |
-| `src/core/conteudo.jsx` | 453 | 31 |
+| `src/core/conteudo.jsx` | 453 | 33 |
 | `src/core/faq.jsx` | 35 | 2 |
 | `src/views/calc.jsx` | 451 | 20 |
 | `src/views/portal.jsx` | 160 | 10 |

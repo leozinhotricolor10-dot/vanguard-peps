@@ -26,7 +26,7 @@ const CALC_PEP_DB = {
 };
 
 const CALC_DOSES = {
-  bpc157:     { doses:[200,300,500,1000], freqs:[{l:'1x/dia',t:1},{l:'2x/dia',t:2},{l:'3x/dia',t:3}], dfi:1, vials:[2,5,10,60], unit:'mcg' },
+  bpc157:     { doses:[200,250,500], freqs:[{l:'1x/dia',t:1},{l:'2x/dia',t:2}], dfi:0, vials:[2,5,10,60], unit:'mcg' },
   tb500:      { doses:[1000,1250,2500], freqs:[{l:'2x/sem',t:0.29},{l:'1x/sem',t:0.14}], dfi:0, vials:[2,5,10,60], unit:'mcg' },
   ghkcu:      { doses:[1000,2000],        freqs:[{l:'1x/dia',t:1}], dfi:0, vials:[5,10,50,60], unit:'mcg' },
   snap8:      { topical:true, conc:'3–8%', veh:'creme/sérum' },
@@ -34,18 +34,18 @@ const CALC_DOSES = {
   tirzepatide:{ doses:[1250,2500,5000,10000],freqs:[{l:'1x/sem',t:0.14}], dfi:0, vials:[2.5,5,10,15], unit:'mcg' },
   tesamorelin:{ doses:[1000,2000],        freqs:[{l:'1x/dia',t:1},{l:'5 dias/sem (2 off)',t:0.71}], dfi:0, vials:[2,5], unit:'mcg' },
   retatrutide:{ doses:[1250,2500,5000,10000,12000],freqs:[{l:'1x/sem',t:0.14}], dfi:0, vials:[2,5,12,15,20], unit:'mcg' },
-  ipamorelin: { doses:[100,200,300],      freqs:[{l:'1x/dia',t:1},{l:'2x/dia',t:2},{l:'3x/dia',t:3}], dfi:1, vials:[2,5], unit:'mcg' },
-  cjc1295:    { doses:[100,200,300],      freqs:[{l:'3x/dia',t:3},{l:'2x/dia',t:2},{l:'1x/sem (DAC)',t:0.14}], dfi:0, vials:[2,5], unit:'mcg' },
+  ipamorelin: { doses:[100,150,300],      freqs:[{l:'1x/dia',t:1},{l:'5 dias/sem (2 off)',t:0.71}], dfi:0, vials:[2,5], unit:'mcg' },
+  cjc1295:    { doses:[100,200,300],      freqs:[{l:'1x/dia',t:1},{l:'2x/dia',t:2},{l:'1x/sem (DAC)',t:0.14}], dfi:0, vials:[2,5], unit:'mcg' },
   epithalon:  { doses:[1000,10000],       freqs:[{l:'1x/dia (ciclo)',t:1},{l:'3x/sem',t:0.43},{l:'A cada 3 dias',t:0.33}], dfi:0, vials:[10,20,60], unit:'mcg' },
   pt141:      { doses:[1250,2000],        freqs:[{l:'Pontual (uso)',t:1},{l:'2x/sem',t:0.29}], dfi:0, vials:[2,10], unit:'mcg' },
   selank:     { doses:[250,500],          freqs:[{l:'1x/dia',t:1},{l:'2x/dia',t:2},{l:'3x/dia',t:3}], dfi:1, vials:[5,10,60], unit:'mcg', nasal:true },
-  semax:      { doses:[200,300,600],      freqs:[{l:'1x/dia',t:1},{l:'2x/dia',t:2}], dfi:1, vials:[2,5], unit:'mcg', nasal:true },
+  semax:      { doses:[300,450,600],      freqs:[{l:'1x/dia',t:1},{l:'2x/dia',t:2}], dfi:0, vials:[2,5], unit:'mcg', nasal:true },
   aod9604:    { doses:[300,500],          freqs:[{l:'1x/dia',t:1},{l:'2x/dia',t:2}], dfi:0, vials:[2,5], unit:'mcg' },
-  motsc:      { doses:[5000,10000],       freqs:[{l:'1x/sem',t:0.14},{l:'2x/sem',t:0.29}], dfi:0, vials:[5,10,60], unit:'mcg' },
+  motsc:      { doses:[5000,10000,15000], freqs:[{l:'2x/sem',t:0.29},{l:'3x/sem',t:0.43}], dfi:0, vials:[5,10,60], unit:'mcg' },
   humanin:    { doses:[2000,5000,10000],  freqs:[{l:'1x/sem',t:0.14},{l:'2x/sem',t:0.29}], dfi:0, vials:[5,10,60], unit:'mcg' },
-  foxo4dri:   { doses:[1000,3000,5000],   freqs:[{l:'3x/sem (ciclo)',t:0.43}], dfi:0, vials:[5,10,60], unit:'mcg' },
-  thymosinA1: { doses:[1600,3200],        freqs:[{l:'2x/sem',t:0.29},{l:'3x/sem',t:0.43}], dfi:0, vials:[5], unit:'mcg' },
-  mt2:        { doses:[250,500,1000],     freqs:[{l:'Carregamento diário',t:1},{l:'Manutenção 2x/sem',t:0.29}], dfi:0, vials:[5,10,60], unit:'mcg' },
+  foxo4dri:   { doses:[5000,7500,10000],  freqs:[{l:'1x/sem',t:0.14},{l:'2x/sem',t:0.29},{l:'3x/sem',t:0.43}], dfi:0, vials:[5,10,60], unit:'mcg' },
+  thymosinA1: { doses:[1500,3000],        freqs:[{l:'2x/sem',t:0.29},{l:'3x/sem',t:0.43}], dfi:0, vials:[5], unit:'mcg' },
+  mt2:        { doses:[100,250,500,1000], freqs:[{l:'A cada poucos dias',t:0.43},{l:'Manutenção 1x/sem',t:0.14},{l:'Pontual (libido)',t:1}], dfi:0, vials:[5,10,60], unit:'mcg' },
   // Blends: dose = mcg do blend total por aplicação; proporção 1:1 (BPC+TB, CJC+Ipa) e 50:10:10 (GLOW) deduzida do nome/mg do frasco; limites do guia por componente
   glow:       { doses:[1400,2000,2450],   freqs:[{l:'1x/dia',t:1}], dfi:0, vials:[70], unit:'mcg' },
   bpctb:      { doses:[400,600,700],      freqs:[{l:'1x/dia',t:1}], dfi:0, vials:[10,20], unit:'mcg' },
@@ -103,10 +103,10 @@ const PROTOCOLS = {
     nota: 'Ansiolítico/nootrópico sem sedação. Via intranasal (efeito mais rápido) ou subcutânea. Calma em 15–30 min. Em uso agudo não precisa ciclar.'
   },
   bpc157: {
-    doseMin: '200 mcg', doseMax: '1 mg',
-    freq: '1–2x por dia', ciclo: '4–12 semanas',
-    inicio: 'Injetar preferencialmente próximo à área lesionada',
-    nota: 'Peptídeo de reparo tecidual. Injeção subcutânea ou intramuscular. Sistêmico ou local. Resultados visíveis a partir de 2–4 semanas.'
+    doseMin: '200 mcg', doseMax: '500 mcg',
+    freq: '1x por dia (até 2x, somando 500 mcg/dia)', ciclo: '4–6 semanas',
+    inicio: 'Começar com 200 mcg/dia, perto da área lesionada',
+    nota: 'Peptídeo de reparo tecidual. Teto do guia na via subcutânea: 200–500 mcg por dia somando as aplicações; 1 mg ou mais por dia só em injeção localizada. Alívio agudo em 2–5 dias, reparo profundo leva mais tempo.'
   },
   tb500: {
     doseMin: '1 mg', doseMax: '2,5 mg',
@@ -116,27 +116,27 @@ const PROTOCOLS = {
   },
   semaglutide: {
     doseMin: '0,25 mg', doseMax: '2,4 mg',
-    freq: '1x por semana', ciclo: '16–52 semanas',
-    inicio: 'Começar com 0,25 mg/sem por 4 semanas, titular a cada mês',
-    nota: 'GLP-1 de longa ação. Injeção subcutânea 1x/semana. Titular gradualmente para minimizar efeitos GI. Manter proteína elevada na dieta.'
+    freq: '1x por semana', ciclo: 'Blocos de 12 semanas com pausa de 4, ou contínuo se tolerar',
+    inicio: 'Começar com 0,25 mg/sem por 4 semanas, depois titular (teto ~2,4 mg)',
+    nota: 'GLP-1 de longa ação. Injeção subcutânea 1x/semana. Titular aos poucos para reduzir náusea e efeitos GI; dose menor basta para segurar a fome em dieta. Manter proteína elevada para preservar massa magra.'
   },
   ipamorelin: {
     doseMin: '100 mcg', doseMax: '300 mcg',
-    freq: '1–3x por dia', ciclo: '8–16 semanas',
-    inicio: 'Melhor utilizado em jejum ou pré-sono (200 mcg)',
-    nota: 'Secretagogo de GH seletivo. Injeção subcutânea. Combinação clássica com CJC-1295 potencializa o pulso de GH. Não causa pico de cortisol ou prolactina.'
+    freq: '1x por dia (5 dias on / 2 off)', ciclo: '8–12 semanas, pausa de 8–12',
+    inicio: 'Começar com 100 mcg antes de dormir, longe das refeições',
+    nota: 'Secretagogo de GH seletivo. Injeção subcutânea. Teto do guia: 100–300 mcg por dia. Aplicar 30 min antes e 90 min depois de comer. Combinar com CJC-1295 (sem DAC) potencializa o pulso de GH. Não costuma subir cortisol nem prolactina.'
   },
   cjc1295: {
     doseMin: '100 mcg', doseMax: '300 mcg',
-    freq: '1–3x por dia (sem DAC) / 1x/sem (com DAC)', ciclo: '8–16 semanas',
-    inicio: 'Sem DAC: 100–200 mcg pré-sono. Com DAC: 2 mg/sem',
-    nota: 'GHRH de longa ação. Injeção subcutânea. Combinação com Ipamorelin é a mais popular. Com DAC, meia-vida estendida para ~8 dias.'
+    freq: '1–2x por dia (sem DAC) / 1x/sem (com DAC)', ciclo: '8–12 semanas, depois pausa curta',
+    inicio: 'Sem DAC: 100 mcg pré-sono. Com DAC: 2 mg/sem (fora do guia)',
+    nota: 'GHRH de ação curta (sem DAC): 100–300 mcg por aplicação, 1–2x/dia, longe das refeições (60–90 min antes e depois). Combinar com Ipamorelin é o mais popular. O guia não cobre a versão com DAC (meia-vida ~8 dias).'
   },
   semax: {
-    doseMin: '200 mcg', doseMax: '600 mcg',
+    doseMin: '300 mcg', doseMax: '600 mcg',
     freq: '1–2x por dia', ciclo: '2–4 semanas',
-    inicio: 'Começar com 200 mcg/dia intranasal, avaliar resposta cognitiva',
-    nota: 'Análogo do ACTH(4-7). Uso intranasal. Efeito nootrópico e neuroprotetor. Ciclos de 2 semanas com pausa de 1 semana são bem tolerados.'
+    inicio: 'Começar com 300 mcg/dia intranasal, avaliar resposta cognitiva',
+    nota: 'Análogo do ACTH(4-7). Intranasal ou subcutâneo. Guia: 300–600 mcg por aplicação, 1–2x/dia; protocolos avançados chegam a 900 mcg/dia divididos em 2–3 doses. Usar de manhã ou no começo do dia.'
   },
   aod9604: {
     doseMin: '300 mcg', doseMax: '500 mcg',
@@ -145,10 +145,10 @@ const PROTOCOLS = {
     nota: 'Fragmento do HGH com efeito lipolítico. Injeção subcutânea. Eficaz combinado com dieta calórica controlada. Sem efeitos sobre IGF-1.'
   },
   motsc: {
-    doseMin: '5 mg', doseMax: '10 mg',
-    freq: '1–2x por semana', ciclo: '8–12 semanas',
-    inicio: 'Começar com 5 mg/sem e ajustar conforme resposta metabólica',
-    nota: 'Peptídeo mitocondrial. Injeção subcutânea ou IV. Melhora sensibilidade à insulina e metabolismo energético. Melhor associado com exercício.'
+    doseMin: '5 mg', doseMax: '15 mg',
+    freq: '2–3x por semana', ciclo: 'Blocos de treino/recomposição; longevidade: 2–6 semanas, 1–2x/ano',
+    inicio: 'Começar com 5 mg, 2x/sem, e ajustar conforme a resposta',
+    nota: 'Peptídeo mitocondrial. Injeção subcutânea. Melhora sensibilidade à insulina e metabolismo energético. Melhor associado com exercício. Dose alta ou déficit calórico forte pode dar fadiga e desconforto GI.'
   },
   humanin: {
     doseMin: '2 mg', doseMax: '10 mg',
@@ -157,22 +157,22 @@ const PROTOCOLS = {
     nota: 'Peptídeo mitocondrial com ação neuroprotetora e anti-apoptótica. Injeção subcutânea. Resultados metabólicos e cognitivos observados a partir de 4–6 semanas.'
   },
   foxo4dri: {
-    doseMin: '1 mg', doseMax: '5 mg',
-    freq: '3x por semana (durante ciclo)', ciclo: '3–4 semanas, intervalos longos',
-    inicio: 'Protocolo de Klein: 1 mg/dia por 3 dias consecutivos/semana',
-    nota: 'Peptídeo senolítico — elimina células senescentes. Ciclos curtos com pausas de meses. Injeção subcutânea ou IV. Uso ainda experimental em humanos.'
+    doseMin: '5 mg', doseMax: '10 mg',
+    freq: '1–3x por semana (durante o ciclo)', ciclo: '2–4 semanas, depois recuperação longa',
+    inicio: 'Começar com 5 mg, 1x/sem, e subir conforme a tolerância',
+    nota: 'Peptídeo senolítico: elimina células senescentes ao longo de 2–3 semanas. Alguns protocolos repetem a cada poucos meses. Injeção subcutânea. Uso ainda experimental; evitar durante cicatrização ou regeneração de tecido.'
   },
   thymosinA1: {
-    doseMin: '1,6 mg', doseMax: '3,2 mg',
-    freq: '2–3x por semana', ciclo: '4–12 semanas',
-    inicio: 'Dose padrão de 1,6 mg, 2x/semana por 4 semanas',
-    nota: 'Imunomodulador derivado do timo. Injeção subcutânea. Utilizado em terapias de imunodeficiência. Aumentar para 3,2 mg em protocolos de fortalecimento imune.'
+    doseMin: '1,5 mg', doseMax: '3 mg',
+    freq: '2–3x por semana, em dias de descanso', ciclo: '4–12 semanas (agudo: 7–14 dias)',
+    inicio: 'Começar com 1,5 mg, 2x/semana por 4 semanas',
+    nota: 'Imunomodulador derivado do timo. Injeção subcutânea. Em ameaça imune aguda o guia admite uso diário por pouco tempo. Efeito imune costuma começar em 4–7 dias. Bem tolerado; vermelhidão leve no local é comum.'
   },
   mt2: {
-    doseMin: '250 mcg', doseMax: '1 mg',
-    freq: 'Diário (carga) / 2x/sem (manutenção)', ciclo: 'Carga: 2–4 semanas / Manutenção: indefinido',
-    inicio: 'Carga: 0,25–0,5 mg/dia até atingir bronzeado desejado',
-    nota: 'Agonista de melanocortina. Injeção subcutânea. Requer exposição solar para ativar pigmentação. Pode causar náusea e ereção espontânea no início do uso.'
+    doseMin: '100 mcg', doseMax: '1 mg',
+    freq: 'Bronzeado: a cada poucos dias, depois 1x/sem / Libido: só quando precisar', ciclo: 'Até o tom desejado, depois manutenção 1x/sem',
+    inicio: 'Teste com 75–100 mcg e suba até 250 mcg a cada poucos dias',
+    nota: 'Agonista de melanocortina. Injeção subcutânea. Bronzeado: 250–500 mcg só em dias de sol/bronzeamento. Libido: 500 mcg–1 mg, 30–90 min antes. Evitar uso diário prolongado (manchas e dessensibilização). Doses altas dão náusea, rubor e ereção prolongada.'
   },
   glow: {
     doseMin: '1,4 mg', doseMax: '2,45 mg',
@@ -306,7 +306,7 @@ const ALERTS = {
   bpc157: {
     exames: ['Nenhum exame obrigatório para ciclos curtos', 'Hemograma e função hepática para uso > 12 semanas'],
     contraindicacoes: ['Câncer ativo (potencial de estimular crescimento vascular)', 'Gravidez', 'Cirurgias recentes em áreas com tumor'],
-    alertas: ['Evitar em histórico de câncer recente', 'Pode acelerar cicatrização em excessso — monitorar feridas', 'Manter refrigerado após reconstituição (usar em até 30 dias)'],
+    alertas: ['Evitar em histórico de câncer recente', 'Pode causar náusea, oscilação de pressão ou glicemia e humor mais apático (anedonia)', 'Teto de 500 mcg/dia no subcutâneo; acima disso só em injeção localizada', 'Manter refrigerado após reconstituição (usar em até 30 dias)'],
   },
   tb500: {
     exames: ['Nenhum exame essencial para ciclos padrão', 'Hemograma em uso prolongado', 'Marcadores inflamatórios (PCR, VHS)'],
@@ -316,22 +316,22 @@ const ALERTS = {
   semaglutide: {
     exames: ['Glicemia em jejum / HbA1c', 'Perfil lipídico', 'Função renal e hepática', 'Lipase e amilase'],
     contraindicacoes: ['Carcinoma medular da tireoide', 'Síndrome MEN2', 'Pancreatite ativa', 'Gravidez'],
-    alertas: ['Titular obrigatoriamente — nunca iniciar na dose máxima', 'Pode causar desaceleração do esvaziamento gástrico', 'Monitorar perda de massa magra — proteína e treino são essenciais'],
+    alertas: ['Titular obrigatoriamente — comece em 0,25 mg/sem por 4 semanas, nunca na dose máxima', 'Náusea é comum no começo e tende a ceder ao longo das semanas', 'Pode causar desaceleração do esvaziamento gástrico', 'Monitorar perda de massa magra — proteína e treino são essenciais'],
   },
   ipamorelin: {
     exames: ['IGF-1 basal e periódico', 'Glicemia em jejum', 'Cortisol (menor impacto, mas avaliar)'],
     contraindicacoes: ['Câncer ativo (GH estimula crescimento)', 'Retinopatia diabética', 'Hipotireoidismo não tratado', 'Gravidez'],
-    alertas: ['Não usar pós-refeição — insulina reduz eficácia', 'Verificar IGF-1 se > 3 meses de uso', 'Combinar com CJC-1295 aumenta potência — reduzir dose individual'],
+    alertas: ['Aplicar 30 min antes e 90 min depois de comer — a insulina reduz o pulso de GH', 'Pode dar retenção de líquido ou formigamento em dose alta', 'Verificar IGF-1 se > 3 meses de uso', 'Combinar com CJC-1295 aumenta potência — reduzir dose individual'],
   },
   cjc1295: {
     exames: ['IGF-1', 'Glicemia', 'GH basal (se disponível)', 'Cortisol matinal'],
     contraindicacoes: ['Câncer ativo', 'Acromegalia ou histórico', 'Gravidez', 'Diabetes tipo 1 descontrolado'],
-    alertas: ['Com DAC: meia-vida longa, monitorar supersupressão', 'Evitar dose noturna excessiva — pode causar sonhos vívidos', 'IGF-1 acima do normal: pausar e reavaliar'],
+    alertas: ['Evitar comer 60–90 min antes e depois da aplicação', 'Com DAC: meia-vida longa, monitorar supersupressão', 'Pode dar retenção de líquido, inchaço leve ou calor após a injeção', 'IGF-1 acima do normal: pausar e reavaliar'],
   },
   semax: {
     exames: ['Nenhum exame obrigatório para ciclos curtos', 'Avaliação neurológica/psiquiátrica prévia se histórico de transtornos'],
     contraindicacoes: ['Epilepsia não controlada', 'Esquizofrenia ou psicose', 'Gravidez', 'Hipertensão grave'],
-    alertas: ['Pode causar ansiedade em doses altas', 'Efeitos cognitivos variam individualmente', 'Dados de longo prazo limitados — usar em ciclos'],
+    alertas: ['Dose alta ou tarde do dia pode dar dor de cabeça e agitação', 'Irritação nasal leve; ansiedade se combinar com muito estimulante', 'Efeitos cognitivos variam individualmente', 'Dados de longo prazo limitados — usar em ciclos'],
   },
   aod9604: {
     exames: ['Glicemia e insulina em jejum', 'Perfil lipídico basal', 'Peso e composição corporal'],
@@ -341,7 +341,7 @@ const ALERTS = {
   motsc: {
     exames: ['Glicemia / HbA1c', 'Perfil lipídico', 'Função mitocondrial indireta (lactato, piruvato)'],
     contraindicacoes: ['Gravidez', 'Doenças mitocondriais hereditárias graves', 'Câncer ativo (metabolismo energético)'],
-    alertas: ['Substância muito nova — dados humanos limitados', 'Potencial interação com metformina', 'Exercício físico potencializa os efeitos'],
+    alertas: ['Substância muito nova — dados humanos limitados', 'Fadiga ou desconforto GI se a dose for alta ou em déficit calórico', 'Potencial interação com metformina', 'Exercício físico potencializa os efeitos'],
   },
   humanin: {
     exames: ['Glicemia e insulina', 'Marcadores inflamatórios (IL-6, TNF-α)', 'Cognição basal (se uso nootrópico)'],
@@ -351,7 +351,7 @@ const ALERTS = {
   foxo4dri: {
     exames: ['Hemograma completo', 'Função hepática e renal', 'Marcadores de senescência se disponíveis (p21, p16)'],
     contraindicacoes: ['Câncer ativo (senólise pode liberar citocinas inflamatórias)', 'Doenças autoimunes ativas', 'Gravidez', 'Pós-operatório recente'],
-    alertas: ['Pode causar fadiga intensa nas primeiras doses (senescence burst)', 'Nunca iniciar ciclo sem check-up médico completo', 'Intervalos longos entre ciclos são obrigatórios'],
+    alertas: ['Pode causar fadiga ou sintomas de gripe após eliminar células senescentes', 'Não usar durante cicatrização ou regeneração de tecido', 'Nunca iniciar ciclo sem check-up médico completo', 'Intervalos longos entre ciclos são obrigatórios'],
   },
   thymosinA1: {
     exames: ['Hemograma com diferencial', 'Imunoglobulinas (IgG, IgM, IgA)', 'Subpopulações linfocitárias (CD4/CD8)', 'PCR e VHS'],
@@ -361,7 +361,7 @@ const ALERTS = {
   mt2: {
     exames: ['Dermatoscopia pré-uso (avaliar nevos existentes)', 'Pressão arterial', 'Avaliação urológica em homens (função erétil)'],
     contraindicacoes: ['Histórico de melanoma ou nevos atípicos', 'Hipertensão não controlada', 'Doenças cardiovasculares', 'Gravidez'],
-    alertas: ['Risco de escurecimento/mudança de nevos — acompanhar dermatologicamente', 'Pode causar ereções prolongadas — reduzir dose', 'Proteger nevos com protetor solar durante o uso'],
+    alertas: ['Risco de escurecimento/mudança de nevos — acompanhar dermatologicamente', 'Pode causar náusea, rubor e ereções prolongadas — reduzir dose', 'Não usar todo dia por muito tempo: causa manchas e dessensibiliza o receptor', 'Proteger nevos com protetor solar durante o uso'],
   },
   glow: {
     exames: ['Nenhum exame obrigatório em ciclo curto', 'Hemograma e cobre sérico se passar de 6 semanas', 'Função hepática em uso prolongado'],
