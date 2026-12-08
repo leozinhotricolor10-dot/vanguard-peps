@@ -8,7 +8,7 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/styles/antigo-2.css` | 257 | 19 |
 | `src/core/catalogo.jsx` | 200 | 18 |
 | `src/core/supabase.jsx` | 154 | 7 |
-| `src/core/conteudo.jsx` | 413 | 27 |
+| `src/core/conteudo.jsx` | 420 | 28 |
 | `src/core/faq.jsx` | 35 | 2 |
 | `src/views/calc.jsx` | 451 | 20 |
 | `src/views/portal.jsx` | 160 | 10 |
@@ -55,7 +55,7 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/app/render/04-modais/08-cotacao.part.jsx` | 3 | 1 |
 | `src/app/render/05-rodape-fim.part.jsx` | 38 | 2 |
 | `src/main.jsx` | 3 | 0 |
-| **total** | **11575** | |
+| **total** | **11582** | |
 
 ## Conteúdo (nome:linha)
 
@@ -66,7 +66,7 @@ ADINA_CATALOG:4 · DEFAULT_ME_POOL:56 · TEST_ME_POOL:59 · isTestSender:64 · B
 DATA_RESET_ID:7 · DATA_RESET_KEYS:8 · SUPABASE_URL:18 · SUPABASE_KEY:19 · sb:20 · ADMIN_PW:34 · ADMIN_TABLE_KEYS:36 · callAdminDb:41 · uploadProductImage:55 · adminQuery:66 · publicApi:112 · DEFAULT_STOCK:123 · loadStock:128 · saveStock:137 · loadOrders:148 · saveOrders:151
 
 ### `src/core/conteudo.jsx`
-CALC_PEP_DB:2 · CALC_DOSES:25 · PROTOCOLS:49 · PRODUCT_GUIDES:173 · ALERTS:240 · DEFAULT_ARTICLES:344
+CALC_PEP_DB:2 · CALC_DOSES:28 · PROTOCOLS:56 · PRODUCT_GUIDES:180 · ALERTS:247 · DEFAULT_ARTICLES:351
 
 ### `src/core/faq.jsx`
 FAQ_SECTIONS:2

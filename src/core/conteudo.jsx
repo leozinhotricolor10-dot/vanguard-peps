@@ -20,6 +20,9 @@ const CALC_PEP_DB = {
   foxo4dri:   { name:'FOXO4-DRI',    tags:['Injetável','Senolítico'] },
   thymosinA1: { name:'Timosina α1',  tags:['Injetável','Imunidade'] },
   mt2:        { name:'Melanotan II', tags:['Injetável','Melanocortina'] },
+  glow:       { name:'GLOW Blend (BPC+TB+GHK-Cu)', tags:['Injetável','Blend','Beleza'] },
+  bpctb:      { name:'BPC-157 + TB-500 (blend)',   tags:['Injetável','Blend','Reparo'] },
+  cjcipa:     { name:'CJC-1295 + Ipamorelin (blend)', tags:['Injetável','Blend','GH'] },
 };
 
 const CALC_DOSES = {
@@ -30,7 +33,7 @@ const CALC_DOSES = {
   semaglutide:{ doses:[250,500,1000,2400],freqs:[{l:'1x/sem',t:0.14}], dfi:0, vials:[1,2.4], unit:'mcg' },
   tirzepatide:{ doses:[2500,5000,10000,15000],freqs:[{l:'1x/sem',t:0.14}], dfi:0, vials:[2.5,5,10,15], unit:'mcg' },
   tesamorelin:{ doses:[1000,2000],        freqs:[{l:'1x/dia',t:1}], dfi:0, vials:[2,5], unit:'mcg' },
-  retatrutide:{ doses:[2000,4000,8000,12000],freqs:[{l:'1x/sem',t:0.14}], dfi:0, vials:[2,5,12], unit:'mcg' },
+  retatrutide:{ doses:[2000,4000,8000,12000],freqs:[{l:'1x/sem',t:0.14}], dfi:0, vials:[2,5,12,15,20], unit:'mcg' },
   ipamorelin: { doses:[100,200,300],      freqs:[{l:'1x/dia',t:1},{l:'2x/dia',t:2},{l:'3x/dia',t:3}], dfi:1, vials:[2,5], unit:'mcg' },
   cjc1295:    { doses:[100,200,300],      freqs:[{l:'3x/dia',t:3},{l:'2x/dia',t:2},{l:'1x/sem (DAC)',t:0.14}], dfi:0, vials:[2,5], unit:'mcg' },
   epithalon:  { doses:[5000,10000],       freqs:[{l:'1x/dia (ciclo)',t:1},{l:'2x/dia (ciclo)',t:2}], dfi:0, vials:[10,20,60], unit:'mcg' },
@@ -43,6 +46,10 @@ const CALC_DOSES = {
   foxo4dri:   { doses:[1000,3000,5000],   freqs:[{l:'3x/sem (ciclo)',t:0.43}], dfi:0, vials:[5,10,60], unit:'mcg' },
   thymosinA1: { doses:[1600,3200],        freqs:[{l:'2x/sem',t:0.29},{l:'3x/sem',t:0.43}], dfi:0, vials:[5], unit:'mcg' },
   mt2:        { doses:[250,500,1000],     freqs:[{l:'Carregamento diário',t:1},{l:'Manutenção 2x/sem',t:0.29}], dfi:0, vials:[5,10,60], unit:'mcg' },
+  // Blends: dose = mcg do blend total por aplicação (valores conservadores, revisar)
+  glow:       { doses:[250,500,1000],     freqs:[{l:'1x/dia',t:1},{l:'2x/dia',t:2}], dfi:0, vials:[70], unit:'mcg' },
+  bpctb:      { doses:[250,500,1000],     freqs:[{l:'1x/dia',t:1},{l:'2x/dia',t:2}], dfi:0, vials:[10,20], unit:'mcg' },
+  cjcipa:     { doses:[100,200,300],      freqs:[{l:'1x/dia',t:1},{l:'2x/dia',t:2}], dfi:0, vials:[10], unit:'mcg' },
 };
 
 
