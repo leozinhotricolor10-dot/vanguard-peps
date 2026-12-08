@@ -27,7 +27,7 @@ const CALC_PEP_DB = {
 
 const CALC_DOSES = {
   bpc157:     { doses:[200,300,500,1000], freqs:[{l:'1x/dia',t:1},{l:'2x/dia',t:2},{l:'3x/dia',t:3}], dfi:1, vials:[2,5,10,60], unit:'mcg' },
-  tb500:      { doses:[2000,5000],        freqs:[{l:'2x/sem',t:0.29},{l:'1x/sem',t:0.14},{l:'Quinzenal',t:0.07}], dfi:0, vials:[2,5,10,60], unit:'mcg' },
+  tb500:      { doses:[1000,1250,2500], freqs:[{l:'2x/sem',t:0.29},{l:'1x/sem',t:0.14}], dfi:0, vials:[2,5,10,60], unit:'mcg' },
   ghkcu:      { doses:[1000,2000],        freqs:[{l:'1x/dia',t:1}], dfi:0, vials:[5,10,50,60], unit:'mcg' },
   snap8:      { topical:true, conc:'3–8%', veh:'creme/sérum' },
   semaglutide:{ doses:[250,500,1000,2400],freqs:[{l:'1x/sem',t:0.14}], dfi:0, vials:[1,2.4], unit:'mcg' },
@@ -109,10 +109,10 @@ const PROTOCOLS = {
     nota: 'Peptídeo de reparo tecidual. Injeção subcutânea ou intramuscular. Sistêmico ou local. Resultados visíveis a partir de 2–4 semanas.'
   },
   tb500: {
-    doseMin: '2 mg', doseMax: '5 mg',
-    freq: '2x por semana (fase carga), 1x/sem manutenção', ciclo: '4–6 semanas carga + manutenção',
-    inicio: 'Fase de carga: 2,5 mg, 2x/sem por 4–6 semanas',
-    nota: 'Fração da Timosina-β4. Ação sistêmica anti-inflamatória e de reparo. Injeção SC ou IM. Excelente para lesões musculares e articulares crônicas.'
+    doseMin: '1 mg', doseMax: '2,5 mg',
+    freq: '2x/sem (1–1,25 mg) ou 1x/sem (2–2,5 mg)', ciclo: '4–6 semanas',
+    inicio: 'Começar com 1 mg, 2x/sem (2 mg na semana)',
+    nota: 'Fração da Timosina-β4. Ação sistêmica anti-inflamatória e de reparo. Injeção SC ou IM. Teto do guia: 2–2,5 mg por semana somando as aplicações. Bom para lesões musculares e articulares crônicas.'
   },
   semaglutide: {
     doseMin: '0,25 mg', doseMax: '2,4 mg',
