@@ -221,17 +221,17 @@ Indicações: rejuvenescimento da pele, crescimento capilar leve, cicatrização
 • Avançado: até 500 mcg/dia
 Aplicar subcutâneo próximo à área alvo (face, couro cabeludo, cicatrizes).
 
-Dose intermitente (1–2 mg SC, 2–3x/semana)
+Dose plena (1–2 mg SC, 1x/dia)
 Indicações: anti-idade sistêmica, crescimento capilar mais agressivo, reparo de lesões, pós-cirúrgico.
-• 1 mg por aplicação, 2–3x/semana, OU
-• 2 mg por aplicação, 2x/semana (teto por injeção)
+• 1 mg/dia para começar, OU
+• 2 mg/dia (teto diário e por injeção)
 
 Uso tópico em paralelo potencializa resultados na pele e no cabelo.`
     },
     {
       title: '🔄 Ciclo Recomendado',
-      body: `Protocolo padrão: 8 semanas ON / 8 semanas OFF
-• Ciclos mais longos que 8 semanas podem reduzir a resposta
+      body: `Protocolo padrão: 4–6 semanas ON, depois pausa e reavaliação
+• Ciclos mais longos que 6 semanas podem reduzir a resposta
 • Janela OFF permite reset dos receptores e evita acúmulo
 • Reavaliar resultados ao final de cada ciclo antes de repetir
 
@@ -243,9 +243,9 @@ Combinações comuns:
     {
       title: '⚠️ Segurança e Doses Máximas',
       body: `Limites importantes:
-• Teto diário: ≤ 1 mg/dia (dose baixa contínua)
+• Teto diário: ≤ 2 mg/dia
 • Teto por injeção: ≤ 2 mg (nunca injetar mais de 2 mg de uma vez)
-• Não combinar dose diária alta + intermitente no mesmo dia
+• Não somar dose baixa + dose plena no mesmo dia
 
 Efeitos colaterais possíveis:
 • Irritação, vermelhidão ou coceira no local da injeção
