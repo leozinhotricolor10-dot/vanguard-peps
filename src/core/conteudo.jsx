@@ -28,17 +28,17 @@ const CALC_PEP_DB = {
 const CALC_DOSES = {
   bpc157:     { doses:[200,300,500,1000], freqs:[{l:'1x/dia',t:1},{l:'2x/dia',t:2},{l:'3x/dia',t:3}], dfi:1, vials:[2,5,10,60], unit:'mcg' },
   tb500:      { doses:[2000,5000],        freqs:[{l:'2x/sem',t:0.29},{l:'1x/sem',t:0.14},{l:'Quinzenal',t:0.07}], dfi:0, vials:[2,5,10,60], unit:'mcg' },
-  ghkcu:      { doses:[1000,2000],        freqs:[{l:'1x/dia',t:1},{l:'2x/dia',t:2}], dfi:0, vials:[5,10,50,60], unit:'mcg' },
+  ghkcu:      { doses:[1000,2000],        freqs:[{l:'1x/dia',t:1}], dfi:0, vials:[5,10,50,60], unit:'mcg' },
   snap8:      { topical:true, conc:'3–8%', veh:'creme/sérum' },
   semaglutide:{ doses:[250,500,1000,2400],freqs:[{l:'1x/sem',t:0.14}], dfi:0, vials:[1,2.4], unit:'mcg' },
-  tirzepatide:{ doses:[2500,5000,10000,15000],freqs:[{l:'1x/sem',t:0.14}], dfi:0, vials:[2.5,5,10,15], unit:'mcg' },
-  tesamorelin:{ doses:[1000,2000],        freqs:[{l:'1x/dia',t:1}], dfi:0, vials:[2,5], unit:'mcg' },
-  retatrutide:{ doses:[2000,4000,8000,12000],freqs:[{l:'1x/sem',t:0.14}], dfi:0, vials:[2,5,12,15,20], unit:'mcg' },
+  tirzepatide:{ doses:[1250,2500,5000,10000],freqs:[{l:'1x/sem',t:0.14}], dfi:0, vials:[2.5,5,10,15], unit:'mcg' },
+  tesamorelin:{ doses:[1000,2000],        freqs:[{l:'1x/dia',t:1},{l:'5 dias/sem (2 off)',t:0.71}], dfi:0, vials:[2,5], unit:'mcg' },
+  retatrutide:{ doses:[1250,2500,5000,10000,12000],freqs:[{l:'1x/sem',t:0.14}], dfi:0, vials:[2,5,12,15,20], unit:'mcg' },
   ipamorelin: { doses:[100,200,300],      freqs:[{l:'1x/dia',t:1},{l:'2x/dia',t:2},{l:'3x/dia',t:3}], dfi:1, vials:[2,5], unit:'mcg' },
   cjc1295:    { doses:[100,200,300],      freqs:[{l:'3x/dia',t:3},{l:'2x/dia',t:2},{l:'1x/sem (DAC)',t:0.14}], dfi:0, vials:[2,5], unit:'mcg' },
-  epithalon:  { doses:[5000,10000],       freqs:[{l:'1x/dia (ciclo)',t:1},{l:'2x/dia (ciclo)',t:2}], dfi:0, vials:[10,20,60], unit:'mcg' },
-  pt141:      { doses:[1000,2000],        freqs:[{l:'Pontual (uso)',t:1},{l:'2x/sem',t:0.29}], dfi:0, vials:[2,10], unit:'mcg' },
-  selank:     { doses:[250,500,1000],     freqs:[{l:'1x/dia',t:1},{l:'2x/dia',t:2}], dfi:1, vials:[5,10,60], unit:'mcg', nasal:true },
+  epithalon:  { doses:[1000,10000],       freqs:[{l:'1x/dia (ciclo)',t:1},{l:'3x/sem',t:0.43},{l:'A cada 3 dias',t:0.33}], dfi:0, vials:[10,20,60], unit:'mcg' },
+  pt141:      { doses:[1250,2000],        freqs:[{l:'Pontual (uso)',t:1},{l:'2x/sem',t:0.29}], dfi:0, vials:[2,10], unit:'mcg' },
+  selank:     { doses:[250,500],          freqs:[{l:'1x/dia',t:1},{l:'2x/dia',t:2},{l:'3x/dia',t:3}], dfi:1, vials:[5,10,60], unit:'mcg', nasal:true },
   semax:      { doses:[200,300,600],      freqs:[{l:'1x/dia',t:1},{l:'2x/dia',t:2}], dfi:1, vials:[2,5], unit:'mcg', nasal:true },
   aod9604:    { doses:[300,500],          freqs:[{l:'1x/dia',t:1},{l:'2x/dia',t:2}], dfi:0, vials:[2,5], unit:'mcg' },
   motsc:      { doses:[5000,10000],       freqs:[{l:'1x/sem',t:0.14},{l:'2x/sem',t:0.29}], dfi:0, vials:[5,10,60], unit:'mcg' },
@@ -46,31 +46,31 @@ const CALC_DOSES = {
   foxo4dri:   { doses:[1000,3000,5000],   freqs:[{l:'3x/sem (ciclo)',t:0.43}], dfi:0, vials:[5,10,60], unit:'mcg' },
   thymosinA1: { doses:[1600,3200],        freqs:[{l:'2x/sem',t:0.29},{l:'3x/sem',t:0.43}], dfi:0, vials:[5], unit:'mcg' },
   mt2:        { doses:[250,500,1000],     freqs:[{l:'Carregamento diário',t:1},{l:'Manutenção 2x/sem',t:0.29}], dfi:0, vials:[5,10,60], unit:'mcg' },
-  // Blends: dose = mcg do blend total por aplicação (valores conservadores, revisar)
-  glow:       { doses:[250,500,1000],     freqs:[{l:'1x/dia',t:1},{l:'2x/dia',t:2}], dfi:0, vials:[70], unit:'mcg' },
-  bpctb:      { doses:[250,500,1000],     freqs:[{l:'1x/dia',t:1},{l:'2x/dia',t:2}], dfi:0, vials:[10,20], unit:'mcg' },
-  cjcipa:     { doses:[100,200,300],      freqs:[{l:'1x/dia',t:1},{l:'2x/dia',t:2}], dfi:0, vials:[10], unit:'mcg' },
+  // Blends: dose = mcg do blend total por aplicação; proporção 1:1 (BPC+TB, CJC+Ipa) e 50:10:10 (GLOW) deduzida do nome/mg do frasco; limites do guia por componente
+  glow:       { doses:[1400,2000,2450],   freqs:[{l:'1x/dia',t:1}], dfi:0, vials:[70], unit:'mcg' },
+  bpctb:      { doses:[400,600,700],      freqs:[{l:'1x/dia',t:1}], dfi:0, vials:[10,20], unit:'mcg' },
+  cjcipa:     { doses:[200,400,600],      freqs:[{l:'1x/dia',t:1},{l:'5 dias/sem (2 off)',t:0.71}], dfi:0, vials:[10], unit:'mcg' },
 };
 
 
 const PROTOCOLS = {
   tirzepatide: {
-    doseMin: '2,5 mg', doseMax: '15 mg',
+    doseMin: '1,25 mg', doseMax: '10 mg',
     freq: '1x por semana', ciclo: '12–24 semanas',
-    inicio: 'Começar em 2,5 mg/sem por 4 semanas antes de aumentar',
-    nota: 'Titular a dose a cada 4 semanas conforme tolerância. Injeção subcutânea no abdômen, coxa ou braço. Manter hidratação e proteína ≥1,2g/kg.'
+    inicio: 'Começar em 1,25 mg/sem e subir a cada 2–4 semanas (2,5 → 5 → 10 mg) conforme tolerância',
+    nota: 'Muita gente se dá bem em 2,5 mg. Dose maior suprime mais o apetite, mas dá mais efeito gástrico. Injeção subcutânea. Hidratar e manter proteína alta.'
   },
   retatrutide: {
-    doseMin: '2 mg', doseMax: '12 mg',
+    doseMin: '1,25 mg', doseMax: '12 mg',
     freq: '1x por semana', ciclo: '16–24 semanas',
-    inicio: 'Começar com 2 mg/sem e titular mensalmente',
-    nota: 'Agonista triplo GLP-1/GIP/glucagon. Potente efeito lipolítico. Monitorar náusea nas primeiras semanas. Injeção subcutânea.'
+    inicio: 'Começar com 1,25–2,5 mg/sem e subir em degraus de 2,5 mg conforme tolerância',
+    nota: 'Agonista triplo GLP-1/GIP/glucagon, mais agressivo que os anteriores. Teto de 10–12 mg/sem. Apetite muito suprimido: vigilância com proteína e treino. Injeção subcutânea.'
   },
   ghkcu: {
     doseMin: '1 mg', doseMax: '2 mg',
-    freq: '1–2x por dia', ciclo: '4–8 semanas',
+    freq: '1x por dia', ciclo: '4–6 semanas',
     inicio: 'Começar com 1 mg/dia e avaliar resposta',
-    nota: 'Injeção subcutânea próxima à área alvo (cicatrizes, articulações). Uso tópico em paralelo amplifica os resultados.'
+    nota: 'Injeção subcutânea ou intramuscular. Pele melhora em 7–10 dias, efeito sistêmico em ~2 semanas. Uso tópico em paralelo amplifica o resultado. Doses altas podem reduzir a absorção de zinco.'
   },
   snap8: {
     doseMin: '3%', doseMax: '8%',
@@ -80,27 +80,27 @@ const PROTOCOLS = {
   },
   tesamorelin: {
     doseMin: '1 mg', doseMax: '2 mg',
-    freq: '1x por dia', ciclo: '12–26 semanas',
-    inicio: 'Dose padrão de 2 mg/dia para gordura visceral',
-    nota: 'GHRH aprovado pela FDA para lipodistrofia. Injeção subcutânea no abdômen. Melhor resultado quando injetado em jejum ou pré-sono.'
+    freq: '1x por dia (5 dias on / 2 off)', ciclo: '8–12 semanas, pausa de 8–12',
+    inicio: 'Dose de 1–2 mg/dia, sempre no mesmo horário, de preferência à noite',
+    nota: 'GHRH com ação forte na gordura visceral. Injeção subcutânea no abdômen. Pode reter líquido; acompanhar IGF-1 e glicemia de jejum.'
   },
   epithalon: {
-    doseMin: '5 mg', doseMax: '10 mg',
-    freq: '1–2x por dia (em ciclo)', ciclo: '10–20 dias, 2x/ano',
-    inicio: 'Ciclo de 10 dias: 10 mg/dia divididos em 2 doses',
-    nota: 'Peptídeo pineal e telomerase. Injeção subcutânea ou IV. Ciclos curtos com intervalo de meses são mais eficazes. Avaliar após 2 ciclos.'
+    doseMin: '1 mg', doseMax: '10 mg',
+    freq: 'Diário, 3x/sem ou a cada 3 dias (conforme esquema)', ciclo: '10 dias (diário) / 3 semanas (3x/sem) / 12 sem on + 12 off (1 mg)',
+    inicio: 'Esquemas: 10 mg/dia por 10 dias; 10 mg 3x/sem por 3 semanas; 10 mg a cada 3 dias até 50 mg; ou 1 mg à noite por 12 semanas',
+    nota: 'Peptídeo pineal e de telômeros, não há consenso de dose. Repetir 2–3 ciclos por ano. Efeito no sono em 7–10 dias. Injeção subcutânea.'
   },
   pt141: {
-    doseMin: '1 mg', doseMax: '2 mg',
+    doseMin: '1,25 mg', doseMax: '2 mg',
     freq: 'Conforme necessidade (uso pontual)', ciclo: 'Não contínuo',
-    inicio: 'Dose inicial de 1 mg, 45–60 min antes da atividade',
-    nota: 'Agonista de melanocortina (MC3R/MC4R). Injeção subcutânea. Efeito esperado em 30–90 min. Pode causar rubor facial e náusea leve nas primeiras doses.'
+    inicio: 'Começar na dose mais baixa, 30–60 min antes da atividade',
+    nota: 'Age no cérebro (MC3R/MC4R), sem bronzear. Injeção subcutânea. Efeito começa em 30–90 min e atinge o pico em 1–2 h. Náusea passageira e rubor são comuns. Uso intermitente.'
   },
   selank: {
-    doseMin: '250 mcg', doseMax: '1 mg',
-    freq: '1–2x por dia', ciclo: '2–4 semanas',
-    inicio: 'Começar com 250 mcg/dia, intranasalmente',
-    nota: 'Ansiolítico/nootrópico. Uso intranasal (spray). Efeito percebido rapidamente. Ciclos curtos com pausas de 1–2 semanas são recomendados.'
+    doseMin: '250 mcg', doseMax: '500 mcg',
+    freq: '1–3x por dia', ciclo: '4–6 semanas, pausa de 1–2',
+    inicio: 'Começar com 250 mcg, ao acordar ou em momentos de maior demanda',
+    nota: 'Ansiolítico/nootrópico sem sedação. Via intranasal (efeito mais rápido) ou subcutânea. Calma em 15–30 min. Em uso agudo não precisa ciclar.'
   },
   bpc157: {
     doseMin: '200 mcg', doseMax: '1 mg',
@@ -173,6 +173,24 @@ const PROTOCOLS = {
     freq: 'Diário (carga) / 2x/sem (manutenção)', ciclo: 'Carga: 2–4 semanas / Manutenção: indefinido',
     inicio: 'Carga: 0,25–0,5 mg/dia até atingir bronzeado desejado',
     nota: 'Agonista de melanocortina. Injeção subcutânea. Requer exposição solar para ativar pigmentação. Pode causar náusea e ereção espontânea no início do uso.'
+  },
+  glow: {
+    doseMin: '1,4 mg', doseMax: '2,45 mg',
+    freq: '1x por dia', ciclo: '4–6 semanas',
+    inicio: 'Começar em 1,4 mg do blend/dia (≈1 mg de GHK-Cu, 200 mcg de BPC-157)',
+    nota: 'Dose do blend total, na proporção 50:10:10 (GHK-Cu:BPC:TB). Os limites seguem o guia por componente: GHK-Cu 1–2 mg/dia, BPC 200–500 mcg/dia, TB-500 2–2,5 mg/sem. Injeção subcutânea perto da área alvo.'
+  },
+  bpctb: {
+    doseMin: '400 mcg', doseMax: '700 mcg',
+    freq: '1x por dia', ciclo: '4–6 semanas',
+    inicio: 'Começar em 400 mcg do blend/dia (200 mcg de cada), perto da área lesionada',
+    nota: 'Dose do blend total, proporção 1:1. Limites do guia: BPC 200–500 mcg/dia e TB-500 até 2,5 mg/sem (700 mcg de blend/dia já chega nesse teto). Injeção subcutânea ou IM.'
+  },
+  cjcipa: {
+    doseMin: '200 mcg', doseMax: '600 mcg',
+    freq: '1x por dia (5 dias on / 2 off)', ciclo: '8–12 semanas, pausa de 8–12',
+    inicio: 'Começar em 200 mcg do blend (100 mcg de cada) antes de dormir, longe das refeições',
+    nota: 'Dose do blend total, proporção 1:1. Limite do guia: 300 mcg/dia de cada. Aplicar 30 min antes e 90 min depois de comer. Injeção subcutânea.'
   },
 };
 
@@ -344,6 +362,21 @@ const ALERTS = {
     exames: ['Dermatoscopia pré-uso (avaliar nevos existentes)', 'Pressão arterial', 'Avaliação urológica em homens (função erétil)'],
     contraindicacoes: ['Histórico de melanoma ou nevos atípicos', 'Hipertensão não controlada', 'Doenças cardiovasculares', 'Gravidez'],
     alertas: ['Risco de escurecimento/mudança de nevos — acompanhar dermatologicamente', 'Pode causar ereções prolongadas — reduzir dose', 'Proteger nevos com protetor solar durante o uso'],
+  },
+  glow: {
+    exames: ['Nenhum exame obrigatório em ciclo curto', 'Hemograma e cobre sérico se passar de 6 semanas', 'Função hepática em uso prolongado'],
+    contraindicacoes: ['Câncer ativo ou de alto risco', 'Gravidez e amamentação', 'Alergia a cobre ou doença de Wilson', 'Infecção ativa no local'],
+    alertas: ['Contém 3 peptídeos: respeite o teto de cada um (GHK-Cu 2 mg, BPC 500 mcg por dia)', 'Doses altas de GHK-Cu podem reduzir a absorção de zinco', 'BPC-157 pode dar náusea ou mexer na pressão e na glicemia', 'Ciclar: 4–6 semanas e reavaliar'],
+  },
+  bpctb: {
+    exames: ['Nenhum exame obrigatório em ciclo curto', 'Hemograma e marcadores inflamatórios em uso prolongado'],
+    contraindicacoes: ['Câncer ativo ou de alto risco', 'Gravidez e amamentação', 'Infecção ativa (pode mascarar a inflamação)'],
+    alertas: ['Não passar de 700 mcg de blend/dia: TB-500 vai a ~2,5 mg/sem', 'Possível náusea, fadiga ou dor de cabeça no início', 'Conservar refrigerado depois de reconstituído', 'Ciclo habitual de 4–6 semanas'],
+  },
+  cjcipa: {
+    exames: ['IGF-1 basal e a cada 3 meses de uso', 'Glicemia em jejum', 'Cortisol e prolactina se houver sintomas'],
+    contraindicacoes: ['Câncer ativo ou de alto risco (GH estimula crescimento celular)', 'Retinopatia diabética', 'Gravidez e amamentação'],
+    alertas: ['Aplicar longe das refeições: 30 min antes e 90 min depois', 'Pode causar retenção de líquido, formigamento ou calor após a injeção', 'Ciclo de 8–12 semanas, depois pausa de 8–12', 'IGF-1 acima do normal: pausar e reavaliar'],
   },
 };
 

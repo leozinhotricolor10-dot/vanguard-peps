@@ -144,7 +144,7 @@ function CalcView() {
     const unit = db?.unit || 'mcg';
     if (unit === 'mcg' && val >= 100) {
       const mg = val / 1000;
-      const mgStr = (Number.isInteger(mg * 100) ? parseFloat(mg.toFixed(1)) : parseFloat(mg.toFixed(2))) + ' mg';
+      const mgStr = parseFloat(mg.toFixed(2)) + ' mg';
       const mcgStr = Math.round(val) + ' mcg';
       return mgStr + ' · ' + mcgStr;
     }
