@@ -96,14 +96,14 @@
                 <div key={i} style={{display:'flex',alignItems:'center',gap:8,padding:'7px 0',borderBottom:'1px solid var(--border)',fontSize:'0.82rem'}}>
                   <div style={{flex:1}}>
                     <div>{p?p.name:it.peptideId}</div>
-                    <div style={{color:'var(--muted)',fontSize:'0.66rem',fontFamily:"'Space Mono',monospace"}}>R$ {unit.toLocaleString('pt-BR')} / un</div>
+                    <div style={{color:'var(--muted)',fontSize:'0.66rem',fontFamily:"'Space Mono',monospace"}}>{hideBal ? 'R$ ••••••' : `R$ ${unit.toLocaleString('pt-BR')}`} / un</div>
                   </div>
                   <div style={{display:'flex',alignItems:'center',gap:4}}>
                     <button onClick={()=>setManualOrder(m=>({...m,items:m.items.map((x,j)=>j===i?{...x,qty:Math.max(1,(x.qty||1)-1)}:x)}))} style={{width:24,height:24,borderRadius:6,border:'1px solid var(--border)',background:'rgba(255,255,255,0.05)',color:'var(--text)',cursor:'pointer'}}>−</button>
                     <span style={{fontFamily:"'Space Mono',monospace",minWidth:20,textAlign:'center'}}>{it.qty||1}</span>
                     <button onClick={()=>setManualOrder(m=>({...m,items:m.items.map((x,j)=>j===i?{...x,qty:(x.qty||1)+1}:x)}))} style={{width:24,height:24,borderRadius:6,border:'1px solid var(--border)',background:'rgba(255,255,255,0.05)',color:'var(--text)',cursor:'pointer'}}>+</button>
                   </div>
-                  <span style={{fontFamily:"'Space Mono',monospace",fontSize:'0.78rem',color:'var(--accent)',minWidth:64,textAlign:'right'}}>R$ {(unit*(it.qty||1)).toLocaleString('pt-BR')}</span>
+                  <span style={{fontFamily:"'Space Mono',monospace",fontSize:'0.78rem',color:'var(--accent)',minWidth:64,textAlign:'right'}}>{hideBal ? 'R$ ••••••' : `R$ ${(unit*(it.qty||1)).toLocaleString('pt-BR')}`}</span>
                   <button onClick={()=>setManualOrder(m=>({...m,items:m.items.filter((_,j)=>j!==i)}))} style={{background:'none',border:'none',color:'#ff5050',cursor:'pointer',fontSize:'0.85rem'}}>✕</button>
                 </div>
               );
@@ -112,7 +112,7 @@
               <select value={manualAddItemId} onChange={e=>setManualAddItemId(e.target.value)} style={{flex:1,background:'var(--bg2)',border:'1px solid var(--border)',borderRadius:7,padding:'8px 10px',color:'var(--text)',fontSize:'0.8rem'}}>
                 <option value="">+ Adicionar produto...</option>
                 {products.filter(p=>!manualOrder.items.find(it=>it.peptideId===p.id)).map(p=>(
-                  <option key={p.id} value={p.id}>{p.name} — R$ {effectivePrice(p).toLocaleString('pt-BR')}</option>
+                  <option key={p.id} value={p.id}>{p.name} — {hideBal ? 'R$ ••••••' : `R$ ${effectivePrice(p).toLocaleString('pt-BR')}`}</option>
                 ))}
               </select>
               <button onClick={()=>{ if(!manualAddItemId)return; setManualOrder(m=>({...m,items:[...m.items,{peptideId:manualAddItemId,qty:1}]})); setManualAddItemId(''); }} style={{padding:'8px 14px',background:'rgba(0,229,195,0.1)',border:'1px solid rgba(0,229,195,0.3)',borderRadius:7,color:'var(--accent)',fontWeight:700,fontSize:'0.75rem',cursor:'pointer'}}>OK</button>
@@ -130,7 +130,7 @@
             </div>
 
             <div style={{background:'rgba(0,229,195,0.05)',border:'1px solid rgba(0,229,195,0.15)',borderRadius:8,padding:'10px 12px',marginBottom:14,fontSize:'0.8rem'}}>
-              <div style={{display:'flex',justifyContent:'space-between',color:'var(--muted)'}}><span>Subtotal estimado</span><span style={{fontFamily:"'Space Mono',monospace"}}>R$ {subtotal.toLocaleString('pt-BR')}</span></div>
+              <div style={{display:'flex',justifyContent:'space-between',color:'var(--muted)'}}><span>Subtotal estimado</span><span style={{fontFamily:"'Space Mono',monospace"}}>{hideBal ? 'R$ ••••••' : `R$ ${subtotal.toLocaleString('pt-BR')}`}</span></div>
               <div style={{fontSize:'0.64rem',color:'var(--muted)',marginTop:4}}>Frete e total finais são calculados no servidor ao salvar (PIX = frete grátis).</div>
             </div>
 
@@ -148,7 +148,7 @@
                       ))}
                     </div>
                   </div>
-                  {dv > 0 && <div style={{fontSize:'0.72rem',color:'#ffaa00',marginTop:4}}>Desconto: − R$ {dv.toLocaleString('pt-BR')}{dMode==='%'?` (${String(parseFloat(String(manualOrder.discVal).replace(',','.'))||0).replace('.',',')}% de R$ ${subtotal.toLocaleString('pt-BR')})`:''} · subtotal com desconto R$ {(Math.round((subtotal-dv)*100)/100).toLocaleString('pt-BR')}</div>}
+                  {dv > 0 && <div style={{fontSize:'0.72rem',color:'#ffaa00',marginTop:4}}>Desconto: − {hideBal ? 'R$ ••••••' : `R$ ${dv.toLocaleString('pt-BR')}`}{dMode==='%'?` (${String(parseFloat(String(manualOrder.discVal).replace(',','.'))||0).replace('.',',')}% de ${hideBal?'R$ ••••••':'R$ '+(subtotal.toLocaleString('pt-BR'))})`:''} · subtotal com desconto {hideBal ? 'R$ ••••••' : `R$ ${(Math.round((subtotal-dv)*100)/100).toLocaleString('pt-BR')}`}</div>}
                 </div>
               );
             })()}
@@ -163,9 +163,9 @@
                     <span style={{fontFamily:"'Space Mono',monospace",fontSize:'0.6rem',color:'#25d366',letterSpacing:'1px'}}>🧾 VALOR DA COTAÇÃO</span>
                     <button onClick={()=>setManualOrder(m=>{ const { quote, ...rest } = m; return rest; })} style={{background:'none',border:'none',color:'var(--muted)',fontSize:'0.62rem',cursor:'pointer',padding:0}}>✕ não usar</button>
                   </div>
-                  <div style={{display:'flex',justifyContent:'space-between',fontWeight:700,marginTop:6}}><span>Total do pedido ({manualOrder.payment==='pix'?'PIX':'cartão'})</span><span data-quote-target="" style={{fontFamily:"'Space Mono',monospace",color:'#25d366'}}>R$ {alvo.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</span></div>
-                  {q.pix !== q.total && <div style={{fontSize:'0.66rem',color:'var(--muted)',marginTop:2}}>Cotação: R$ {q.total.toLocaleString('pt-BR',{minimumFractionDigits:2})} · no PIX R$ {q.pix.toLocaleString('pt-BR',{minimumFractionDigits:2})}</div>}
-                  <div style={{fontSize:'0.64rem',color:'var(--muted)',marginTop:4}}>Ao criar, a diferença para a tabela entra como "Desconto manual" ({q.freight>0?`frete R$ ${q.freight.toLocaleString('pt-BR',{minimumFractionDigits:2})} da cotação gravado no pedido`:'frete incluso neste valor'}).</div>
+                  <div style={{display:'flex',justifyContent:'space-between',fontWeight:700,marginTop:6}}><span>Total do pedido ({manualOrder.payment==='pix'?'PIX':'cartão'})</span><span data-quote-target="" style={{fontFamily:"'Space Mono',monospace",color:'#25d366'}}>{hideBal ? 'R$ ••••••' : `R$ ${alvo.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}`}</span></div>
+                  {q.pix !== q.total && <div style={{fontSize:'0.66rem',color:'var(--muted)',marginTop:2}}>Cotação: {hideBal ? 'R$ ••••••' : `R$ ${q.total.toLocaleString('pt-BR',{minimumFractionDigits:2})}`} · no PIX {hideBal ? 'R$ ••••••' : `R$ ${q.pix.toLocaleString('pt-BR',{minimumFractionDigits:2})}`}</div>}
+                  <div style={{fontSize:'0.64rem',color:'var(--muted)',marginTop:4}}>Ao criar, a diferença para a tabela entra como "Desconto manual" ({q.freight>0?`frete ${hideBal?'R$ ••••••':'R$ '+(q.freight.toLocaleString('pt-BR',{minimumFractionDigits:2}))} da cotação gravado no pedido`:'frete incluso neste valor'}).</div>
                   {mudou && <div style={{fontSize:'0.66rem',color:'#ffaa00',marginTop:4}}>⚠️ Itens diferentes da cotação — o total ainda será ajustado para o valor acima.</div>}
                 </div>
               );

@@ -262,9 +262,9 @@
                                   <span className="nvp-who">
                                     <b>{rep.buyerName || 'Cliente'}</b>
                                     <span className="nvp-gtag">{n} pedidos · enviar juntos</span>
-                                    {unit.map(o => <small key={o.id} className="nvp-items"><code>{o._code || '#' + o.id}</code> · {nvFmt(parseFloat(o._total) || 0)} · {nvaItemsText(o).join(' · ')}</small>)}
+                                    {unit.map(o => <small key={o.id} className="nvp-items"><code>{o._code || '#' + o.id}</code> · {nvFmtA(parseFloat(o._total) || 0)} · {nvaItemsText(o).join(' · ')}</small>)}
                                   </span>
-                                  <span className="nvp-tot">{nvFmt(gTot)}</span>
+                                  <span className="nvp-tot">{nvFmtA(gTot)}</span>
                                   <span className="nvp-stc">{pill(rep)}</span>
                                 </button>
                                 <div className="nvp-acts">
@@ -293,7 +293,7 @@
                                   <small><code>{order._code || '#' + order.id}</code> · {nvaWhen(order.createdAt)}</small>
                                   <small className="nvp-items">{items.join(' · ')}{isMotoboyOrder(order) && ' · 🏍️ Motoboy'}</small>
                                 </span>
-                                <span className="nvp-tot">{nvFmt(tot)}</span>
+                                <span className="nvp-tot">{nvFmtA(tot)}</span>
                                 <span className="nvp-stc">{pill(order)}</span>
                               </button>
                               <div className="nvp-acts">
@@ -329,10 +329,10 @@
                             <div className="nvp-sect">
                               <span className="nvp-lbl">Itens</span>
                               {nvaItemsText(sel).map((t, i) => <span key={i}>{t}</span>)}
-                              {parseFloat(sel._freight) > 0 && <span className="nvp-mut">Frete {nvFmt(sel._freight)}</span>}
+                              {parseFloat(sel._freight) > 0 && <span className="nvp-mut">Frete {nvFmtA(sel._freight)}</span>}
                               {(() => { const d = sel._discounts || {}; const parts = [['Cupom', d.coupon], ['Combo', d.bundle], ['Pontos', d.points], ['Desconto manual', d.manual]].filter(([, v]) => v > 0);
-                                return parts.length ? <span className="nvp-mut">{parts.map(([l, v]) => `${l} −${nvFmt(v)}`).join(' · ')}</span> : null; })()}
-                              <div className="nvp-sum"><span>Total</span><b>{nvFmt(sel._total)}</b></div>
+                                return parts.length ? <span className="nvp-mut">{parts.map(([l, v]) => `${l} −${nvFmtA(v)}`).join(' · ')}</span> : null; })()}
+                              <div className="nvp-sum"><span>Total</span><b>{nvFmtA(sel._total)}</b></div>
                               <span className="nvp-mut">{nvaWhen(sel.createdAt)}{sel._payment ? ' · ' + sel._payment : ''}{sel.tracking_code ? ' · rastreio ' + sel.tracking_code : ''}</span>
                             </div>
                             <div className="nvp-sect nvp-pacts">

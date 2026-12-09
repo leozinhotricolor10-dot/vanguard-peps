@@ -10,7 +10,7 @@
               <div style={{fontWeight:700,color:'var(--accent)',marginBottom:2}}>{pixModal.buyerName}{pixModal._code ? ` · ${pixModal._code}` : ''}</div>
               <div style={{color:'var(--muted)',fontSize:'0.72rem'}}>{pixModal._phone||'—'} · CPF {pixModal._cpf||'—'}</div>
               <div style={{fontFamily:"'Space Mono',monospace",fontWeight:700,color:'var(--text)',marginTop:6,fontSize:'1rem'}}>
-                R$ {(Number(pixModal._total) || 0).toLocaleString('pt-BR',{minimumFractionDigits:2})}
+                {hideBal ? 'R$ ••••••' : `R$ ${(Number(pixModal._total) || 0).toLocaleString('pt-BR',{minimumFractionDigits:2})}`}
               </div>
             </div>
 

@@ -331,6 +331,7 @@ function App() {
   const [adminStatusFilter, setAdminStatusFilter] = useState('all');
   const [waAuto, setWaAuto] = useState(() => { try { return localStorage.getItem('vg-wa-auto') === '1'; } catch { return false; } }); // abrir WhatsApp ao mudar status (padrão: desligado)
   const [hideBal, setHideBal] = useState(() => { try { return localStorage.getItem('vg-hide-balance') === '1'; } catch { return false; } }); // olho de banco: esconde valores no admin
+  const nvFmtA = v => hideBal ? 'R$ ••••••' : nvFmt(v); // nvFmt do admin (a loja usa nvFmt direto, nunca mascarado)
   window.vgHideBal = hideBal; // lido por helpers de R$ fora do App (sorteio-admin)
   function toggleHideBal() { setHideBal(o => { try { localStorage.setItem('vg-hide-balance', o ? '0' : '1'); } catch {} return !o; }); }
   function toggleWaAuto(v) { setWaAuto(v); try { localStorage.setItem('vg-wa-auto', v ? '1' : '0'); } catch {} }

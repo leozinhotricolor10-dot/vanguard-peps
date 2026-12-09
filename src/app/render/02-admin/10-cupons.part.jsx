@@ -66,8 +66,8 @@
                         <div key={c.id} style={{display:'flex',alignItems:'center',gap:12,padding:'12px 16px',background:'var(--card)',border:`1px solid ${c.active&&!expired?'rgba(255,150,0,0.25)':'var(--border)'}`,borderRadius:10,marginBottom:8,opacity:c.active&&!expired?1:0.5}}>
                           <div style={{fontFamily:"'Space Mono',monospace",fontSize:'0.9rem',fontWeight:700,color:c.active&&!expired?'#ff9600':'var(--muted)',minWidth:100}}>{c.code}</div>
                           <div style={{flex:1,fontSize:'0.78rem',color:'var(--muted)'}}>
-                            <span style={{color:'var(--text)',fontWeight:600}}>{c.type==='percent'?`-${c.value}%`:`-R$ ${c.value}`}</span>
-                            {c.minOrder > 0 && <span> · mín. R$ {c.minOrder}</span>}
+                            <span style={{color:'var(--text)',fontWeight:600}}>{c.type==='percent'?`-${c.value}%`:(hideBal?'R$ ••••••':`-R$ ${c.value}`)}</span>
+                            {c.minOrder > 0 && <span> · mín. {hideBal?'R$ ••••••':`R$ ${c.minOrder}`}</span>}
                             {c.expiresAt && <span> · até {new Date(c.expiresAt).toLocaleDateString('pt-BR')}</span>}
                             {expired && <span style={{color:'#ff5050'}}> · EXPIRADO</span>}
                           </div>

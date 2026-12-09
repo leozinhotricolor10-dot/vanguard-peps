@@ -77,7 +77,7 @@
                       </div>
                     </div>
                     <div style={{fontFamily:"'Space Mono',monospace",fontWeight:700,fontSize:'0.85rem',color:'var(--accent)',flexShrink:0}}>
-                      R$ {Number(svc.price||0).toLocaleString('pt-BR',{minimumFractionDigits:2})}
+                      {hideBal ? 'R$ ••••••' : `R$ ${Number(svc.price||0).toLocaleString('pt-BR',{minimumFractionDigits:2})}`}
                     </div>
                   </button>
                 ))}
@@ -96,7 +96,7 @@
                   <div style={{color:'var(--muted)'}}>E-mail: {etiquetaModal._email||<span style={{color:'#ff9800'}}>sem e-mail (usa o do remetente)</span>}</div>
                 </>; })()}
                 <button onClick={()=>{ const o = etiquetaModal; setEtiquetaModal(null); setEtiquetaStep('idle'); setOrderDetail(o); openEditCustomer(o); }} style={{background:'none',border:'none',color:'var(--accent)',cursor:'pointer',fontSize:'0.68rem',padding:0,marginTop:4}}>✏️ editar dados do cliente</button>
-                {selectedService && <div style={{color:'var(--muted)',marginTop:4}}>Serviço: <strong style={{color:'var(--text)'}}>{selectedService.company?.name} — {selectedService.name}</strong> · R$ {Number(selectedService.price||0).toLocaleString('pt-BR',{minimumFractionDigits:2})} · {selectedService.custom_delivery_time ?? selectedService.delivery_time ?? '?'}d úteis</div>}
+                {selectedService && <div style={{color:'var(--muted)',marginTop:4}}>Serviço: <strong style={{color:'var(--text)'}}>{selectedService.company?.name} — {selectedService.name}</strong> · {hideBal ? 'R$ ••••••' : `R$ ${Number(selectedService.price||0).toLocaleString('pt-BR',{minimumFractionDigits:2})}`} · {selectedService.custom_delivery_time ?? selectedService.delivery_time ?? '?'}d úteis</div>}
               </div>
               <div style={{fontSize:'0.68rem',color:'var(--muted)',marginBottom:6,letterSpacing:'0.5px',textTransform:'uppercase'}}>📄 Declaração de conteúdo</div>
               <div style={{display:'flex',gap:8,marginBottom:8}}>
