@@ -19,7 +19,7 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/novo/sorteio-palco.jsx` | 147 | 11 |
 | `src/novo/componentes.jsx` | 237 | 14 |
 | `src/novo/cotacao-admin.jsx` | 319 | 22 |
-| `src/novo/saque-admin.jsx` | 153 | 10 |
+| `src/novo/saque-admin.jsx` | 159 | 11 |
 | `src/novo/loja.jsx` | 739 | 48 |
 | `src/app/logica/01-estado-rotas.part.jsx` | 343 | 25 |
 | `src/app/logica/02-notificacoes-status.part.jsx` | 214 | 12 |
@@ -55,7 +55,7 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/app/render/04-modais/08-cotacao.part.jsx` | 3 | 1 |
 | `src/app/render/05-rodape-fim.part.jsx` | 38 | 2 |
 | `src/main.jsx` | 3 | 0 |
-| **total** | **11615** | |
+| **total** | **11621** | |
 
 ## Conteúdo (nome:linha)
 

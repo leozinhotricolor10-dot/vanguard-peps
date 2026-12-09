@@ -25,6 +25,8 @@ function SaqueAtenasCard({ showToast }) {
   const [form, setForm] = React.useState(null);  // {enabled, min_amount, every_hours} em edição
   const [salvando, setSalvando] = React.useState(false);
   const [sacando, setSacando] = React.useState(false);
+  const [oculto, setOculto] = React.useState(() => localStorage.getItem('vg-hide-balance') === '1'); // olho de banco
+  const alternaOculto = () => setOculto(o => { localStorage.setItem('vg-hide-balance', o ? '0' : '1'); return !o; });
 
   const carregar = async () => {
     setCarregando(true);
@@ -76,6 +78,7 @@ function SaqueAtenasCard({ showToast }) {
   const mono = { fontFamily: "'Space Mono',monospace" };
 
   const b = st?.balance;
+  const brl = v => oculto ? 'R$ ••••••' : saqueBRL(v);
   const sacavel = saqueFloor2(b?.wallet_balance);
   const mudou = st && form && (form.enabled !== st.config.enabled || String(form.min_amount) !== String(st.config.min_amount) || String(form.every_hours) !== String(st.config.every_hours));
 
@@ -83,7 +86,10 @@ function SaqueAtenasCard({ showToast }) {
     <div style={box} data-testid="saque-atenas">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, gap: 8 }}>
         <div style={titulo}>🏦 SAQUE AUTOMÁTICO · ATENAS</div>
-        <button onClick={carregar} disabled={carregando} style={{ ...btn(false, carregando), padding: '4px 10px', fontSize: '0.62rem' }}>{carregando ? '...' : '↻ Atualizar'}</button>
+        <div style={{ display: 'flex', gap: 6 }}>
+          <button onClick={alternaOculto} aria-label={oculto ? 'Mostrar saldo' : 'Esconder saldo'} title={oculto ? 'Mostrar saldo' : 'Esconder saldo'} style={{ ...btn(false), padding: '4px 10px', fontSize: '0.62rem' }}>{oculto ? '🙈' : '👁'}</button>
+          <button onClick={carregar} disabled={carregando} style={{ ...btn(false, carregando), padding: '4px 10px', fontSize: '0.62rem' }}>{carregando ? '...' : '↻ Atualizar'}</button>
+        </div>
       </div>
 
       {erro && <div style={{ fontSize: '0.75rem', color: '#ff5050', marginBottom: 10 }}>{erro}</div>}
@@ -94,11 +100,11 @@ function SaqueAtenasCard({ showToast }) {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, marginBottom: 14 }}>
             <div>
               <div style={rot}>Sacável agora</div>
-              <div style={{ ...mono, fontSize: '1.05rem', fontWeight: 700, color: '#4cffb0' }}>{b ? saqueBRL(b.wallet_balance) : '—'}</div>
+              <div style={{ ...mono, fontSize: '1.05rem', fontWeight: 700, color: '#4cffb0' }}>{b ? brl(b.wallet_balance) : '—'}</div>
             </div>
             <div>
               <div style={rot}>Retido / a liberar</div>
-              <div style={{ ...mono, fontSize: '0.85rem', color: 'var(--text)' }}>{b ? `${saqueBRL(b.retained_balance)} · ${saqueBRL(b.awaiting_release)}` : '—'}</div>
+              <div style={{ ...mono, fontSize: '0.85rem', color: 'var(--text)' }}>{b ? `${brl(b.retained_balance)} · ${brl(b.awaiting_release)}` : '—'}</div>
             </div>
             <div>
               <div style={rot}>Destino (PIX)</div>
