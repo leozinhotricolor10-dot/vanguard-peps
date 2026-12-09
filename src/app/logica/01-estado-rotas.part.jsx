@@ -330,6 +330,8 @@ function App() {
   const [disclaimer, setDisclaimer] = useState(false);
   const [adminStatusFilter, setAdminStatusFilter] = useState('all');
   const [waAuto, setWaAuto] = useState(() => { try { return localStorage.getItem('vg-wa-auto') === '1'; } catch { return false; } }); // abrir WhatsApp ao mudar status (padrão: desligado)
+  const [hideBal, setHideBal] = useState(() => { try { return localStorage.getItem('vg-hide-balance') === '1'; } catch { return false; } }); // olho de banco: esconde valores no admin
+  function toggleHideBal() { setHideBal(o => { try { localStorage.setItem('vg-hide-balance', o ? '0' : '1'); } catch {} return !o; }); }
   function toggleWaAuto(v) { setWaAuto(v); try { localStorage.setItem('vg-wa-auto', v ? '1' : '0'); } catch {} }
   const [nvaSec, setNvaSec] = useState('pedidos'); // item do menu do admin no /novo (Etiquetas = Pedidos filtrado)
   const [nvaSelOrder, setNvaSelOrder] = useState(null); // pedido aberto no painel lateral (Pedidos no /novo, desktop largo)

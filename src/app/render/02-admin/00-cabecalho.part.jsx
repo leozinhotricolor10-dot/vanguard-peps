@@ -19,6 +19,7 @@
               {/* 🔔 Bell icon */}
               <div style={{position:'relative',marginTop:novoAdmin?0:8,display:'flex',gap:8,alignItems:'center'}}>
                 {novoAdmin && <button className="nva-exit" onClick={()=>{ setView('catalog'); window.scrollTo(0,0); }}>← Loja</button>}
+                <button onClick={toggleHideBal} aria-label={hideBal ? 'Mostrar saldo' : 'Esconder saldo'} title={hideBal ? 'Mostrar saldo' : 'Esconder saldo'} style={{background:'var(--card)',border:'1px solid var(--border)',borderRadius:10,padding:'8px 13px',cursor:'pointer',color:'var(--text)',fontSize:'1.1rem',lineHeight:1}}>{hideBal ? '🙈' : '👁'}</button>
                 <button
                   onClick={() => { setNotifOpen(o => { if (!o) markAllRead(); return !o; }); }}
                   style={{background:'var(--card)',border:'1px solid var(--border)',borderRadius:10,padding:'8px 13px',cursor:'pointer',color:'var(--text)',fontSize:'1.1rem',position:'relative',lineHeight:1}}>
@@ -85,7 +86,7 @@
                   <div><span>Aguardando pagamento</span><b className="nvp-c-warn">{n('pendente')}</b></div>
                   <div><span>Pagos para enviar</span><b className="nvp-c-ok">{n('pago')}</b></div>
                   <div><span>Em trânsito</span><b>{n('enviado')}</b></div>
-                  <div><span>Receita bruta</span><b>R$ {totalRevenue.toLocaleString('pt-BR')}</b></div>
+                  <div><span>Receita bruta</span><b>{hideBal ? 'R$ ••••••' : 'R$ ' + totalRevenue.toLocaleString('pt-BR')}</b></div>
                 </div>
               );
             })()}
@@ -93,7 +94,7 @@
             {!novoAdmin && <div className="admin-grid" style={{marginBottom:24}}>
               <div className="admin-stat"><div className="admin-stat-label">Compradores</div><div className="admin-stat-value">{totalBuyers}</div></div>
               <div className="admin-stat"><div className="admin-stat-label">Total unidades</div><div className="admin-stat-value">{totalUnits}</div></div>
-              <div className="admin-stat"><div className="admin-stat-label">Receita bruta</div><div className="admin-stat-value">R$ {totalRevenue.toLocaleString("pt-BR")}</div></div>
+              <div className="admin-stat"><div className="admin-stat-label">Receita bruta</div><div className="admin-stat-value">{hideBal ? 'R$ ••••••' : 'R$ ' + totalRevenue.toLocaleString("pt-BR")}</div></div>
               <div className="admin-stat"><div className="admin-stat-label">Produtos</div><div className="admin-stat-value">{products.length}</div></div>
             </div>}
 

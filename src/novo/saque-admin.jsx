@@ -18,15 +18,13 @@ const SAQUE_SKIP_MSG = {
   concurrent: 'Outro saque começou ao mesmo tempo; nenhum foi feito. Tente de novo.',
 };
 
-function SaqueAtenasCard({ showToast }) {
+function SaqueAtenasCard({ showToast, oculto, alternaOculto }) {
   const [st, setSt] = React.useState(null);      // resposta de payout_status
   const [erro, setErro] = React.useState('');
   const [carregando, setCarregando] = React.useState(false);
   const [form, setForm] = React.useState(null);  // {enabled, min_amount, every_hours} em edição
   const [salvando, setSalvando] = React.useState(false);
   const [sacando, setSacando] = React.useState(false);
-  const [oculto, setOculto] = React.useState(() => localStorage.getItem('vg-hide-balance') === '1'); // olho de banco
-  const alternaOculto = () => setOculto(o => { localStorage.setItem('vg-hide-balance', o ? '0' : '1'); return !o; });
 
   const carregar = async () => {
     setCarregando(true);

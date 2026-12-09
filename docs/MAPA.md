@@ -19,9 +19,9 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/novo/sorteio-palco.jsx` | 147 | 11 |
 | `src/novo/componentes.jsx` | 237 | 14 |
 | `src/novo/cotacao-admin.jsx` | 319 | 22 |
-| `src/novo/saque-admin.jsx` | 159 | 11 |
+| `src/novo/saque-admin.jsx` | 157 | 11 |
 | `src/novo/loja.jsx` | 739 | 48 |
-| `src/app/logica/01-estado-rotas.part.jsx` | 343 | 25 |
+| `src/app/logica/01-estado-rotas.part.jsx` | 345 | 25 |
 | `src/app/logica/02-notificacoes-status.part.jsx` | 214 | 12 |
 | `src/app/logica/03-melhor-envios-cambio.part.jsx` | 287 | 19 |
 | `src/app/logica/04-supabase-sync.part.jsx` | 383 | 20 |
@@ -30,7 +30,7 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/app/logica/07-precos-pontos-preorders.part.jsx` | 331 | 16 |
 | `src/app/logica/08-carrinho-admin.part.jsx` | 528 | 29 |
 | `src/app/render/00-casca-portal-manual.part.jsx` | 277 | 22 |
-| `src/app/render/02-admin/00-cabecalho.part.jsx` | 118 | 11 |
+| `src/app/render/02-admin/00-cabecalho.part.jsx` | 119 | 12 |
 | `src/app/render/02-admin/01-pedidos.part.jsx` | 475 | 41 |
 | `src/app/render/02-admin/02-estoque.part.jsx` | 240 | 20 |
 | `src/app/render/02-admin/03-produtos.part.jsx` | 229 | 20 |
@@ -55,7 +55,7 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/app/render/04-modais/08-cotacao.part.jsx` | 3 | 1 |
 | `src/app/render/05-rodape-fim.part.jsx` | 38 | 2 |
 | `src/main.jsx` | 3 | 0 |
-| **total** | **11621** | |
+| **total** | **11622** | |
 
 ## Conteúdo (nome:linha)
 
@@ -105,7 +105,7 @@ SAQUE_ST:6 · saqueBRL:11 · saqueFloor2:12 · saqueData:13 · SAQUE_SKIP_MSG:14
 NovaLoja:1
 
 ### `src/app/logica/01-estado-rotas.part.jsx` — lógica 1/8: abre function App(), useState/useEffect iniciais e rotas por hash
-parseHash:7 · setView:24 · toastTimerRef:63 · adminLockRef:68 · adminPwRef:69 · openEditCustomer:115 · editCustomerCep:119 · saveEditCustomer:128 · MANUAL_ORDER_EMPTY:150 · setAdminMonth:182 · detailActionsRef:188 · persistDespesas:189 · persistShippingCosts:190 · persistPurchaseOrders:191 · addPurchaseOrder:192 · receivePurchaseOrder:200 · removePurchaseOrder:208 · callSendersApi:221 · setMeEnv:248 · recoverPoolFromME:256 · fetchMeBalance:278 · ME_DECLARED_ITEM:294 · setCartBundles:319 · toggleWaAuto:333
+parseHash:7 · setView:24 · toastTimerRef:63 · adminLockRef:68 · adminPwRef:69 · openEditCustomer:115 · editCustomerCep:119 · saveEditCustomer:128 · MANUAL_ORDER_EMPTY:150 · setAdminMonth:182 · detailActionsRef:188 · persistDespesas:189 · persistShippingCosts:190 · persistPurchaseOrders:191 · addPurchaseOrder:192 · receivePurchaseOrder:200 · removePurchaseOrder:208 · callSendersApi:221 · setMeEnv:248 · recoverPoolFromME:256 · fetchMeBalance:278 · ME_DECLARED_ITEM:294 · setCartBundles:319 · toggleHideBal:334 · toggleWaAuto:335
 
 ### `src/app/logica/02-notificacoes-status.part.jsx` — lógica 2/8: notificações, artigos, status do pedido, rastreio e WhatsApp de status
 addNotif:7 · markAllRead:18 · clearNotifs:22 · timeAgo:24 · loadArticles:32 · persistArticles:34 · statusLabel:36 · setOrderStatus:46 · markExtraviado:62 · openStatusWhatsApp:71 · isMotoboyCep:88 · isMotoboyOrder:95 · cycleStatus:103 · markGroupShipped:146 · persistOrders:169 · fetchTrackingFromME:173 · saveTrackingManual:195 · sendTrackingWhatsApp:205
@@ -132,7 +132,7 @@ myOrders:3 · myTotal:4 · bundleInfo:7 · addBundleToCart:14 · openModal:37 ·
 ── CUSTOMER PORTAL ──:24 · ── MANUAL ORDER VIEW ──:39 · Produtos:133 · Dados pessoais:160 · Endereço:173 · Pagamento:191 · Observações:207 · Resumo:213 · NAV:256
 
 ### `src/app/render/02-admin/00-cabecalho.part.jsx` — render admin: abre a view admin, cadeado/login, cabeçalho e botões das abas
-ADMIN:2 · 🔔 Bell icon:19 · TABS:100
+ADMIN:2 · 🔔 Bell icon:19 · TABS:101
 
 ### `src/app/render/02-admin/01-pedidos.part.jsx` — render admin: aba PEDIDOS
 TAB: PEDIDOS:2 · LISTA DE AVISOS DE REPOSIÇÃO:443
