@@ -162,7 +162,7 @@
                                   }}>{isMotoboy ? '🛵 MOTOBOY' : '🚚 TRANSP.'}</span>}
                                 </div>
                                 <div style={{display:'flex',alignItems:'center',gap:8}}>
-                                  <span style={{fontFamily:"'Space Mono',monospace",fontSize:'0.82rem',fontWeight:700,color:'var(--accent)'}}>R$ {groupTotal.toLocaleString('pt-BR')}</span>
+                                  <span style={{fontFamily:"'Space Mono',monospace",fontSize:'0.82rem',fontWeight:700,color:'var(--accent)'}}>{hideBal ? 'R$ ••••••' : `R$ ${groupTotal.toLocaleString('pt-BR')}`}</span>
                                   {phone && isMulti && <button onClick={()=>window.open(`https://wa.me/${intl}?text=${encodeURIComponent(waMsg)}`,'_blank')} style={{padding:'4px 12px',borderRadius:8,border:'1px solid rgba(37,211,102,0.4)',background:'rgba(37,211,102,0.1)',color:'#25d366',fontSize:'0.68rem',cursor:'pointer',fontFamily:"'Space Mono',monospace"}}>💬 WA agrupado</button>}
                                   {phone && <button onClick={()=>window.open(`https://wa.me/${intl}`,'_blank')} style={{padding:'4px 12px',borderRadius:8,border:'1px solid rgba(37,211,102,0.25)',background:'rgba(37,211,102,0.06)',color:'#25d366',fontSize:'0.68rem',cursor:'pointer',fontFamily:"'Space Mono',monospace"}}>💬 WA</button>}
                                 </div>
@@ -183,7 +183,7 @@
                                         {statusLabel(order.status)}
                                         {(order.status||'pendente')!=='extraviado' && <span className="status-cycle">▶</span>}
                                       </span>
-                                      <span style={{fontFamily:"'Space Mono',monospace",fontSize:'0.72rem',color:'var(--muted)'}}>R$ {parseFloat(orderTotal).toLocaleString('pt-BR')}</span>
+                                      <span style={{fontFamily:"'Space Mono',monospace",fontSize:'0.72rem',color:'var(--muted)'}}>{hideBal ? 'R$ ••••••' : `R$ ${parseFloat(orderTotal).toLocaleString('pt-BR')}`}</span>
                                     </div>
                                     <div style={{display:'flex',gap:4,flexWrap:'wrap'}}>
                                       <button className="admin-remove-btn" style={{background:'rgba(0,229,195,0.08)',color:'var(--accent)',borderColor:'rgba(0,229,195,0.3)'}} onClick={()=>setOrderDetail(order)}>detalhes</button>
@@ -212,7 +212,7 @@
                               </div>
                               <div><span className={`order-status ${order.status||'pendente'}`} onClick={()=>cycleStatus(order.id)} title="Clique para avançar status">{statusLabel(order.status)}{(order.status||'pendente')!=='extraviado' && <span className="status-cycle">▶</span>}</span></div>
                               <div className="admin-row-qty">×{totalQty}</div>
-                              <div className="admin-row-total">R$ {parseFloat(orderTotal).toLocaleString('pt-BR')}</div>
+                              <div className="admin-row-total">{hideBal ? 'R$ ••••••' : `R$ ${parseFloat(orderTotal).toLocaleString('pt-BR')}`}</div>
                               <div style={{display:'flex',flexDirection:'column',gap:4}}>
                                 <button className="admin-remove-btn" style={{background:'rgba(0,229,195,0.08)',color:'var(--accent)',borderColor:'rgba(0,229,195,0.3)'}} onClick={()=>setOrderDetail(order)}>detalhes</button>
                                 <button className="admin-remove-btn" onClick={()=>adminRemove(order.id)}>remover</button>
@@ -306,7 +306,7 @@
                             </div>
                           );
                         })}
-                        <div className="nvp-total"><span>Total geral</span><b>R$ {totalRevenue.toLocaleString('pt-BR')}</b></div>
+                        <div className="nvp-total"><span>Total geral</span><b>{hideBal ? 'R$ ••••••' : `R$ ${totalRevenue.toLocaleString('pt-BR')}`}</b></div>
                       </div>
                       {sel && (() => {
                         const { main, sec } = nvaSteps(sel);
@@ -401,7 +401,7 @@
                           </span>
                         </div>
                         <div className="admin-row-qty">×{totalQty}</div>
-                        <div className="admin-row-total">R$ {orderTotal.toLocaleString("pt-BR")}</div>
+                        <div className="admin-row-total">{hideBal ? 'R$ ••••••' : `R$ ${orderTotal.toLocaleString("pt-BR")}`}</div>
                         <div style={{display:'flex',flexDirection:'column',gap:4}}>
                           <button className="admin-remove-btn" style={{background:'rgba(0,229,195,0.08)',color:'var(--accent)',borderColor:'rgba(0,229,195,0.3)'}} onClick={()=>setOrderDetail(order)}>detalhes</button>
                           {(order.status||'pendente')==='pendente' && <button className="admin-remove-btn" style={{background:'rgba(139,0,0,0.15)',color:'#e05555',borderColor:'rgba(139,0,0,0.3)',fontSize:'0.6rem'}} onClick={()=>{ setPixCode(''); setPixModal(order); }}>💳 PIX</button>}
@@ -415,7 +415,7 @@
                   })}
                   <div style={{padding:"14px 20px",borderTop:"1px solid var(--border)",display:"flex",justifyContent:"flex-end",gap:24,fontFamily:"'Space Mono',monospace",fontSize:"0.78rem"}}>
                     <span style={{color:"var(--muted)"}}>TOTAL GERAL</span>
-                    <span style={{color:"var(--accent)",fontWeight:700}}>R$ {totalRevenue.toLocaleString("pt-BR")}</span>
+                    <span style={{color:"var(--accent)",fontWeight:700}}>{hideBal ? 'R$ ••••••' : `R$ ${totalRevenue.toLocaleString("pt-BR")}`}</span>
                   </div>
                 </div>
                 )}

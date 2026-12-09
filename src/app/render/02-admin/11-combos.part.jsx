@@ -91,12 +91,12 @@
                       {products.map(p => { const on = bundleForm.items.includes(p.id); return (
                         <button key={p.id} type="button" onClick={()=>setBundleForm(f=>({...f,items:on?f.items.filter(x=>x!==p.id):[...f.items,p.id]}))}
                           style={{padding:'5px 10px',borderRadius:14,fontSize:'0.72rem',cursor:'pointer',background:on?'rgba(0,229,195,0.18)':'transparent',border:`1px solid ${on?'var(--accent)':'var(--border)'}`,color:on?'var(--accent)':'var(--muted)'}}>
-                          {on?'✓ ':''}{p.name} · R$ {effectivePrice(p)}
+                          {on?'✓ ':''}{p.name} · {hideBal ? 'R$ ••••••' : `R$ ${effectivePrice(p)}`}
                         </button>); })}
                     </div>
                     {bundleForm.items.length >= 2 && (() => { const full = fullOf(bundleForm.items); const pr = parseFloat(bundleForm.price) || 0; return (
                       <div style={{fontSize:'0.78rem',marginBottom:10,color: pr > 0 && pr < full ? 'var(--accent)' : '#ffaa00'}}>
-                        Soma atual: R$ {full.toLocaleString('pt-BR')}{pr > 0 && (pr < full ? ` · cliente economiza R$ ${(full - pr).toLocaleString('pt-BR')}` : ' · preço não é menor que a soma: o combo não aparece na loja')}
+                        Soma atual: {hideBal ? 'R$ ••••••' : `R$ ${full.toLocaleString('pt-BR')}`}{pr > 0 && (pr < full ? ` · cliente economiza ${hideBal?'R$ ••••••':'R$ '+((full - pr).toLocaleString('pt-BR'))}` : ' · preço não é menor que a soma: o combo não aparece na loja')}
                       </div>); })()}
                     <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:12}}>
                       <input type="checkbox" id="bundle-active" checked={bundleForm.active!==false} onChange={e=>setBundleForm(f=>({...f,active:e.target.checked}))} style={{width:16,height:16,accentColor:'#00e5c3',cursor:'pointer'}} />
@@ -120,8 +120,8 @@
                           <div style={{fontWeight:600,fontSize:'0.88rem'}}>{b.name}{b.badge && <span style={{marginLeft:8,fontSize:'0.7rem',color:'var(--muted)'}}>{b.badge}</span>}</div>
                           <div style={{fontSize:'0.72rem',color:'var(--muted)',marginTop:2}}>{b.items.map(id => (products.find(p => p.id === id) || {}).name || `${id} (removido)`).join(' + ')}</div>
                           <div style={{fontSize:'0.72rem',marginTop:2,fontFamily:"'Space Mono',monospace"}}>
-                            R$ {b.price.toLocaleString('pt-BR')} <span style={{color:'var(--muted)'}}>· soma R$ {full.toLocaleString('pt-BR')}</span>
-                            {miss.length ? <span style={{color:'#ff5050'}}> · produto removido</span> : b.price >= full ? <span style={{color:'#ffaa00'}}> · sem desconto (não aparece)</span> : <span style={{color:'var(--accent)'}}> · −R$ {(full - b.price).toLocaleString('pt-BR')}</span>}
+                            {hideBal ? 'R$ ••••••' : `R$ ${b.price.toLocaleString('pt-BR')}`} <span style={{color:'var(--muted)'}}>· soma {hideBal ? 'R$ ••••••' : `R$ ${full.toLocaleString('pt-BR')}`}</span>
+                            {miss.length ? <span style={{color:'#ff5050'}}> · produto removido</span> : b.price >= full ? <span style={{color:'#ffaa00'}}> · sem desconto (não aparece)</span> : <span style={{color:'var(--accent)'}}> · −{hideBal ? 'R$ ••••••' : `R$ ${(full - b.price).toLocaleString('pt-BR')}`}</span>}
                           </div>
                         </div>
                         <div style={{fontSize:'0.65rem',fontFamily:"'Space Mono',monospace",color:b.active!==false?'var(--accent)':'var(--muted)'}}>{b.active!==false?'ATIVO':'PAUSADO'}</div>

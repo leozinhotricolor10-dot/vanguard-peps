@@ -141,8 +141,8 @@ function SaqueAtenasCard({ showToast, oculto, alternaOculto }) {
               <div key={p.id} style={{ display: 'grid', gridTemplateColumns: '90px 1fr auto', gap: 8, padding: '6px 0', borderBottom: '1px solid rgba(255,255,255,0.04)', alignItems: 'baseline' }}>
                 <span style={{ ...mono, fontSize: '0.68rem', color: 'var(--muted)' }}>{saqueData(p.created_at)}</span>
                 <span style={{ fontSize: '0.75rem', color: 'var(--text)', minWidth: 0 }}>
-                  <span style={mono}>{saqueBRL(p.amount)}</span>
-                  {p.fee != null && <span style={{ color: 'var(--muted)', fontSize: '0.66rem' }}> · taxa {saqueBRL(p.fee)}</span>}
+                  <span style={mono}>{brl(p.amount)}</span>
+                  {p.fee != null && <span style={{ color: 'var(--muted)', fontSize: '0.66rem' }}> · taxa {brl(p.fee)}</span>}
                   <span style={{ color: 'var(--muted)', fontSize: '0.62rem' }}> · {p.trigger === 'admin' ? 'manual' : 'automático'}</span>
                   {p.error && <span style={{ display: 'block', fontSize: '0.64rem', color: cor, overflowWrap: 'anywhere' }}>{p.error}</span>}
                 </span>

@@ -1,7 +1,7 @@
 // @fragmento do App() — render admin: aba FINANCEIRO (P&L, importações, despesas). Antes: 06-avisos.part.jsx | depois: 08-importacao.part.jsx. Não é JS válido sozinho: tools/montar.js junta na ordem de src/manifest.json (esta linha é descartada).
             {/* TAB: FINANCEIRO */}
             {adminTab==="financeiro" && (()=>{
-              const fmt = v => `R$ ${v.toLocaleString('pt-BR')}`;
+              const fmt = v => `${hideBal?'R$ ••••••':'R$ '+(v.toLocaleString('pt-BR'))}`;
 
               // Revenue using _total (real amount paid) or calculate from _items
               const sbOrders = amOrders.filter(o => o._supabase);
@@ -167,7 +167,7 @@
                         ? { label:'(-) CMV — custo das mercadorias vendidas', val: cogs, color:'#ff5050', sign:'-', sub: totalImportCost>0?'✓ Custo/vial reflete importações — veja breakdown abaixo':null }
                         : { label:'(-) Custo de importações (total lotes)', val: totalImportCost, color:'#ff5050', sign:'-', sub: totalImportCost===0?'Nenhuma importação registrada ainda':null },
                       { label:'(-) Frete de envio (ME)', val: totalFreteEnvio, color:'#ffa040', sign:'-', sub: totalFreteEnvio===0?'Será registrado ao gerar etiquetas':null },
-                      { label:'(-) Frete absorvido — PIX', val: totalFretePixAbsorvido, color:'#ffa040', sign:'-', sub: pixOrdsConfirmed.length > 0 ? `${pixOrdsConfirmed.length} pedido${pixOrdsConfirmed.length>1?'s':''} PIX × R$ ${FRETE_FIXO} (sem etiqueta ME gerada)` : 'Nenhum pedido PIX confirmado ainda' },
+                      { label:'(-) Frete absorvido — PIX', val: totalFretePixAbsorvido, color:'#ffa040', sign:'-', sub: pixOrdsConfirmed.length > 0 ? `${pixOrdsConfirmed.length} pedido${pixOrdsConfirmed.length>1?'s':''} PIX × ${hideBal?'R$ ••••••':'R$ '+(FRETE_FIXO)} (sem etiqueta ME gerada)` : 'Nenhum pedido PIX confirmado ainda' },
                       { label:'(-) Taxas Mercado Pago', val: totalTaxasMP, color:'#ffa040', sign:'-', sub:'Estimado por tipo de pagamento' },
                       { label:'(-) Despesas manuais', val: totalDespManuais, color:'#ffa040', sign:'-', sub: amDespesas.length===0?(adminMonthKey?'Nenhuma neste mês':'Nenhuma lançada ainda'):null },
                     ].map((row,i)=>(
@@ -177,7 +177,7 @@
                           {row.sub && <span style={{display:'block',fontSize:'0.6rem',color:'var(--muted)',marginTop:1}}>{row.sub}</span>}
                         </div>
                         <span style={{fontFamily:"'Space Mono',monospace",fontSize:'0.8rem',color:row.val>0?row.color:'var(--muted)',fontWeight:700}}>
-                          {row.val > 0 ? `${row.sign} R$${row.val.toLocaleString('pt-BR',{minimumFractionDigits:2})}` : '—'}
+                          {row.val > 0 ? `${row.sign} ${hideBal?'R$ ••••••':'R$'+(row.val.toLocaleString('pt-BR',{minimumFractionDigits:2}))}` : '—'}
                         </span>
                       </div>
                     ))}
@@ -185,7 +185,7 @@
                       <span style={{fontFamily:"'Syne',sans-serif",fontSize:'1rem',fontWeight:800,color:'var(--text)'}}>LUCRO OPERACIONAL</span>
                       <div style={{textAlign:'right'}}>
                         <span style={{fontFamily:"'Space Mono',monospace",fontSize:'1.1rem',fontWeight:700,color:lucroOperacional>=0?'#4cffb0':'#ff5050'}}>
-                          R${lucroOperacional.toLocaleString('pt-BR',{minimumFractionDigits:2})}
+                          {hideBal ? 'R$ ••••••' : `R$${lucroOperacional.toLocaleString('pt-BR',{minimumFractionDigits:2})}`}
                         </span>
                         <span style={{display:'block',fontSize:'0.68rem',color:lucroOperacional>=0?'#4cffb0':'#ff5050',fontFamily:"'Space Mono',monospace"}}>
                           {margemOperacional.toFixed(1)}% de margem
@@ -235,14 +235,14 @@
                                 <span style={{fontSize:'0.58rem',fontWeight:700,padding:'1px 7px',borderRadius:20,color:stColor,border:`1px solid ${stColor}`,background:`${stColor}18`,fontFamily:"'Space Mono',monospace"}}>{st}</span>
                               </div>
                               <span style={{fontFamily:"'Space Mono',monospace",fontSize:'0.72rem',fontWeight:700,color: saldo>=0?'#4cffb0':'#ff5050'}}>
-                                {saldo>=0?'+':''}{saldo.toLocaleString('pt-BR',{minimumFractionDigits:2})}
+                                {hideBal ? '••••••' : (saldo>=0?'+':'')+saldo.toLocaleString('pt-BR',{minimumFractionDigits:2})}
                               </span>
                             </div>
                             {/* Barra de recuperação */}
                             <div style={{marginBottom:8}}>
                               <div style={{display:'flex',justifyContent:'space-between',fontSize:'0.6rem',fontFamily:"'Space Mono',monospace",marginBottom:3}}>
-                                <span style={{color:'var(--muted)'}}>Recuperado: <strong style={{color: pct>=100?'#4cffb0':'#ffaa00'}}>R$ {receitaLote.toLocaleString('pt-BR',{minimumFractionDigits:2})} ({pct}%)</strong></span>
-                                <span style={{color:'#ff5050'}}>Custo: R$ {totalCusto.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span>
+                                <span style={{color:'var(--muted)'}}>Recuperado: <strong style={{color: pct>=100?'#4cffb0':'#ffaa00'}}>{hideBal ? 'R$ ••••••' : `R$ ${receitaLote.toLocaleString('pt-BR',{minimumFractionDigits:2})}`} ({pct}%)</strong></span>
+                                <span style={{color:'#ff5050'}}>Custo: {hideBal ? 'R$ ••••••' : `R$ ${totalCusto.toLocaleString('pt-BR',{minimumFractionDigits:2})}`}</span>
                               </div>
                               <div style={{height:6,borderRadius:4,background:'rgba(255,255,255,0.06)',overflow:'hidden'}}>
                                 <div style={{height:'100%',width:`${barW}%`,borderRadius:4,background: pct>=100?'#4cffb0':'linear-gradient(90deg,#ffaa00,#ff8800)',transition:'width 0.4s'}} />
@@ -260,7 +260,7 @@
                         );
                       })}
                       <div style={{display:'flex',justifyContent:'space-between',paddingTop:8,borderTop:'1px solid var(--border)'}}>
-                        <span style={{fontFamily:"'Space Mono',monospace",fontSize:'0.72rem',color:'#ff5050',fontWeight:700}}>Total investido: R$ {totalImportCost.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span>
+                        <span style={{fontFamily:"'Space Mono',monospace",fontSize:'0.72rem',color:'#ff5050',fontWeight:700}}>Total investido: {hideBal ? 'R$ ••••••' : `R$ ${totalImportCost.toLocaleString('pt-BR',{minimumFractionDigits:2})}`}</span>
                         <span style={{fontFamily:"'Space Mono',monospace",fontSize:'0.72rem',color: confirmed>=totalImportCost?'#4cffb0':'#ffaa00',fontWeight:700}}>
                           Recuperado: {totalImportCost>0?Math.round((confirmed/totalImportCost)*100):0}%
                         </span>
@@ -310,14 +310,14 @@
                               <span style={{fontFamily:"'Space Mono',monospace",fontSize:'0.62rem',color:'var(--muted)',flexShrink:0}}>{d.data}</span>
                             </div>
                             <div style={{display:'flex',alignItems:'center',gap:10,flexShrink:0,marginLeft:12}}>
-                              <span style={{fontFamily:"'Space Mono',monospace",fontSize:'0.78rem',color:'#ff5050',fontWeight:700}}>R${parseFloat(d.valor).toLocaleString('pt-BR',{minimumFractionDigits:2})}</span>
+                              <span style={{fontFamily:"'Space Mono',monospace",fontSize:'0.78rem',color:'#ff5050',fontWeight:700}}>{hideBal ? 'R$ ••••••' : `R$${parseFloat(d.valor).toLocaleString('pt-BR',{minimumFractionDigits:2})}`}</span>
                               <button onClick={()=>removeDespesa(d.id)} style={{background:'none',border:'none',color:'var(--muted)',cursor:'pointer',fontSize:'0.85rem',padding:0}}>✕</button>
                             </div>
                           </div>
                         ))}
                         <div style={{padding:'8px 14px',background:'rgba(255,80,80,0.04)',display:'flex',justifyContent:'space-between',fontSize:'0.72rem',fontFamily:"'Space Mono',monospace"}}>
                           <span style={{color:'var(--muted)'}}>Total despesas manuais</span>
-                          <span style={{color:'#ff5050',fontWeight:700}}>R${totalDespManuais.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span>
+                          <span style={{color:'#ff5050',fontWeight:700}}>{hideBal ? 'R$ ••••••' : `R$${totalDespManuais.toLocaleString('pt-BR',{minimumFractionDigits:2})}`}</span>
                         </div>
                       </div>
                     )}
@@ -330,13 +330,13 @@
                           return (
                             <div key={h.id} style={{display:'flex',justifyContent:'space-between',fontSize:'0.7rem',fontFamily:"'Space Mono',monospace",marginBottom:3}}>
                               <span style={{color:'var(--muted)'}}>{h.label||h.date} · {h.date}</span>
-                              <span style={{color:'#ff5050',fontWeight:700}}>R${Math.round(custo).toLocaleString('pt-BR')}</span>
+                              <span style={{color:'#ff5050',fontWeight:700}}>{hideBal ? 'R$ ••••••' : `R$${Math.round(custo).toLocaleString('pt-BR')}`}</span>
                             </div>
                           );
                         })}
                         <div style={{display:'flex',justifyContent:'space-between',fontSize:'0.75rem',fontFamily:"'Space Mono',monospace",marginTop:6,paddingTop:6,borderTop:'1px solid rgba(255,80,80,0.2)'}}>
                           <span style={{color:'var(--muted)'}}>Total apreendido (100% prejuízo)</span>
-                          <span style={{color:'#ff5050',fontWeight:700}}>R${Math.round(perdaApreensao).toLocaleString('pt-BR')}</span>
+                          <span style={{color:'#ff5050',fontWeight:700}}>{hideBal ? 'R$ ••••••' : `R$${Math.round(perdaApreensao).toLocaleString('pt-BR')}`}</span>
                         </div>
                       </div>
                     )}
@@ -346,12 +346,12 @@
                         <div style={{fontSize:'0.6rem',color:'#ff5050',fontFamily:"'Space Mono',monospace",letterSpacing:'1.5px',marginBottom:6}}>⚠️ PERDAS POR EXTRAVIO — {extraviadoOrds.length} pedido{extraviadoOrds.length!==1?'s':''}</div>
                         <div style={{display:'flex',justifyContent:'space-between',fontSize:'0.72rem',fontFamily:"'Space Mono',monospace"}}>
                           <span style={{color:'var(--muted)'}}>Faturamento perdido</span>
-                          <span style={{color:'#ff8080'}}>R${perdaExtravioRevenue.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span>
+                          <span style={{color:'#ff8080'}}>{hideBal ? 'R$ ••••••' : `R$${perdaExtravioRevenue.toLocaleString('pt-BR',{minimumFractionDigits:2})}`}</span>
                         </div>
                         {hasCost && perdaExtravioCogs > 0 && (
                           <div style={{display:'flex',justifyContent:'space-between',fontSize:'0.72rem',fontFamily:"'Space Mono',monospace",marginTop:3}}>
                             <span style={{color:'var(--muted)'}}>CMV (vials perdidos)</span>
-                            <span style={{color:'#ff5050',fontWeight:700}}>R${perdaExtravioCogs.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span>
+                            <span style={{color:'#ff5050',fontWeight:700}}>{hideBal ? 'R$ ••••••' : `R$${perdaExtravioCogs.toLocaleString('pt-BR',{minimumFractionDigits:2})}`}</span>
                           </div>
                         )}
                       </div>
@@ -359,11 +359,11 @@
                     {/* Fretes ME registrados */}
                     {Object.keys(amShippingCosts).length > 0 && (
                       <div style={{marginTop:10}}>
-                        <div style={{fontSize:'0.6rem',color:'var(--muted)',fontFamily:"'Space Mono',monospace",marginBottom:6}}>📦 FRETES ME GERADOS — R${totalFreteEnvio.toLocaleString('pt-BR',{minimumFractionDigits:2})} total</div>
+                        <div style={{fontSize:'0.6rem',color:'var(--muted)',fontFamily:"'Space Mono',monospace",marginBottom:6}}>📦 FRETES ME GERADOS — {hideBal ? 'R$ ••••••' : `R$${totalFreteEnvio.toLocaleString('pt-BR',{minimumFractionDigits:2})}`} total</div>
                         <div style={{display:'flex',flexWrap:'wrap',gap:6}}>
                           {Object.values(amShippingCosts).map((s,i)=>(
                             <span key={i} style={{fontSize:'0.65rem',fontFamily:"'Space Mono',monospace",background:'rgba(255,160,64,0.07)',border:'1px solid rgba(255,160,64,0.2)',borderRadius:6,padding:'3px 8px',color:'var(--muted)'}}>
-                              {s.date} · {s.carrier} · R${s.cost.toFixed(2)}
+                              {s.date} · {s.carrier} · {hideBal ? 'R$ ••••••' : `R$${s.cost.toFixed(2)}`}
                             </span>
                           ))}
                         </div>
@@ -558,7 +558,7 @@
                     <div className="fin-trend-grid">
                       {trendData.map((d,i)=>(
                         <div className="fin-trend-day" key={i}>
-                          <div className="fin-trend-val">{d.rev>0?`R$${(d.rev/1000).toFixed(1)}k`:'-'}</div>
+                          <div className="fin-trend-val">{d.rev>0?`${hideBal?'R$ ••••••':'R$'+((d.rev/1000).toFixed(1))}k`:'-'}</div>
                           <div className="fin-trend-bar-wrap">
                             <div className="fin-trend-bar-fill" style={{height:`${(d.rev/maxTrend)*100}%`}} />
                           </div>

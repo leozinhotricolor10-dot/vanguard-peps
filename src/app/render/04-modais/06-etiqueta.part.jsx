@@ -58,7 +58,7 @@
                   {meBalance?.error && <span onClick={()=>alert('[ME /me erro]\n'+meBalance.error)} style={{fontSize:'0.65rem',color:'#ff5050',cursor:'pointer'}} title="Clique para ver detalhes">⚠️ saldo</span>}
                   {meBalance?.value != null && <>
                     <span style={{fontSize:'0.6rem',color:'var(--muted)'}}>💰 carteira</span>
-                    <span style={{fontFamily:"'Space Mono',monospace",fontWeight:700,fontSize:'0.78rem',color: meBalance.value < 20 ? '#ff9800' : 'var(--accent)'}}>R$ {meBalance.value.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span>
+                    <span style={{fontFamily:"'Space Mono',monospace",fontWeight:700,fontSize:'0.78rem',color: meBalance.value < 20 ? '#ff9800' : 'var(--accent)'}}>{hideBal ? 'R$ ••••••' : `R$ ${meBalance.value.toLocaleString('pt-BR',{minimumFractionDigits:2})}`}</span>
                   </>}
                   <button onClick={fetchMeBalance} title="Atualizar saldo" style={{background:'none',border:'none',color:'var(--muted)',cursor:'pointer',fontSize:'0.7rem',padding:0,lineHeight:1}}>↻</button>
                 </div>

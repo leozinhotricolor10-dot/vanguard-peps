@@ -131,7 +131,7 @@ function sorteioTextoLista(ym, itens) {
     ...ord.map((x, i) => (i + 1) + '. ' + x.n + ' — ' + x.t + ' ticket' + (x.t === 1 ? '' : 's')),
   ].join('\n');
 }
-const sorteioBRL = v => 'R$ ' + (Number(v) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const sorteioBRL = v => window.vgHideBal ? 'R$ ••••••' : 'R$ ' + (Number(v) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 // ── Participantes manuais ────────────────────────────────────────────────────
 const SORTEIO_EXTRAS_LS = 'vg-sorteio-extras';

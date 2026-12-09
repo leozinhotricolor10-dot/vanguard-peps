@@ -40,7 +40,7 @@
                     </div>
                   </div>
                   <div style={{fontSize:'0.7rem',color:'var(--muted)',marginBottom:8,padding:'8px',background:'rgba(0,229,195,0.04)',borderRadius:6,border:'1px solid rgba(0,229,195,0.1)'}}>
-                    Com estas taxas: pedido de <strong style={{color:'var(--text)'}}>R$800</strong> gera <strong style={{color:'#ffc800'}}>{Math.floor(800*(parseFloat(cfgRate)||1))} pts</strong> → vale <strong style={{color:'#ffc800'}}>R$ {Math.floor(Math.floor(800*(parseFloat(cfgRate)||1))/100)*(parseFloat(cfgRedeem)||5)}</strong> de desconto futuro ({(Math.floor(Math.floor(800*(parseFloat(cfgRate)||1))/100)*(parseFloat(cfgRedeem)||5)/800*100).toFixed(1)}% de retorno)
+                    Com estas taxas: pedido de <strong style={{color:'var(--text)'}}>R$800</strong> gera <strong style={{color:'#ffc800'}}>{Math.floor(800*(parseFloat(cfgRate)||1))} pts</strong> → vale <strong style={{color:'#ffc800'}}>{hideBal ? 'R$ ••••••' : `R$ ${Math.floor(Math.floor(800*(parseFloat(cfgRate)||1))/100)*(parseFloat(cfgRedeem)||5)}`}</strong> de desconto futuro ({(Math.floor(Math.floor(800*(parseFloat(cfgRate)||1))/100)*(parseFloat(cfgRedeem)||5)/800*100).toFixed(1)}% de retorno)
                   </div>
                   <button onClick={saveConfig} style={{padding:'7px 18px',background:'var(--accent)',border:'none',borderRadius:8,color:'#000',fontWeight:700,fontSize:'0.75rem',cursor:'pointer',fontFamily:"'Space Mono',monospace"}}>SALVAR CONFIG</button>
                 </div>
@@ -60,7 +60,7 @@
                           </div>
                           <div style={{textAlign:'right'}}>
                             <div style={{fontFamily:"'Space Mono',monospace",fontWeight:700,color:'#ffc800',fontSize:'0.9rem'}}>⭐ {c.points||0} pts</div>
-                            <div style={{fontSize:'0.65rem',color:'var(--muted)'}}>R$ {(c.total_spent||0).toLocaleString('pt-BR')} gasto</div>
+                            <div style={{fontSize:'0.65rem',color:'var(--muted)'}}>{hideBal ? 'R$ ••••••' : `R$ ${(c.total_spent||0).toLocaleString('pt-BR')}`} gasto</div>
                           </div>
                           <button onClick={()=>{ setAdjustModal(c); setAdjustDelta(''); }} style={{background:'none',border:'1px solid var(--border)',borderRadius:8,color:'var(--muted)',cursor:'pointer',fontSize:'0.7rem',padding:'4px 10px',whiteSpace:'nowrap'}}>✏️ Ajustar</button>
                         </div>
