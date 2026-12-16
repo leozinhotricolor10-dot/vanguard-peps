@@ -1,4 +1,37 @@
 // @fragmento do App() — lógica 1/8: abre function App(), useState/useEffect iniciais e rotas por hash. Antes: src/novo/loja.jsx | depois: 02-notificacoes-status.part.jsx. Não é JS válido sozinho: tools/montar.js junta na ordem de src/manifest.json (esta linha é descartada).
+const DEFAULT_SITE_SETTINGS = {
+  whatsapp: '447418333521',
+  entryGate: {
+    enabled: true,
+    title: 'Verificação Obrigatória — 18+ & Uso em Pesquisa',
+    body: 'A Vanguard Peptides fornece compostos de alta pureza destinados exclusivamente para fins de pesquisa científica laboratorial. Não são medicamentos e não se destinam a uso humano ou veterinário. Confirme que possui 18 anos ou mais para continuar.'
+  },
+  topNotice: ''
+};
+
+function cleanWaPhone(num) {
+  const digits = String(num == null ? '' : num).replace(/\D/g, '');
+  return digits.length >= 8 ? digits : DEFAULT_SITE_SETTINGS.whatsapp;
+}
+
+function normalizeSiteSettings(raw) {
+  let obj = raw;
+  if (typeof obj === 'string') {
+    try { obj = JSON.parse(obj); } catch { obj = null; }
+  }
+  if (!obj || typeof obj !== 'object') obj = {};
+  const eg = (obj.entryGate && typeof obj.entryGate === 'object') ? obj.entryGate : {};
+  return {
+    whatsapp: cleanWaPhone(obj.whatsapp),
+    entryGate: {
+      enabled: typeof eg.enabled === 'boolean' ? eg.enabled : DEFAULT_SITE_SETTINGS.entryGate.enabled,
+      title: typeof eg.title === 'string' && eg.title.trim() ? eg.title.trim() : DEFAULT_SITE_SETTINGS.entryGate.title,
+      body: typeof eg.body === 'string' && eg.body.trim() ? eg.body.trim() : DEFAULT_SITE_SETTINGS.entryGate.body,
+    },
+    topNotice: typeof obj.topNotice === 'string' ? obj.topNotice : DEFAULT_SITE_SETTINGS.topNotice,
+  };
+}
+
 function App() {
   const [orders, setOrders] = useState(loadOrders);
   const [products, setProducts] = useState(loadProducts);
@@ -300,6 +333,48 @@ function App() {
   const [freteLoading, setFreteLoading] = useState(false);
   const [freteError, setFreteError] = useState('');
   const [freteOriginCep, setFreteOriginCep] = useState('');
+  const [siteSettings, setSiteSettings] = useState(() => {
+    try { return normalizeSiteSettings(JSON.parse(localStorage.getItem('vg-site-settings') || 'null')); }
+    catch { return normalizeSiteSettings(null); }
+  });
+  const [cfgWhatsapp, setCfgWhatsapp] = useState(() => siteSettings.whatsapp);
+  const [cfgGateEnabled, setCfgGateEnabled] = useState(() => siteSettings.entryGate.enabled);
+  const [cfgGateTitle, setCfgGateTitle] = useState(() => siteSettings.entryGate.title);
+  const [cfgGateBody, setCfgGateBody] = useState(() => siteSettings.entryGate.body);
+  const [cfgSaving, setCfgSaving] = useState(false);
+
+  function applySiteSettings(raw) {
+    const norm = normalizeSiteSettings(raw);
+    setSiteSettings(norm);
+    setCfgWhatsapp(norm.whatsapp);
+    setCfgGateEnabled(norm.entryGate.enabled);
+    setCfgGateTitle(norm.entryGate.title);
+    setCfgGateBody(norm.entryGate.body);
+    try { localStorage.setItem('vg-site-settings', JSON.stringify(norm)); } catch {}
+    return norm;
+  }
+
+  async function saveSiteSettings(nextRaw, okMsg) {
+    const next = normalizeSiteSettings(nextRaw);
+    setCfgSaving(true);
+    try {
+      if (sb) {
+        const { error } = await sb.from('site_config').upsert({ key: 'site_settings', value: JSON.stringify(next) });
+        if (error) {
+          showToast('Erro ao salvar configurações: ' + error.message, 'error');
+          return false;
+        }
+      }
+      applySiteSettings(next);
+      showToast(okMsg || 'Configurações salvas!', 'success');
+      return true;
+    } catch (e) {
+      showToast('Erro ao salvar configurações: ' + e.message, 'error');
+      return false;
+    } finally {
+      setCfgSaving(false);
+    }
+  }
 
   const [declPeso, setDeclPeso] = useState('0.3');
   const [declLarg, setDeclLarg] = useState('6');

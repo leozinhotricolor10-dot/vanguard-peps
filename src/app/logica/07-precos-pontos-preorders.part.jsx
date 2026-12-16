@@ -139,7 +139,7 @@
         '🔢 *Quantidade:* ' + (parseInt(form.qty)||1) + ' unidade(s)\n' +
         '🔖 *Reserva:* ' + reservaNum
       );
-      window.open('https://wa.me/447418333521?text=' + msg, '_blank');
+      window.open('https://wa.me/' + cleanWaPhone(siteSettings.whatsapp) + '?text=' + msg, '_blank');
     }
   }
 

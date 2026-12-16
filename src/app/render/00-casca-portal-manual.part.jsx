@@ -18,6 +18,7 @@
         orderSuccessCode={orderSuccessCode} setOrderSuccessCode={setOrderSuccessCode} orderSuccessPix={orderSuccessPix} setOrderSuccessPix={setOrderSuccessPix}
         trackQuery={trackQuery} setTrackQuery={setTrackQuery} searchOrders={searchOrders} trackResults={trackResults} trackLoading={trackLoading} statusLabel={statusLabel}
         freteDestCep={freteDestCep} setFreteDestCep={setFreteDestCep} freteResults={freteResults} freteLoading={freteLoading} freteError={freteError} calcularFrete={calcularFrete}
+        siteSettings={siteSettings} showToast={showToast}
         notices={notices.filter(n => !dismissedNotices.includes(n.id))} onVersionTap={versionTap} versionTag="v2.c3f658c"
       />}
 

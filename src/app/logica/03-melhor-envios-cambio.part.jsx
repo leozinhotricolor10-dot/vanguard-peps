@@ -17,8 +17,8 @@
     if (!sb) return;
     sb.from('site_config').select('value').eq('key','origin_cep').single()
       .then(({ data }) => { if (data?.value) setFreteOriginCep(data.value); });
-    // Combos e regra de pontos: mesma fonte que a Edge Function create-order usa
-    sb.from('site_config').select('key,value').in('key', ['bundles', 'points_config', 'bestsellers'])
+    // Combos, regra de pontos e configurações dinâmicas da loja
+    sb.from('site_config').select('key,value').in('key', ['bundles', 'points_config', 'bestsellers', 'site_settings'])
       .then(({ data, error }) => {
         if (error || !Array.isArray(data)) return;
         const bs = data.find(r => r.key === 'bestsellers');
@@ -34,6 +34,13 @@
               setPointsConfig(cfg); setCfgRate(String(rate)); setCfgRedeem(String(redeem));
               try { localStorage.setItem('vg-points-config', JSON.stringify(cfg)); } catch {}
             }
+          } catch {}
+        }
+        const ss = data.find(r => r.key === 'site_settings');
+        if (ss && ss.value) {
+          try {
+            const parsed = typeof ss.value === 'string' ? JSON.parse(ss.value) : ss.value;
+            applySiteSettings(parsed);
           } catch {}
         }
       });

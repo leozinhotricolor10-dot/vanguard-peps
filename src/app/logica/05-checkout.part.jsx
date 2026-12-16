@@ -162,7 +162,7 @@ Frete: ${freight.value === 0 ? 'GRÁTIS' : 'R$ ' + freight.value.toLocaleString(
 
       // Só abre WhatsApp e limpa carrinho após save confirmado.
       // Com PIX automático o cliente paga na tela de concluído; o WhatsApp vira botão opcional.
-      const waUrl = `https://wa.me/447418333521?text=${encodeURIComponent(msgComCodigo)}`;
+      const waUrl = `https://wa.me/${cleanWaPhone(siteSettings.whatsapp)}?text=${encodeURIComponent(msgComCodigo)}`;
       if (orderPix && orderCode) setOrderSuccessPix({ code: orderCode, pix: orderPix, waUrl, total: totalFinal });
       else window.open(waUrl, '_blank');
       persistOrders(orders.filter(o => o._supabase || (o.buyerName || '').toLowerCase() !== myName.toLowerCase()));

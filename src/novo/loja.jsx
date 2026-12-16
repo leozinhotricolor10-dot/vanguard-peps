@@ -1,3 +1,19 @@
+function nvFindGuide(p) {
+  if (!p || typeof PRODUCT_GUIDES === 'undefined' || !PRODUCT_GUIDES) return null;
+  const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+  const idKey = norm(p.id);
+  const skuKey = norm(p.sku);
+  const nameKey = norm(p.name);
+  if (PRODUCT_GUIDES[p.id]) return PRODUCT_GUIDES[p.id];
+  if (PRODUCT_GUIDES[idKey]) return PRODUCT_GUIDES[idKey];
+  for (const key of Object.keys(PRODUCT_GUIDES)) {
+    const nk = norm(key);
+    if (idKey === nk || idKey.startsWith(nk) || nameKey.startsWith(nk)) return PRODUCT_GUIDES[key];
+  }
+  if (/^cu\d*/.test(skuKey) && PRODUCT_GUIDES.ghkcu) return PRODUCT_GUIDES.ghkcu;
+  return null;
+}
+
 function NovaLoja(P) {
   const { products, categories, effectivePrice, availableStock, myOrders, myTotal, cartCount,
     quickAdd, updateQtyInCart, removeFromCart, addPackToCart, savePreorder,
@@ -8,7 +24,10 @@ function NovaLoja(P) {
     disclaimer, setDisclaimer, isSubmitting, submitOrder, orderSuccessCode, setOrderSuccessCode, orderSuccessPix, setOrderSuccessPix,
     trackQuery, setTrackQuery, searchOrders, trackResults, trackLoading, statusLabel,
     freteDestCep, setFreteDestCep, freteResults, freteLoading, freteError, calcularFrete,
-    notices, onVersionTap, versionTag } = P;
+    notices, onVersionTap, versionTag, siteSettings, showToast } = P;
+
+  const waNumber = String((siteSettings && siteSettings.whatsapp) || '447418333521').replace(/\D/g, '') || '447418333521';
+  const waHref = (text) => `https://wa.me/${waNumber}${text ? '?text=' + encodeURIComponent(text) : ''}`;
 
   const initial = (window.history.state && window.history.state.nv) || nvStateFromUrl();
   const [screen, setScreen] = React.useState(initial.s || 'loja');
@@ -18,8 +37,23 @@ function NovaLoja(P) {
   const [pre, setPre] = React.useState(null); // { product, name, whatsapp, qty }
   const [faqOpen, setFaqOpen] = React.useState('0-0');
   const [doneCode, setDoneCode] = React.useState(null);
+  const [menuOpen, setMenuOpen] = React.useState(false);
+  const [guideOpen, setGuideOpen] = React.useState(null);
+  const [linkCopied, setLinkCopied] = React.useState(false);
+  const [gateOk, setGateOk] = React.useState(() => {
+    try { return window.sessionStorage.getItem('vg-gate-ok') === '1'; } catch { return false; }
+  });
+  const hotRef = React.useRef(null);
+
+  const acceptGate = () => {
+    setGateOk(true);
+    try { window.sessionStorage.setItem('vg-gate-ok', '1'); } catch {}
+  };
+  const gateCfg = (siteSettings && siteSettings.entryGate) || {};
+  const showGate = gateCfg.enabled !== false && !gateOk;
 
   function go(s, id) {
+    setMenuOpen(false);
     const depth = ((window.history.state && window.history.state.nv && window.history.state.nv.d) || 0) + 1;
     // Produto ganha endereço próprio (/p/<código>); o resto fica na home da loja nova
     const prod = s === 'produto' && products.find(p => p.id === id);
@@ -28,10 +62,24 @@ function NovaLoja(P) {
     setScreen(s); setPid(id || null); window.scrollTo(0, 0);
   }
   React.useEffect(() => {
-    const onPop = e => { const st = (e.state && e.state.nv) || nvStateFromUrl(); setScreen(st.s || 'loja'); setPid(st.pid || null); };
+    const onPop = e => { setMenuOpen(false); const st = (e.state && e.state.nv) || nvStateFromUrl(); setScreen(st.s || 'loja'); setPid(st.pid || null); };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
+  React.useEffect(() => {
+    setGuideOpen(null);
+    setLinkCopied(false);
+  }, [pid]);
+  React.useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = e => { if (e.key === 'Escape') setMenuOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
+  const stepHot = dir => {
+    const el = hotRef.current;
+    if (el) el.scrollBy({ left: dir * 310, behavior: 'smooth' });
+  };
   // PIX automático (Atenas Pay) do pedido recém-criado: { code, pix:{copia_cola,qr,expires_at}, waUrl, total }
   const [donePix, setDonePix] = React.useState(null);
   const [donePaid, setDonePaid] = React.useState(false);
@@ -122,6 +170,9 @@ function NovaLoja(P) {
   const header = (
     <header className="nv-top">
       <div className="nv-wrap">
+        <button className="nv-ico nv-mobmenu" onClick={() => setMenuOpen(m => !m)} aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'} aria-expanded={menuOpen}>
+          <NvIcon d={menuOpen ? NV_ICONS.x : NV_ICONS.menu} size={22} />
+        </button>
         <button className="nv-logo" onClick={() => go('loja')}>VANGUARD</button>
         <div role="navigation" className="nv-links" aria-label="Principal">
           <button onClick={() => go('rastrear')}>Rastrear pedido</button>
@@ -138,6 +189,19 @@ function NovaLoja(P) {
           </button>
         </div>
       </div>
+      {menuOpen && (
+        <div role="navigation" className="nv-drawer" aria-label="Menu de navegação">
+          <button className={screen === 'loja' ? 'on' : ''} onClick={() => go('loja')}>Catálogo</button>
+          <button className={screen === 'calc' ? 'on' : ''} onClick={() => go('calc')}>Calculadora de dose</button>
+          <button className={screen === 'rastrear' ? 'on' : ''} onClick={() => go('rastrear')}>Rastrear pedido</button>
+          <button className={screen === 'frete' ? 'on' : ''} onClick={() => go('frete')}>Simular frete</button>
+          <button className={screen === 'artigos' || screen === 'artigo' ? 'on' : ''} onClick={() => go('artigos')}>Artigos</button>
+          <button className={screen === 'faq' ? 'on' : ''} onClick={() => go('faq')}>Dúvidas (FAQ)</button>
+          <a className="nv-drawer-wa" href={waHref('Olá! Vim pelo site da Vanguard e gostaria de tirar uma dúvida.')} target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>
+            <NvIcon d={NV_ICONS.whatsapp} size={18} /> Falar no WhatsApp
+          </a>
+        </div>
+      )}
     </header>
   );
 
@@ -149,7 +213,7 @@ function NovaLoja(P) {
           <a href="#" onClick={e => { e.preventDefault(); go('artigos'); }}>Artigos</a>
           <a href="#" onClick={e => { e.preventDefault(); go('faq'); }}>Dúvidas</a>
           <a href="#" onClick={e => { e.preventDefault(); go('frete'); }}>Simular frete</a>
-          <a href="https://wa.me/447418333521" target="_blank" rel="noreferrer">WhatsApp</a>
+          <a href={waHref()} target="_blank" rel="noreferrer">WhatsApp</a>
           <span onClick={onVersionTap} style={{ fontFamily: "'Space Mono',monospace", fontSize: 11, opacity: .6, userSelect: 'none' }}>{versionTag}</span>
         </span>
       </div>
@@ -206,20 +270,39 @@ function NovaLoja(P) {
 
   if (screen === 'loja') {
     const activeNotices = (notices || []).slice(0, 1);
+    const topNoticeText = siteSettings && siteSettings.topNotice && String(siteSettings.topNotice).trim();
+    const isFiltering = cat !== 'all' || !!q.trim();
     body = (
       <div className="nv-wrap nv-home">
+        {topNoticeText && <div className="nv-notice">{topNoticeText}</div>}
         {activeNotices.map(n => <div key={n.id} className="nv-notice">{n.text}</div>)}
-        <div style={{ paddingTop: 16 }}>
+        <div id="nv-catalogo" style={{ paddingTop: 16 }}>
           <label htmlFor="nv-busca" style={{ position: 'absolute', left: -9999 }}>Buscar produto</label>
-          <div className="nv-search"><NvIcon d={NV_ICONS.search} size={18} w={2} /><input id="nv-busca" placeholder="Buscar: tirzepatida, GHK-Cu..." value={q} onChange={e => setQ(e.target.value)} /></div>
+          <div className="nv-search">
+            <NvIcon d={NV_ICONS.search} size={18} w={2} />
+            <input id="nv-busca" placeholder="Buscar: tirzepatida, GHK-Cu..." value={q} onChange={e => setQ(e.target.value)} />
+            {q && <button type="button" className="nv-search-clear" onClick={() => setQ('')} aria-label="Limpar busca"><NvIcon d={NV_ICONS.x} size={16} w={2.2} /></button>}
+          </div>
         </div>
         <div role="navigation" className="nv-chips" aria-label="Categorias">
           {categories.filter(c => c.id === 'all' || shop.some(p => p.category === c.id)).map(c => <button key={c.id} className={'nv-chip' + (cat === c.id ? ' on' : '')} aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>{c.id === 'all' ? 'Todos' : c.name}</button>)}
         </div>
+        {isFiltering && (
+          <div className="nv-rescount">
+            <span>{visible.length === 1 ? '1 produto encontrado' : `${visible.length} produtos encontrados`}</span>
+            <button type="button" onClick={() => { setCat('all'); setQ(''); }}>Limpar filtros</button>
+          </div>
+        )}
         {cat === 'all' && !q.trim() && hot.length > 0 && (
           <section className="nv-sec nv-hotsec" aria-label="Mais vendidos">
-            <h2 className="nv-h2">Mais vendidos</h2>
-            <NvMarquee items={hot} render={(p, idx, key, copy) => {
+            <div className="nv-sechead">
+              <h2 className="nv-h2">Mais vendidos</h2>
+              <div className="nv-marq-ctrls">
+                <button type="button" className="nv-marq-btn" onClick={() => stepHot(-1)} aria-label="Anterior"><NvIcon d={NV_ICONS.chevLeft} size={18} w={2.1} /></button>
+                <button type="button" className="nv-marq-btn" onClick={() => stepHot(1)} aria-label="Próximo"><NvIcon d={NV_ICONS.chevRight} size={18} w={2.1} /></button>
+              </div>
+            </div>
+            <NvMarquee scrollRef={hotRef} items={hot} render={(p, idx, key, copy) => {
                 const out = availableStock(p.id) === 0;
                 return (
                   <div key={key} className="nv-hot" {...(copy ? { 'aria-hidden': 'true', 'data-copy': '1' } : {})}>
@@ -267,9 +350,9 @@ function NovaLoja(P) {
           {visible.length === 0 && <div className="nv-box" style={{ gridColumn: '1/-1' }}>
             {q.trim()
               ? <><div style={{ fontWeight: 600, marginBottom: 6 }}>Nada encontrado para "{q}".</div>
-                <a href="https://wa.me/447418333521" target="_blank" rel="noreferrer">Falar com a gente pelo WhatsApp</a></>
+                <a href={waHref(`Olá! Procurei por "${q}" no site e não encontrei.`)} target="_blank" rel="noreferrer">Falar com a gente pelo WhatsApp</a></>
               : <><div style={{ fontWeight: 600, marginBottom: 6 }}>Estamos atualizando o catálogo.</div>
-                <a href="https://wa.me/447418333521" target="_blank" rel="noreferrer">Falar com a gente pelo WhatsApp</a></>}
+                <a href={waHref('Olá! Vim pelo site da Vanguard e gostaria de consultar disponibilidade.')} target="_blank" rel="noreferrer">Falar com a gente pelo WhatsApp</a></>}
           </div>}
           {visible.map((p, idx) => {
             const out = availableStock(p.id) === 0;
@@ -349,6 +432,9 @@ function NovaLoja(P) {
     const p = product;
     const out = availableStock(p.id) === 0;
     const packs = p.packs || [];
+    const guide = nvFindGuide(p);
+    const isInsumo = p.category === 'insumos';
+    const waProdMsg = p.sku ? `Olá! Tenho uma dúvida sobre ${p.name} (${p.sku}).` : `Olá! Tenho uma dúvida sobre ${p.name}.`;
     body = (
       <div className="nv-wrap nv-narrow nv-pdp-wrap">
         <Back title={p.name} />
@@ -361,6 +447,10 @@ function NovaLoja(P) {
           {p.compounds && <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 12, color: 'var(--ac)' }}>{p.compounds}</span>}
           {p.desc && <p className="nv-sub">{p.desc}</p>}
           <div style={{ fontSize: 22 }}>{priceLine(p)}</div>
+          <div className="nv-pdp-trust">
+            <NvIcon d={NV_ICONS.shield} size={15} w={2} />
+            <span>PIX com frete grátis · Confirmação automática · Pureza ≥ 99%</span>
+          </div>
         </section>
         {packs.length > 0 && !out && (
           <section className="nv-sec">
@@ -379,16 +469,67 @@ function NovaLoja(P) {
             })}
           </section>
         )}
-        <section className="nv-sec" style={{ paddingBottom: 30 }}>
+        <section className="nv-sec">
           {out
             ? <button className="nv-btn" style={{ background: 'transparent', border: '1px solid rgba(255,196,107,.5)', color: 'var(--warn)' }} onClick={() => setPre({ product: p, name: checkout.nomeCompleto || '', whatsapp: checkout.telefone || '', qty: 1 })}>Reservar no próximo lote</button>
             : <button className="nv-btn" onClick={() => quickAdd(p)}>{qtyOf(p.id) ? `Adicionar mais um (${qtyOf(p.id)} no carrinho)` : 'Adicionar ao carrinho'}</button>}
           <button className="nv-btn2" onClick={() => go('calc')}>Abrir calculadora de dose</button>
+          <a className="nv-btn2 nv-btn-wa" href={waHref(waProdMsg)} target="_blank" rel="noreferrer">
+            <NvIcon d={NV_ICONS.whatsapp} size={18} /> Tirar dúvida no WhatsApp
+          </a>
           <button className="nv-btn2" style={{ border: 'none', color: 'var(--mu)', height: 44 }} onClick={async () => {
             const url = 'https://vanguardpep.com/p/' + nvSlugOf(p);
-            try { if (navigator.share) await navigator.share({ title: p.name, url }); else { await navigator.clipboard.writeText(url); alert('Link copiado: ' + url); } } catch {}
-          }}>Compartilhar link deste produto</button>
+            try {
+              if (navigator.share) {
+                await navigator.share({ title: p.name, url });
+              } else {
+                let copied = false;
+                try { await navigator.clipboard.writeText(url); copied = true; } catch {}
+                if (!copied) {
+                  try {
+                    const ta = document.createElement('textarea');
+                    ta.value = url; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+                    document.body.appendChild(ta); ta.select(); copied = document.execCommand('copy'); document.body.removeChild(ta);
+                  } catch {}
+                }
+                if (copied) {
+                  if (showToast) showToast('Link copiado ✓', 'success');
+                  setLinkCopied(true);
+                  setTimeout(() => setLinkCopied(false), 2500);
+                }
+              }
+            } catch {}
+          }}>{linkCopied ? 'Link copiado ✓' : 'Compartilhar link deste produto'}</button>
         </section>
+
+        <section className="nv-sec nv-pdp-specs" aria-label="Ficha técnica">
+          <div className="nv-pdp-specs-h">
+            <NvIcon d={NV_ICONS.flask} size={16} w={2} />
+            <h2>Ficha técnica</h2>
+          </div>
+          <div className="nv-spec-row"><span>SKU</span><b>{p.sku || String(p.id || '').toUpperCase()}</b></div>
+          <div className="nv-spec-row"><span>Pureza</span><b>{isInsumo ? 'Grau laboratorial estéril' : '≥ 99% HPLC'}</b></div>
+          <div className="nv-spec-row"><span>Armazenamento</span><b>{isInsumo ? 'Local fresco, ao abrigo da luz' : 'Liofilizado em local fresco; refrigerado (2–8 °C) após reconstituição'}</b></div>
+          <div className="nv-spec-row"><span>Destinação</span><b>Uso exclusivo para pesquisa</b></div>
+        </section>
+
+        {guide && guide.length > 0 && (
+          <section className="nv-sec nv-guide-acc" style={{ paddingBottom: 30 }} aria-label="Guia do produto">
+            <h2 className="nv-sech" style={{ fontSize: 15 }}>Guia de reconstituição e protocolo</h2>
+            {guide.map((sec, gi) => {
+              const open = guideOpen === gi;
+              return (
+                <div key={gi} className={'nv-guide-it' + (open ? ' on' : '')}>
+                  <button type="button" aria-expanded={open} onClick={() => setGuideOpen(open ? null : gi)}>
+                    <span>{sec.title}</span>
+                    <span className="nv-guide-ch"><NvIcon d={NV_ICONS.chev} size={18} w={2} /></span>
+                  </button>
+                  {open && <div className="nv-guide-body">{sec.body}</div>}
+                </div>
+              );
+            })}
+          </section>
+        )}
         </div>
         </div>
       </div>
@@ -703,16 +844,60 @@ function NovaLoja(P) {
     </div>
   );
 
+  const showHero = screen === 'loja' && cat === 'all' && !q.trim();
+
   return (
     <div className="nv">
       <style>{NOVO_CSS}</style>
+      {showGate && <NvEntryGate gate={gateCfg} onAccept={acceptGate} />}
       {header}
+      {showHero && (
+        <section className="nv-hero" aria-label="Vanguard Labs">
+          <div className="nv-wrap nv-hero-in">
+            <span className="nv-kick">VANGUARD LABS · PUREZA ≥ 99%</span>
+            <h1 className="nv-h1">Peptídeos de alta pureza com envio rápido para todo o Brasil.</h1>
+            <p className="nv-sub">Lotes selecionados, frete grátis no PIX com confirmação automática e suporte direto.</p>
+            <div className="nv-hero-btns">
+              <a
+                href="#nv-catalogo"
+                className="nv-btn"
+                onClick={e => {
+                  e.preventDefault();
+                  const el = document.getElementById('nv-catalogo');
+                  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+              >
+                Ver catálogo <NvIcon d={NV_ICONS.arrow} size={17} w={2.2} />
+              </a>
+              <button type="button" className="nv-btn2" onClick={() => go('calc')}>Calculadora de dose</button>
+            </div>
+            <div className="nv-hero-trust">
+              <span>PIX com <b>frete grátis</b></span>
+              <span>Confirmação automática</span>
+              <span>Envio rápido</span>
+              <span>Pureza <b>≥ 99%</b></span>
+            </div>
+          </div>
+        </section>
+      )}
       {screen === 'loja' && <NvSorteio products={shop} go={go} />}
       {screen === 'loja' && <NvInstallBanner />}
-      {screen === 'loja' && <div className="nv-wrap"><div className="nv-strip"><span>PIX com <b>frete grátis</b></span><span>Envio rápido</span><span>Pureza ≥ 99%</span></div></div>}
+      {screen === 'loja' && !showHero && <div className="nv-wrap"><div className="nv-strip"><span>PIX com <b>frete grátis</b></span><span>Envio rápido</span><span>Pureza ≥ 99%</span></div></div>}
       <div role="main">{body}</div>
       {footer}
       {cartBar}
+      {screen !== 'checkout' && screen !== 'done' && !showGate && (
+        <a
+          className={'nv-wa-fab' + (cartCount > 0 ? ' raised' : '')}
+          href={waHref('Olá! Vim pelo site da Vanguard e gostaria de tirar uma dúvida.')}
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Falar no WhatsApp"
+        >
+          <NvIcon d={NV_ICONS.whatsapp} size={20} />
+          <span>WhatsApp</span>
+        </a>
+      )}
       {pre && (
         <div className="nv-sheet" onClick={e => { if (e.target === e.currentTarget) setPre(null); }}>
           <div role="dialog" aria-label="Reservar produto">

@@ -12,14 +12,25 @@ const NV_ICONS = {
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
   check: <path d="M5 12l5 5 9-10" />,
   chev: <path d="M6 9l6 6 6-6" />,
+  chevLeft: <path d="M15 6l-6 6 6 6" />,
+  chevRight: <path d="M9 6l6 6-6 6" />,
   x: <path d="M6 6l12 12M18 6L6 18" />,
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  shield: <path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z" />,
+  flask: <><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 001.3 2h12.4a1.5 1.5 0 001.3-2L14 9V3" /><path d="M7 15h10" /></>,
+  whatsapp: <path fill="currentColor" stroke="none" d="M12.04 2C6.54 2 2.08 6.46 2.08 11.96c0 1.94.55 3.75 1.52 5.29L2 22l4.89-1.56a9.92 9.92 0 005.15 1.44h.01c5.5 0 9.96-4.46 9.96-9.96C22.01 6.46 17.54 2 12.04 2zm5.8 14.15c-.24.68-1.41 1.3-1.96 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.8-4.18-4.95-4.38-.14-.2-1.18-1.57-1.18-3 0-1.43.75-2.13 1.02-2.42.27-.29.59-.36.79-.36h.57c.18 0 .43-.07.67.51.24.59.82 2.04.89 2.19.07.15.12.33.02.53-.1.2-.15.32-.3.5-.14.18-.31.4-.44.54-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.37 1.46.3.15.47.12.64-.08.18-.2.74-.86.94-1.15.2-.3.4-.25.67-.15.27.1 1.72.81 2.01.96.3.15.49.22.57.34.08.12.08.7-.16 1.38z" />,
   calc: <><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8 7h8" /><path d="M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01" /></>,
 };
 
 // Carrossel continuo "Mais vendidos": rAF mexe no scrollLeft (leve), copias aria-hidden emendam o loop.
 // Pausa: hover (mouse), toque/arraste, roda/scroll manual; retoma ~2,5s depois. reduced-motion = estatico.
-function NvMarquee({ items, render }) {
+function NvMarquee({ items, render, scrollRef }) {
   const ref = React.useRef(null);
+  const setEl = React.useCallback((node) => {
+    ref.current = node;
+    if (typeof scrollRef === 'function') scrollRef(node);
+    else if (scrollRef && typeof scrollRef === 'object') scrollRef.current = node;
+  }, [scrollRef]);
   const [reduced] = React.useState(() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } });
   const [sets, setSets] = React.useState(3);
   const n = items.length;
@@ -87,10 +98,60 @@ function NvMarquee({ items, render }) {
       window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp);
     };
   }, [reduced, n, sets]);
-  if (reduced) return <div className="nv-hotrow">{items.map((p, i) => render(p, i, p.id, false))}</div>;
+  if (reduced) return <div className="nv-hotrow" ref={setEl}>{items.map((p, i) => render(p, i, p.id, false))}</div>;
   const out = [];
   for (let s = 0; s < sets; s++) items.forEach((p, i) => out.push(render(p, i, p.id + '~' + s, s > 0)));
-  return <div className="nv-hotrow nv-marq" ref={ref}>{out}</div>;
+  return <div className="nv-hotrow nv-marq" ref={setEl}>{out}</div>;
+}
+
+function NvEntryGate({ gate, onAccept }) {
+  const [ageOk, setAgeOk] = React.useState(false);
+  const [ruoOk, setRuoOk] = React.useState(false);
+  const [declined, setDeclined] = React.useState(false);
+  const canEnter = ageOk && ruoOk;
+  const title = (gate && gate.title) || 'Verificação de idade e uso em pesquisa';
+  const body = (gate && gate.body) || 'A Vanguard Labs disponibiliza peptídeos de alta pureza destinados exclusivamente à pesquisa científica e laboratorial. Os produtos não se destinam a uso humano ou veterinário. Você deve ter 18 anos ou mais para acessar.';
+  React.useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
+  }, []);
+  return (
+    <div className="nv-gate-back" role="dialog" aria-modal="true" aria-labelledby="nv-gate-title">
+      <div className="nv-gate">
+        <div className="nv-gate-head">
+          <span className="nv-gate-brand">VANGUARD</span>
+          <span className="nv-kick"><NvIcon d={NV_ICONS.shield} size={14} w={2} /> Verificação obrigatória</span>
+        </div>
+        {declined ? (
+          <div className="nv-gate-body">
+            <h2 id="nv-gate-title">Acesso restrito</h2>
+            <p>Para acessar o catálogo da Vanguard Labs é obrigatório confirmar que você possui 18 anos ou mais e que os produtos são destinados exclusivamente para pesquisa.</p>
+            <button type="button" className="nv-btn2" onClick={() => setDeclined(false)}>Voltar ao aviso</button>
+          </div>
+        ) : (
+          <div className="nv-gate-body">
+            <h2 id="nv-gate-title">{title}</h2>
+            <p>{body}</p>
+            <div className="nv-gate-checks">
+              <label className={'nv-gate-chk' + (ageOk ? ' on' : '')}>
+                <input type="checkbox" checked={ageOk} onChange={e => setAgeOk(e.target.checked)} />
+                <span>Confirmo que tenho <b>18 anos ou mais</b> (maioridade legal).</span>
+              </label>
+              <label className={'nv-gate-chk' + (ruoOk ? ' on' : '')}>
+                <input type="checkbox" checked={ruoOk} onChange={e => setRuoOk(e.target.checked)} />
+                <span>Confirmo que o acesso e a aquisição destinam-se <b>exclusivamente para pesquisa científica</b>.</span>
+              </label>
+            </div>
+            <div className="nv-gate-actions">
+              <button type="button" className="nv-btn" disabled={!canEnter} onClick={onAccept}>Confirmar e entrar</button>
+              <button type="button" className="nv-btn2 nv-gate-exit" onClick={() => setDeclined(true)}>Sair</button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
 }
 
 function NvProdImg({ p, eager, ratio, className, alt }) {

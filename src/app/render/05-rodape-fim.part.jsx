@@ -11,13 +11,13 @@
         <div style={{marginBottom:14,fontFamily:"'Space Mono',monospace",fontSize:"0.65rem",color:"var(--muted)"}}>
           📧 <a href="mailto:admin@vanguardpep.com" style={{color:"var(--accent)",textDecoration:"none",opacity:0.85}}>admin@vanguardpep.com</a>
           <span style={{margin:"0 10px",opacity:0.3}}>·</span>
-          <a href="https://wa.me/447418333521" target="_blank" style={{color:"var(--accent)",textDecoration:"none",opacity:0.85}}>💬 WhatsApp</a>
+          <a href={`https://wa.me/${cleanWaPhone(siteSettings.whatsapp)}`} target="_blank" rel="noopener noreferrer" style={{color:"var(--accent)",textDecoration:"none",opacity:0.85}}>💬 WhatsApp</a>
         </div>
         <div className="footer-links">
           <a className="footer-link" href="#" onClick={e=>{e.preventDefault();setLegalModal('privacy');}}>Política de Privacidade</a>
           <a className="footer-link" href="#" onClick={e=>{e.preventDefault();setLegalModal('terms');}}>Termos de Uso</a>
           <a className="footer-link" href="#" onClick={e=>{e.preventDefault();setLegalModal('research');}}>Research Use Only</a>
-          <a className="footer-link" href="https://wa.me/447418333521" target="_blank">Contato</a>
+          <a className="footer-link" href={`https://wa.me/${cleanWaPhone(siteSettings.whatsapp)}`} target="_blank" rel="noopener noreferrer">Contato</a>
         </div>
         <div className="footer-copy">© {new Date().getFullYear()} Vanguard Labs · vanguardpep.com</div>
       </footer>
