@@ -4,6 +4,7 @@
 const EXPENSE_CATEGORIES_VG = {
   operacional:  { key: 'operacional',  label: 'Operacional',  icon: '⚙️', fullLabel: '⚙️ Operacional' },
   embalagem:    { key: 'embalagem',    label: 'Embalagem',    icon: '📦', fullLabel: '📦 Embalagem' },
+  rotulos:      { key: 'rotulos',      label: 'Rótulos',      icon: '🏷️', fullLabel: '🏷️ Rótulos' },
   marketing:    { key: 'marketing',    label: 'Marketing',    icon: '📣', fullLabel: '📣 Marketing' },
   frete_manual: { key: 'frete_manual', label: 'Frete manual', icon: '🏍️', fullLabel: '🏍️ Frete manual' },
   laboratorio:  { key: 'laboratorio',  label: 'Laboratório',  icon: '🧪', fullLabel: '🧪 Laboratório' },
@@ -338,6 +339,7 @@ function computeVanguardFinancials({
     perdas: totalPerdas,
     operacional: manualByCategory.operacional || 0,
     embalagem: manualByCategory.embalagem || 0,
+    rotulos: manualByCategory.rotulos || 0,
     marketing: manualByCategory.marketing || 0,
     frete_manual: manualByCategory.frete_manual || 0,
     laboratorio: manualByCategory.laboratorio || 0,
@@ -352,6 +354,7 @@ function computeVanguardFinancials({
     { key: 'perdas',       label: 'Perdas (Extravio/Apreensão)', icon: '⚠️', color: '#ff6b81' },
     { key: 'operacional',  label: EXPENSE_CATEGORIES_VG.operacional.label,  icon: EXPENSE_CATEGORIES_VG.operacional.icon,  color: '#64a0ff' },
     { key: 'embalagem',    label: EXPENSE_CATEGORIES_VG.embalagem.label,    icon: EXPENSE_CATEGORIES_VG.embalagem.icon,    color: '#a78bfa' },
+    { key: 'rotulos',      label: EXPENSE_CATEGORIES_VG.rotulos.label,      icon: EXPENSE_CATEGORIES_VG.rotulos.icon,      color: '#2dd4bf' },
     { key: 'marketing',    label: EXPENSE_CATEGORIES_VG.marketing.label,    icon: EXPENSE_CATEGORIES_VG.marketing.icon,    color: '#f472b6' },
     { key: 'frete_manual', label: EXPENSE_CATEGORIES_VG.frete_manual.label, icon: EXPENSE_CATEGORIES_VG.frete_manual.icon, color: '#fb923c' },
     { key: 'laboratorio',  label: EXPENSE_CATEGORIES_VG.laboratorio.label,  icon: EXPENSE_CATEGORIES_VG.laboratorio.icon,  color: '#38bdf8' },
@@ -451,6 +454,50 @@ function computeVanguardFinancials({
       };
     });
 
+  // ── FRETE REAL, MEDIAS POR PEDIDO & PRECISAO DOS CUSTOS ────────────────────
+  const freteCobradoClientes = finRound2(confirmedOrds.reduce((s, o) => s + (Number(o._freight) || 0), 0));
+  const freteRealPago = finRound2(totalFreteEnvio);
+  const freteEstimadoPix = finRound2(totalFretePixAbsorvido);
+  const freteTotalCusto = finRound2(freteRealPago + freteEstimadoPix);
+  const freteAbsorvidoBolso = finRound2(Math.max(0, freteTotalCusto - freteCobradoClientes));
+  const pedidosSemFreteReal = confirmedOrds.filter(o => !safeAllShip[o.id]);
+
+  const freightStats = {
+    freteCobradoClientes,
+    freteRealPago,
+    freteEstimadoPix,
+    freteTotalCusto,
+    freteAbsorvidoBolso,
+    pedidosSemFreteReal,
+  };
+
+  const confirmedCount = confirmedOrds.length;
+  const unitAverages = {
+    confirmedCount,
+    avgReceitaPorPedido: confirmedCount > 0 ? finRound2(receitaBruta / confirmedCount) : 0,
+    avgCustoPorPedido: confirmedCount > 0 ? finRound2(totalDespesas / confirmedCount) : 0,
+    avgLucroPorPedido: confirmedCount > 0 ? finRound2(lucroOperacional / confirmedCount) : 0,
+    avgFretePorPedido: confirmedCount > 0 ? finRound2(freteTotalCusto / confirmedCount) : 0,
+  };
+
+  const missingCostProductIds = new Set();
+  confirmedOrds.forEach(o => {
+    const items = o._items && o._items.length ? o._items : [{ peptideId: o.peptideId, qty: o.qty || 1 }];
+    items.forEach(it => {
+      if (!it || !it.peptideId) return;
+      const p = safeProducts.find(x => x.id === it.peptideId);
+      if (!p || !(Number(p._custoVial) > 0)) {
+        missingCostProductIds.add(it.peptideId);
+      }
+    });
+  });
+  const missingCostProductsCount = missingCostProductIds.size;
+  const accuracy = {
+    missingFreightCount: pedidosSemFreteReal.length,
+    missingCostProductsCount,
+    isComplete: pedidosSemFreteReal.length === 0 && missingCostProductsCount === 0,
+  };
+
   return {
     // Escopo / pedidos
     sbOrders,
@@ -518,6 +565,11 @@ function computeVanguardFinancials({
     costsByCategory,
     costsByCategoryMap,
     monthlySeries,
+
+    // Raio-X do frete, medias unitarias e precisao
+    freightStats,
+    unitAverages,
+    accuracy,
   };
 }
 

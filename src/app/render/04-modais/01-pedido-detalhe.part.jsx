@@ -1,7 +1,7 @@
 // @fragmento do App() — render modais: detalhe do pedido (orderDetail, editor de itens). Antes: 00-senha-admin.part.jsx | depois: 02-pedido-manual.part.jsx. Não é JS válido sozinho: tools/montar.js junta na ordem de src/manifest.json (esta linha é descartada).
       {/* ORDER DETAIL MODAL */}
       {orderDetail && (
-        <div className="modal-overlay" onClick={()=>{ setOrderDetail(null); setEditItemsMode(false); setDiscountInput(null); setEditCustomer(null); setEditOrderDate(null); }}>
+        <div className="modal-overlay" onClick={()=>{ setOrderDetail(null); setEditItemsMode(false); setDiscountInput(null); setEditCustomer(null); setEditOrderDate(null); setOrderShipEdit(null); }}>
           <div className="modal" onClick={e=>e.stopPropagation()} style={{maxWidth:480,maxHeight:'85vh',overflowY:'auto'}}>
             <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}}>
               <div>
@@ -240,6 +240,85 @@
               );
             })()}
 
+            {/* Frete real pago (custo efetivo para o financeiro: Motoboy / Melhor Envios / Correios) */}
+            {(() => {
+              const realShip = shippingCosts[orderDetail.id];
+              const isEd = orderShipEdit && orderShipEdit.id === orderDetail.id;
+              const carrierOpts = ['Motoboy', 'Melhor Envios', 'Correios', 'Outro'];
+              const curCarrier = isEd ? orderShipEdit.carrier : (realShip?.carrier || (isMotoboyOrder(orderDetail) ? 'Motoboy' : 'Melhor Envios'));
+              const opts = curCarrier && !carrierOpts.includes(curCarrier) ? [curCarrier, ...carrierOpts] : carrierOpts;
+              return (
+                <div style={{background:'var(--bg2)',borderRadius:10,padding:'12px 14px',marginBottom:10}}>
+                  <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:isEd||realShip?8:4}}>
+                    <div style={{fontFamily:"'Space Mono',monospace",fontSize:"0.6rem",color:'var(--accent)',letterSpacing:'1px'}}>🚚 FRETE REAL PAGO</div>
+                    {!isEd && (
+                      <button
+                        type="button"
+                        onClick={() => setOrderShipEdit({ id: orderDetail.id, cost: realShip ? String(realShip.cost ?? '') : '', carrier: realShip?.carrier || (isMotoboyOrder(orderDetail) ? 'Motoboy' : 'Melhor Envios') })}
+                        style={{background:'none',border:'none',color:'var(--accent)',fontSize:'0.66rem',cursor:'pointer',padding:0}}
+                      >
+                        {realShip ? 'editar' : '+ Informar frete pago (R$)'}
+                      </button>
+                    )}
+                  </div>
+                  {isEd ? (
+                    <div style={{display:'flex',gap:6,flexWrap:'wrap',alignItems:'center'}}>
+                      <input
+                        autoFocus
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        placeholder="Valor R$"
+                        value={orderShipEdit.cost}
+                        onChange={e => setOrderShipEdit(s => ({ ...s, cost: e.target.value }))}
+                        onKeyDown={e => {
+                          if (e.key === 'Enter') { setOrderShippingCost(orderDetail, orderShipEdit.cost, orderShipEdit.carrier); setOrderShipEdit(null); }
+                          if (e.key === 'Escape') setOrderShipEdit(null);
+                        }}
+                        style={{width:105,padding:'8px 10px',background:'var(--surface)',border:'1px solid rgba(0,229,195,0.4)',borderRadius:7,color:'var(--text)',fontFamily:"'Space Mono',monospace",fontSize:'0.84rem'}}
+                      />
+                      <select
+                        value={orderShipEdit.carrier}
+                        onChange={e => setOrderShipEdit(s => ({ ...s, carrier: e.target.value }))}
+                        style={{flex:1,minWidth:120,padding:'8px 10px',background:'var(--surface)',border:'1px solid var(--border)',borderRadius:7,color:'var(--text)',fontSize:'0.8rem'}}
+                      >
+                        {opts.map(c => <option key={c} value={c}>{c}</option>)}
+                      </select>
+                      <button
+                        type="button"
+                        title="Salvar frete"
+                        onClick={() => { setOrderShippingCost(orderDetail, orderShipEdit.cost, orderShipEdit.carrier); setOrderShipEdit(null); }}
+                        style={{padding:'8px 13px',background:'rgba(0,229,195,0.16)',border:'1px solid rgba(0,229,195,0.45)',borderRadius:7,color:'var(--accent)',fontWeight:700,fontSize:'0.78rem',cursor:'pointer'}}
+                      >✓</button>
+                      {realShip && (
+                        <button
+                          type="button"
+                          title="Remover frete"
+                          onClick={() => { setOrderShippingCost(orderDetail, null); setOrderShipEdit(null); }}
+                          style={{padding:'8px 10px',background:'rgba(255,80,80,0.08)',border:'1px solid rgba(255,80,80,0.35)',borderRadius:7,color:'#ff6b81',fontSize:'0.78rem',cursor:'pointer'}}
+                        >🗑</button>
+                      )}
+                      <button
+                        type="button"
+                        title="Cancelar"
+                        onClick={() => setOrderShipEdit(null)}
+                        style={{padding:'8px 10px',background:'none',border:'1px solid var(--border)',borderRadius:7,color:'var(--muted)',fontSize:'0.78rem',cursor:'pointer'}}
+                      >✕</button>
+                    </div>
+                  ) : realShip ? (
+                    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',fontSize:'0.82rem'}}>
+                      <span style={{color:'var(--muted)'}}>{realShip.carrier || 'Frete'}{realShip.date ? ` · ${realShip.date}` : ''}</span>
+                      <span style={{fontFamily:"'Space Mono',monospace",fontWeight:700,color:'var(--accent)'}}>{nvFmtA(realShip.cost)}</span>
+                    </div>
+                  ) : (
+                    <div style={{fontSize:'0.72rem',color:'var(--muted)'}}>
+                      Nenhum frete real informado{isMotoboyOrder(orderDetail) ? ' (Motoboy)' : ''}. Informe o valor pago para refletir no lucro real.
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+
             {/* Pagamento + Obs */}
             <div style={{display:'grid',gridTemplateColumns: orderDetail._notes ? '1fr 1fr' : '1fr',gap:10,marginBottom:16}}>
               {orderDetail._payment && (
@@ -307,7 +386,7 @@
                 ⚠️ MARCAR COMO EXTRAVIADO (100% prejuízo)
               </button>
             )}
-            <button onClick={()=>{ setOrderDetail(null); setEditItemsMode(false); setDiscountInput(null); }} style={{width:'100%',padding:'11px',background:'none',border:'1px solid var(--border)',borderRadius:10,color:'var(--muted)',cursor:'pointer',fontFamily:"'Space Mono',monospace",fontSize:'0.72rem'}}>Fechar</button>
+            <button onClick={()=>{ setOrderDetail(null); setEditItemsMode(false); setDiscountInput(null); setOrderShipEdit(null); }} style={{width:'100%',padding:'11px',background:'none',border:'1px solid var(--border)',borderRadius:10,color:'var(--muted)',cursor:'pointer',fontFamily:"'Space Mono',monospace",fontSize:'0.72rem'}}>Fechar</button>
           </div>
         </div>
       )}

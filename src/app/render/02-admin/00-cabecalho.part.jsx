@@ -11,14 +11,20 @@
                 </button>
               </div>
             ) : <>
-            <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:0}}>
+            <div className="nva-topbar" style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,flexWrap:'wrap',marginBottom:0}}>
               <div>
                 <div className="page-tag">▸ ADMINISTRADOR</div>
                 <div className="page-title">{novoAdmin ? (NVA_ITEMS.find(i => i.id === nvaActive) || {}).label : 'Painel Admin'}</div>
               </div>
               {/* 🔔 Bell icon */}
-              <div style={{position:'relative',marginTop:novoAdmin?0:8,display:'flex',gap:8,alignItems:'center'}}>
+              <div className="nva-topbar-acts" style={{position:'relative',marginTop:novoAdmin?0:8,display:'flex',gap:8,alignItems:'center'}}>
                 {novoAdmin && <button className="nva-exit" onClick={()=>{ setView('catalog'); window.scrollTo(0,0); }}>← Loja</button>}
+                <button
+                  type="button"
+                  onClick={() => setQuickExpenseOpen(true)}
+                  title="Lançar gasto rápido"
+                  style={{background:'var(--accent, #00e5c3)',border:'none',borderRadius:10,padding:'8px 13px',cursor:'pointer',color:'#04110e',fontWeight:700,fontSize:'0.78rem',fontFamily:"'DM Sans',sans-serif",lineHeight:1.15,whiteSpace:'nowrap',minHeight:36}}
+                >+ Gasto</button>
                 <button onClick={toggleHideBal} aria-label={hideBal ? 'Mostrar saldo' : 'Esconder saldo'} title={hideBal ? 'Mostrar saldo' : 'Esconder saldo'} style={{background:'var(--card)',border:'1px solid var(--border)',borderRadius:10,padding:'8px 13px',cursor:'pointer',color:'var(--text)',fontSize:'1.1rem',lineHeight:1}}>{hideBal ? '🙈' : '👁'}</button>
                 <button
                   onClick={() => { setNotifOpen(o => { if (!o) markAllRead(); return !o; }); }}
@@ -58,6 +64,135 @@
                 )}
               </div>
             </div>
+
+            {quickExpenseOpen && (() => {
+              const QUICK_EXP_PRESETS = [
+                { key: 'embalagem',    label: '📦 Caixas / Embalagem', desc: 'Caixas e embalagem' },
+                { key: 'rotulos',      label: '🏷️ Rótulos / Adesivos',  desc: 'Rótulos e adesivos' },
+                { key: 'frete_manual', label: '🏍️ Motoboy / Frete',     desc: 'Motoboy / Frete avulso' },
+                { key: 'laboratorio',  label: '🧪 Insumos / Lab',       desc: 'Insumos laboratoriais' },
+                { key: 'marketing',    label: '📣 Anúncios',            desc: 'Anúncios e marketing' },
+                { key: 'operacional',  label: '⚙️ Outro',               desc: '' },
+              ];
+              const qInp = { width: '100%', boxSizing: 'border-box', padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(0,229,195,0.18)', background: '#0f1c28', color: '#eaf4f7', fontSize: '0.88rem', fontFamily: "'DM Sans',sans-serif", outline: 'none' };
+              const qLbl = { display: 'block', fontSize: '0.68rem', fontFamily: "'Space Mono',monospace", letterSpacing: '0.6px', textTransform: 'uppercase', color: '#8aa4b2', marginBottom: 5 };
+              return (
+                <div
+                  className="vgf-qmodal-back"
+                  onClick={() => setQuickExpenseOpen(false)}
+                  onKeyDown={e => { if (e.key === 'Escape') setQuickExpenseOpen(false); }}
+                  style={{ position: 'fixed', inset: 0, zIndex: 2600, background: 'rgba(3,8,12,0.78)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}
+                >
+                  <form
+                    className="vgf-qmodal"
+                    onClick={e => e.stopPropagation()}
+                    onSubmit={submitQuickExpense}
+                    style={{ width: '100%', maxWidth: 460, background: '#0a1219', border: '1px solid rgba(0,229,195,0.22)', borderRadius: 16, padding: 20, boxShadow: '0 20px 50px rgba(0,0,0,0.6)', color: '#eaf4f7' }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+                      <div>
+                        <div style={{ fontFamily: "'Space Mono',monospace", fontSize: '0.62rem', letterSpacing: '1.4px', textTransform: 'uppercase', color: '#00e5c3' }}>DESPESA RÁPIDA</div>
+                        <div style={{ fontFamily: "'Syne',sans-serif", fontSize: '1.15rem', fontWeight: 700, marginTop: 2 }}>Lançar gasto rápido</div>
+                      </div>
+                      <button
+                        type="button"
+                        aria-label="Fechar"
+                        onClick={() => setQuickExpenseOpen(false)}
+                        style={{ background: 'transparent', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 8, width: 34, height: 34, color: '#8aa4b2', cursor: 'pointer', fontSize: '0.95rem' }}
+                      >✕</button>
+                    </div>
+
+                    <div className="vgf-presets" style={{ display: 'flex', flexWrap: 'wrap', gap: 7, marginBottom: 16 }}>
+                      {QUICK_EXP_PRESETS.map(p => {
+                        const active = quickExpDraft.categoria === p.key;
+                        return (
+                          <button
+                            key={p.key}
+                            type="button"
+                            className={`vgf-preset${active ? ' on' : ''}`}
+                            onClick={() => {
+                              setQuickExpDraft(d => ({ ...d, categoria: p.key, desc: p.desc }));
+                              setTimeout(() => { try { quickExpValRef.current && quickExpValRef.current.focus(); } catch {} }, 10);
+                            }}
+                            style={{
+                              padding: '7px 11px', borderRadius: 999, cursor: 'pointer', fontSize: '0.76rem', fontWeight: 600,
+                              fontFamily: "'DM Sans',sans-serif",
+                              border: `1px solid ${active ? '#00e5c3' : 'rgba(0,229,195,0.16)'}`,
+                              background: active ? 'rgba(0,229,195,0.14)' : '#0f1c28',
+                              color: active ? '#00e5c3' : '#cfe3ec',
+                            }}
+                          >{p.label}</button>
+                        );
+                      })}
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 130px', gap: 10, marginBottom: 12 }}>
+                      <div>
+                        <label style={qLbl}>Valor (R$)</label>
+                        <input
+                          ref={quickExpValRef}
+                          autoFocus
+                          type="number"
+                          step="0.01"
+                          min="0.01"
+                          required
+                          placeholder="0,00"
+                          value={quickExpDraft.valor}
+                          onChange={e => setQuickExpDraft(d => ({ ...d, valor: e.target.value }))}
+                          style={{ ...qInp, fontFamily: "'Space Mono',monospace", fontSize: '1rem', fontWeight: 700, borderColor: 'rgba(0,229,195,0.38)' }}
+                        />
+                      </div>
+                      <div>
+                        <label style={qLbl}>Data</label>
+                        <input
+                          type="text"
+                          placeholder="DD/MM/AAAA"
+                          value={quickExpDraft.data}
+                          onChange={e => setQuickExpDraft(d => ({ ...d, data: e.target.value }))}
+                          style={{ ...qInp, fontFamily: "'Space Mono',monospace", fontSize: '0.82rem' }}
+                        />
+                      </div>
+                    </div>
+
+                    <div style={{ marginBottom: 12 }}>
+                      <label style={qLbl}>Descrição</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="ex: Caixas térmicas 50un, Motoboy centro..."
+                        value={quickExpDraft.desc}
+                        onChange={e => setQuickExpDraft(d => ({ ...d, desc: e.target.value }))}
+                        style={qInp}
+                      />
+                    </div>
+
+                    <div style={{ marginBottom: 16 }}>
+                      <label style={qLbl}>Fornecedor / Obs (opcional)</label>
+                      <input
+                        type="text"
+                        placeholder="ex: PackBR, Gráfica, Uber Flash..."
+                        value={quickExpDraft.fornecedor}
+                        onChange={e => setQuickExpDraft(d => ({ ...d, fornecedor: e.target.value }))}
+                        style={qInp}
+                      />
+                    </div>
+
+                    <div style={{ display: 'flex', gap: 10 }}>
+                      <button
+                        type="button"
+                        onClick={() => setQuickExpenseOpen(false)}
+                        style={{ flex: 1, height: 42, borderRadius: 10, border: '1px solid rgba(255,255,255,0.12)', background: 'transparent', color: '#8aa4b2', fontWeight: 600, fontSize: '0.84rem', cursor: 'pointer' }}
+                      >Cancelar</button>
+                      <button
+                        type="submit"
+                        disabled={quickExpDraft.saving}
+                        style={{ flex: 2, height: 42, borderRadius: 10, border: 'none', background: '#00e5c3', color: '#04110e', fontWeight: 700, fontSize: '0.86rem', cursor: quickExpDraft.saving ? 'wait' : 'pointer', fontFamily: "'DM Sans',sans-serif" }}
+                      >{quickExpDraft.saving ? 'Salvando...' : '✓ Salvar gasto'}</button>
+                    </div>
+                  </form>
+                </div>
+              );
+            })()}
 
             {/* FILTRO DE MÊS GLOBAL — vale para pedidos, financeiro, pré-orders, mapa (não afeta estoque/produtos) */}
             <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',margin:'12px 0',padding:'8px 12px',borderRadius:10,border:`1px solid ${adminMonthKey?'rgba(255,170,0,0.45)':'var(--border)'}`,background:adminMonthKey?'rgba(255,170,0,0.08)':'var(--card)'}}>

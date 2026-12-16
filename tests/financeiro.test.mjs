@@ -22,16 +22,20 @@ const PRODUCTS_NO_COST = [
   { id: 'bpc-10', sku: 'BC10', name: 'BPC-157 10mg', price: 500 },
 ];
 
-test('EXPENSE_CATEGORIES_VG defines all 6 Brazilian categories with labels', () => {
+test('EXPENSE_CATEGORIES_VG defines all 7 Brazilian categories with labels including rotulos', () => {
   const keys = Object.keys(EXPENSE_CATEGORIES_VG);
   assert.deepEqual(keys, [
     'operacional',
     'embalagem',
+    'rotulos',
     'marketing',
     'frete_manual',
     'laboratorio',
     'outros',
   ]);
+  assert.equal(EXPENSE_CATEGORIES_VG.rotulos.label, 'Rótulos');
+  assert.equal(EXPENSE_CATEGORIES_VG.rotulos.icon, '🏷️');
+  assert.equal(EXPENSE_CATEGORIES_VG.rotulos.fullLabel, '🏷️ Rótulos');
   for (const k of keys) {
     assert.ok(EXPENSE_CATEGORIES_VG[k].label.length > 0);
     assert.ok(EXPENSE_CATEGORIES_VG[k].fullLabel.includes(EXPENSE_CATEGORIES_VG[k].label));
@@ -439,4 +443,215 @@ test('buildVanguardFinanceCsv outputs UTF-8 BOM, RFC-4180 semicolon escaping, DR
   assert.ok(csv.includes('"[Fornecedor ""A""; Ltda] Caixas"'));
   assert.ok(csv.includes('VG-999;2026-12-03;'));
   assert.ok(!csv.includes('Carrinho'));
+});
+
+test('rotulos expense category reconciles in costsByCategory and exports in CSV', () => {
+  const orders = [
+    {
+      id: 'ord-rot',
+      _supabase: true,
+      _code: 'VG-500',
+      buyerName: 'Clinica Beta',
+      status: 'pago',
+      _total: 1000,
+      _payment: 'pix',
+      createdAt: '2026-12-10T10:00:00Z',
+      _items: [{ peptideId: 'reta-10', qty: 1 }],
+    },
+  ];
+  const despesas = [
+    { id: 10, desc: 'Adesivos termicos 1000un', valor: 145.5, categoria: 'rotulos', data: '10/12/2026' },
+  ];
+  const shippingCosts = {
+    'ord-rot': { cost: 30, carrier: 'Motoboy', orderId: 'ord-rot', date: '10/12/2026', manual: true },
+  };
+
+  const fin = computeVanguardFinancials({ orders, products: PRODUCTS, despesas, shippingCosts });
+
+  assert.equal(fin.manualByCategory.rotulos, 145.5);
+  assert.equal(fin.costsByCategoryMap.rotulos, 145.5);
+  const rotEntry = fin.costsByCategory.find(c => c.key === 'rotulos');
+  assert.ok(rotEntry);
+  assert.equal(rotEntry.label, 'Rótulos');
+  assert.equal(rotEntry.icon, '🏷️');
+  assert.equal(rotEntry.amount, 145.5);
+
+  const sumAmounts = fin.costsByCategory.reduce((s, c) => s + c.amount, 0);
+  assert.ok(Math.abs(sumAmounts - fin.totalDespesas) < 0.001);
+
+  const csv = buildVanguardFinanceCsv(fin, orders, despesas, 'Dez/2026');
+  assert.ok(csv.includes('10/12/2026;Rótulos;Adesivos termicos 1000un;145,50'));
+});
+
+test('freightStats computes charged, real paid, estimated PIX, out-of-pocket absorbed, and missing list', () => {
+  const orders = [
+    // PIX order with real freight recorded (charged 0, real 38)
+    {
+      id: 'o-pix-real',
+      _supabase: true,
+      status: 'enviado',
+      _total: 1000,
+      _freight: 0,
+      _payment: 'pix',
+      createdAt: '2026-12-01T10:00:00Z',
+      _items: [{ peptideId: 'reta-10', qty: 1 }],
+    },
+    // PIX order without real freight (charged 0, estimated PIX 60)
+    {
+      id: 'o-pix-missing',
+      _supabase: true,
+      status: 'pago',
+      _total: 1000,
+      _freight: 0,
+      _payment: 'pix',
+      createdAt: '2026-12-02T10:00:00Z',
+      _items: [{ peptideId: 'reta-10', qty: 1 }],
+    },
+    // Card order charging R$50 freight with real freight R$32
+    {
+      id: 'o-card-real',
+      _supabase: true,
+      status: 'entregue',
+      _total: 550,
+      _freight: 50,
+      _payment: 'cartao_1x',
+      createdAt: '2026-12-03T10:00:00Z',
+      _items: [{ peptideId: 'bpc-10', qty: 1 }],
+    },
+    // Pending order must not affect freightStats
+    {
+      id: 'o-pend',
+      _supabase: true,
+      status: 'pendente',
+      _total: 560,
+      _freight: 60,
+      _payment: 'cartao_1x',
+      createdAt: '2026-12-04T10:00:00Z',
+      _items: [{ peptideId: 'bpc-10', qty: 1 }],
+    },
+  ];
+  const shippingCosts = {
+    'o-pix-real': { cost: 38, carrier: 'Motoboy', orderId: 'o-pix-real', date: '01/12/2026' },
+    'o-card-real': { cost: 32, carrier: 'SEDEX', orderId: 'o-card-real', date: '03/12/2026' },
+  };
+
+  const fin = computeVanguardFinancials({ orders, products: PRODUCTS, shippingCosts, freteFixoPix: 60 });
+
+  assert.equal(fin.freightStats.freteCobradoClientes, 50);
+  assert.equal(fin.freightStats.freteRealPago, 70);
+  assert.equal(fin.freightStats.freteEstimadoPix, 60);
+  assert.equal(fin.freightStats.freteTotalCusto, 130);
+  assert.equal(fin.freightStats.freteAbsorvidoBolso, 80); // max(0, 130 - 50)
+  assert.deepEqual(fin.freightStats.pedidosSemFreteReal.map(o => o.id), ['o-pix-missing']);
+
+  // When customer freight charged exceeds total freight cost, absorbed is clamped to 0
+  const finProfitShip = computeVanguardFinancials({
+    orders: [orders[2]],
+    products: PRODUCTS,
+    shippingCosts: { 'o-card-real': { cost: 32, carrier: 'SEDEX' } },
+  });
+  assert.equal(finProfitShip.freightStats.freteCobradoClientes, 50);
+  assert.equal(finProfitShip.freightStats.freteTotalCusto, 32);
+  assert.equal(finProfitShip.freightStats.freteAbsorvidoBolso, 0);
+});
+
+test('unitAverages returns zeros when confirmedCount is 0 and exact averages when orders exist', () => {
+  const emptyFin = computeVanguardFinancials({ orders: [], products: PRODUCTS });
+  assert.deepEqual(emptyFin.unitAverages, {
+    confirmedCount: 0,
+    avgReceitaPorPedido: 0,
+    avgCustoPorPedido: 0,
+    avgLucroPorPedido: 0,
+    avgFretePorPedido: 0,
+  });
+
+  const orders = [
+    {
+      id: 'u-1',
+      _supabase: true,
+      status: 'pago',
+      _total: 1000,
+      _payment: 'pix',
+      createdAt: '2026-12-01T10:00:00Z',
+      _items: [{ peptideId: 'reta-10', qty: 1 }], // cogs 300
+    },
+    {
+      id: 'u-2',
+      _supabase: true,
+      status: 'entregue',
+      _total: 500,
+      _payment: 'pix',
+      createdAt: '2026-12-02T10:00:00Z',
+      _items: [{ peptideId: 'bpc-10', qty: 1 }], // cogs 150
+    },
+  ];
+  const shippingCosts = {
+    'u-1': { cost: 40, carrier: 'Motoboy' },
+    'u-2': { cost: 20, carrier: 'Motoboy' },
+  };
+  const despesas = [{ id: 1, desc: 'Caixas', valor: 90, categoria: 'embalagem', data: '02/12/2026' }];
+
+  // receita = 1500, cogs = 450, frete = 60, desp = 90 -> totalDespesas = 600, lucro = 900
+  const fin = computeVanguardFinancials({ orders, products: PRODUCTS, shippingCosts, despesas });
+  assert.deepEqual(fin.unitAverages, {
+    confirmedCount: 2,
+    avgReceitaPorPedido: 750,
+    avgCustoPorPedido: 300,
+    avgLucroPorPedido: 450,
+    avgFretePorPedido: 30,
+  });
+});
+
+test('accuracy flags missing freight and distinct products without _custoVial, and reports isComplete when filled', () => {
+  const mixedProducts = [
+    { id: 'reta-10', name: 'Retatrutide 10mg', price: 1000, _custoVial: 300 },
+    { id: 'bpc-10', name: 'BPC-157 10mg', price: 500, _custoVial: 0 },
+    { id: 'ghk-50', name: 'GHK-Cu 50mg', price: 400 },
+  ];
+  const orders = [
+    {
+      id: 'acc-1',
+      _supabase: true,
+      status: 'pago',
+      _total: 1500,
+      _payment: 'pix',
+      createdAt: '2026-12-01T10:00:00Z',
+      _items: [{ peptideId: 'reta-10', qty: 1 }, { peptideId: 'bpc-10', qty: 1 }],
+    },
+    {
+      id: 'acc-2',
+      _supabase: true,
+      status: 'enviado',
+      _total: 900,
+      _payment: 'pix',
+      createdAt: '2026-12-02T10:00:00Z',
+      // bpc-10 repeated -> must count only once; ghk-50 also missing cost -> total 2 distinct products
+      _items: [{ peptideId: 'bpc-10', qty: 1 }, { peptideId: 'ghk-50', qty: 1 }],
+    },
+  ];
+
+  const incomplete = computeVanguardFinancials({
+    orders,
+    products: mixedProducts,
+    shippingCosts: { 'acc-1': { cost: 35, carrier: 'SEDEX' } },
+  });
+  assert.deepEqual(incomplete.accuracy, {
+    missingFreightCount: 1,
+    missingCostProductsCount: 2,
+    isComplete: false,
+  });
+
+  const complete = computeVanguardFinancials({
+    orders: [orders[0]],
+    products: [
+      { id: 'reta-10', name: 'Retatrutide 10mg', price: 1000, _custoVial: 300 },
+      { id: 'bpc-10', name: 'BPC-157 10mg', price: 500, _custoVial: 150 },
+    ],
+    shippingCosts: { 'acc-1': { cost: 35, carrier: 'SEDEX' } },
+  });
+  assert.deepEqual(complete.accuracy, {
+    missingFreightCount: 0,
+    missingCostProductsCount: 0,
+    isComplete: true,
+  });
 });

@@ -210,6 +210,10 @@ function App() {
   const [despesas, setDespesas] = useState(() => { try { return JSON.parse(localStorage.getItem('vg-expenses')||'[]'); } catch { return []; } });
   const [despesaForm, setDespesaForm] = useState({ desc:'', valor:'', categoria:'outros', data: new Date().toLocaleDateString('pt-BR') });
   const [shippingCosts, setShippingCosts] = useState(() => { try { return JSON.parse(localStorage.getItem('vg-shipping-costs')||'{}'); } catch { return {}; } });
+  const [quickExpenseOpen, setQuickExpenseOpen] = useState(false);
+  const [quickExpDraft, setQuickExpDraft] = useState(() => ({ valor: '', desc: '', fornecedor: '', categoria: 'embalagem', data: new Date().toLocaleDateString('pt-BR'), saving: false }));
+  const quickExpValRef = React.useRef(null);
+  const [orderShipEdit, setOrderShipEdit] = useState(null); // { id, cost, carrier } | null
   // Filtro de mês global do admin: 'all' | 'cur' | 'prev' | 'AAAA-MM' (lembrado em vg-admin-month)
   const [adminMonth, setAdminMonthState] = useState(() => { try { return localStorage.getItem('vg-admin-month') || 'all'; } catch { return 'all'; } });
   function setAdminMonth(v) { setAdminMonthState(v); try { localStorage.setItem('vg-admin-month', v); } catch {} }
@@ -220,7 +224,83 @@ function App() {
   const [showStickyDetailCta, setShowStickyDetailCta] = useState(false);
   const detailActionsRef = React.useRef(null);
   function persistDespesas(d) { setDespesas(d); localStorage.setItem('vg-expenses', JSON.stringify(d)); }
-  function persistShippingCosts(s) { setShippingCosts(s); localStorage.setItem('vg-shipping-costs', JSON.stringify(s)); }
+  function persistShippingCosts(s) {
+    setShippingCosts(s);
+    try { localStorage.setItem('vg-shipping-costs', JSON.stringify(s)); } catch {}
+    if (sb && ADMIN_PW) {
+      try {
+        sb.from('site_config')
+          .upsert({ key: 'shipping_costs', value: JSON.stringify(s) })
+          .then(({ error }) => { if (error) console.warn('[Supabase] shipping_costs sync:', error.message); })
+          .catch(err => console.warn('[Supabase] shipping_costs sync:', err && err.message));
+      } catch (err) {
+        console.warn('[Supabase] shipping_costs sync:', err && err.message);
+      }
+    }
+  }
+  function setOrderShippingCost(order, costNum, carrierLabel) {
+    if (!order || order.id == null) return;
+    const parsed = (costNum == null || costNum === '') ? NaN : Number(String(costNum).replace(',', '.'));
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      const next = { ...shippingCosts };
+      delete next[order.id];
+      persistShippingCosts(next);
+      showToast('Frete removido', 'info');
+      return;
+    }
+    const entry = {
+      cost: Math.round(parsed * 100) / 100,
+      carrier: (carrierLabel || (isMotoboyOrder(order) ? 'Motoboy' : 'Frete manual')).trim(),
+      orderId: order.id,
+      date: new Date().toLocaleDateString('pt-BR'),
+      manual: true,
+    };
+    persistShippingCosts({ ...shippingCosts, [order.id]: entry });
+    showToast('Frete real salvo ✓', 'success');
+  }
+  React.useEffect(() => {
+    if (!quickExpenseOpen) return;
+    setQuickExpDraft(d => ({ ...d, data: d.data || new Date().toLocaleDateString('pt-BR'), saving: false }));
+    const t = setTimeout(() => { try { quickExpValRef.current && quickExpValRef.current.focus(); } catch {} }, 40);
+    return () => clearTimeout(t);
+  }, [quickExpenseOpen]);
+  async function submitQuickExpense(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    if (quickExpDraft.saving) return;
+    const v = parseFloat(String(quickExpDraft.valor || '').replace(',', '.'));
+    const cleanDesc = (quickExpDraft.desc || '').trim();
+    const cleanForn = (quickExpDraft.fornecedor || '').trim();
+    if (!Number.isFinite(v) || v <= 0) { showToast('Informe um valor válido (R$)', 'error'); return; }
+    if (!cleanDesc) { showToast('Preencha a descrição do gasto', 'error'); return; }
+    const finalDesc = cleanForn ? `[${cleanForn}] ${cleanDesc}` : cleanDesc;
+    const cat = quickExpDraft.categoria || 'operacional';
+    const dt = (quickExpDraft.data || '').trim() || new Date().toLocaleDateString('pt-BR');
+    const roundedVal = Math.round(v * 100) / 100;
+    setQuickExpDraft(d => ({ ...d, saving: true }));
+    try {
+      let saved = { id: Date.now(), desc: finalDesc, valor: roundedVal, categoria: cat, data: dt };
+      if (sb) {
+        const { data, error } = await sb.from('expenses').insert({ description: finalDesc, value: roundedVal, category: cat, expense_date: dt }).select().single();
+        if (error) {
+          showToast('Erro ao salvar gasto: ' + error.message, 'error');
+          setQuickExpDraft(d => ({ ...d, saving: false }));
+          return;
+        }
+        if (data) saved = { id: data.id, desc: data.description, valor: data.value, categoria: data.category, data: data.expense_date };
+      }
+      setDespesas(ds => {
+        const next = [saved, ...ds];
+        try { localStorage.setItem('vg-expenses', JSON.stringify(next)); } catch {}
+        return next;
+      });
+      setQuickExpDraft({ valor: '', desc: '', fornecedor: '', categoria: 'embalagem', data: new Date().toLocaleDateString('pt-BR'), saving: false });
+      setQuickExpenseOpen(false);
+      showToast('Gasto lançado ✓', 'success');
+    } catch (err) {
+      showToast('Erro ao salvar gasto: ' + (err && err.message ? err.message : 'falha inesperada'), 'error');
+      setQuickExpDraft(d => ({ ...d, saving: false }));
+    }
+  }
   function persistPurchaseOrders(pos) { setPurchaseOrders(pos); localStorage.setItem('vg-purchase-orders', JSON.stringify(pos)); }
   function addPurchaseOrder() {
     if (!poForm.productId || !poForm.qty || parseInt(poForm.qty) <= 0) { showToast('Selecione o produto e a quantidade', 'error'); return; }

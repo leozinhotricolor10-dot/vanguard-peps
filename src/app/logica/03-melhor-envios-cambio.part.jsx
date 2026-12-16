@@ -46,6 +46,38 @@
       });
   }, []);
 
+  // Sincronização em nuvem dos custos reais de frete (site_config.shipping_costs)
+  React.useEffect(() => {
+    if (!adminUnlocked || !sb) return;
+    sb.from('site_config').select('value').eq('key', 'shipping_costs').maybeSingle()
+      .then(({ data, error }) => {
+        if (error) { console.warn('[Supabase] shipping_costs load:', error.message); return; }
+        let remote = {};
+        if (data && data.value) {
+          try {
+            const parsed = typeof data.value === 'string' ? JSON.parse(data.value) : data.value;
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) remote = parsed;
+          } catch {}
+        }
+        let localShip = {};
+        try {
+          const parsedLocal = JSON.parse(localStorage.getItem('vg-shipping-costs') || '{}');
+          if (parsedLocal && typeof parsedLocal === 'object' && !Array.isArray(parsedLocal)) localShip = parsedLocal;
+        } catch {}
+        const merged = { ...localShip, ...remote };
+        const hasLocalExtra = Object.keys(localShip).some(k => !Object.prototype.hasOwnProperty.call(remote, k));
+        setShippingCosts(merged);
+        try { localStorage.setItem('vg-shipping-costs', JSON.stringify(merged)); } catch {}
+        if (hasLocalExtra && ADMIN_PW) {
+          sb.from('site_config')
+            .upsert({ key: 'shipping_costs', value: JSON.stringify(merged) })
+            .then(({ error: upErr }) => { if (upErr) console.warn('[Supabase] shipping_costs push merged:', upErr.message); })
+            .catch(err => console.warn('[Supabase] shipping_costs push merged:', err && err.message));
+        }
+      })
+      .catch(err => console.warn('[Supabase] shipping_costs load:', err && err.message));
+  }, [adminUnlocked]);
+
   async function calcularFrete() {
     const dest = freteDestCep.replace(/\D/g,'');
     if (dest.length !== 8) { setFreteError('CEP inválido. Digite os 8 dígitos.'); return; }

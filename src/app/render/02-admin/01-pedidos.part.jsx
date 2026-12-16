@@ -334,6 +334,86 @@
                                 return parts.length ? <span className="nvp-mut">{parts.map(([l, v]) => `${l} −${nvFmtA(v)}`).join(' · ')}</span> : null; })()}
                               <div className="nvp-sum"><span>Total</span><b>{nvFmtA(sel._total)}</b></div>
                               <span className="nvp-mut">{nvaWhen(sel.createdAt)}{sel._payment ? ' · ' + sel._payment : ''}{sel.tracking_code ? ' · rastreio ' + sel.tracking_code : ''}</span>
+                              {(() => {
+                                const realShip = shippingCosts[sel.id];
+                                const isEd = orderShipEdit && orderShipEdit.id === sel.id;
+                                const carrierOpts = ['Motoboy', 'Melhor Envios', 'Correios', 'Outro'];
+                                const curCarrier = isEd ? orderShipEdit.carrier : (realShip?.carrier || (isMotoboyOrder(sel) ? 'Motoboy' : 'Melhor Envios'));
+                                const opts = curCarrier && !carrierOpts.includes(curCarrier) ? [curCarrier, ...carrierOpts] : carrierOpts;
+                                return (
+                                  <div style={{marginTop:8,paddingTop:8,borderTop:'1px solid rgba(255,255,255,0.07)'}}>
+                                    {isEd ? (
+                                      <div style={{display:'flex',flexDirection:'column',gap:6}}>
+                                        <span className="nvp-lbl" style={{marginBottom:0}}>Frete real pago (R$)</span>
+                                        <div style={{display:'flex',gap:5,alignItems:'center'}}>
+                                          <input
+                                            autoFocus
+                                            type="number"
+                                            step="0.01"
+                                            min="0"
+                                            placeholder="0,00"
+                                            value={orderShipEdit.cost}
+                                            onChange={e => setOrderShipEdit(s => ({ ...s, cost: e.target.value }))}
+                                            onKeyDown={e => {
+                                              if (e.key === 'Enter') { setOrderShippingCost(sel, orderShipEdit.cost, orderShipEdit.carrier); setOrderShipEdit(null); }
+                                              if (e.key === 'Escape') setOrderShipEdit(null);
+                                            }}
+                                            style={{width:86,padding:'5px 8px',borderRadius:7,border:'1px solid rgba(0,229,195,0.35)',background:'var(--bg, #050a0e)',color:'var(--text)',fontFamily:"'Space Mono',monospace",fontSize:'0.78rem'}}
+                                          />
+                                          <select
+                                            value={orderShipEdit.carrier}
+                                            onChange={e => setOrderShipEdit(s => ({ ...s, carrier: e.target.value }))}
+                                            style={{flex:1,minWidth:0,padding:'5px 6px',borderRadius:7,border:'1px solid var(--border)',background:'var(--bg, #050a0e)',color:'var(--text)',fontSize:'0.74rem'}}
+                                          >
+                                            {opts.map(c => <option key={c} value={c}>{c}</option>)}
+                                          </select>
+                                        </div>
+                                        <div style={{display:'flex',gap:5}}>
+                                          <button
+                                            type="button"
+                                            onClick={() => { setOrderShippingCost(sel, orderShipEdit.cost, orderShipEdit.carrier); setOrderShipEdit(null); }}
+                                            style={{flex:1,padding:'5px 8px',borderRadius:7,border:'none',background:'var(--accent, #00e5c3)',color:'#04110e',fontWeight:700,fontSize:'0.72rem',cursor:'pointer'}}
+                                          >✓ Salvar</button>
+                                          {realShip && (
+                                            <button
+                                              type="button"
+                                              title="Remover frete real"
+                                              onClick={() => { setOrderShippingCost(sel, null); setOrderShipEdit(null); }}
+                                              style={{padding:'5px 8px',borderRadius:7,border:'1px solid rgba(255,80,80,0.35)',background:'rgba(255,80,80,0.08)',color:'#ff6b81',fontSize:'0.72rem',cursor:'pointer'}}
+                                            >🗑</button>
+                                          )}
+                                          <button
+                                            type="button"
+                                            onClick={() => setOrderShipEdit(null)}
+                                            style={{padding:'5px 8px',borderRadius:7,border:'1px solid var(--border)',background:'transparent',color:'var(--muted)',fontSize:'0.72rem',cursor:'pointer'}}
+                                          >✕</button>
+                                        </div>
+                                      </div>
+                                    ) : realShip ? (
+                                      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:6,fontSize:'0.76rem'}}>
+                                        <span className="nvp-mut">
+                                          Frete real: <strong style={{color:'var(--text)',fontFamily:"'Space Mono',monospace"}}>{nvFmtA(realShip.cost)}</strong>
+                                          {realShip.carrier ? ` (${realShip.carrier})` : ''}
+                                        </span>
+                                        <button
+                                          type="button"
+                                          onClick={() => setOrderShipEdit({ id: sel.id, cost: String(realShip.cost ?? ''), carrier: realShip.carrier || (isMotoboyOrder(sel) ? 'Motoboy' : 'Melhor Envios') })}
+                                          style={{background:'none',border:'none',color:'var(--accent)',cursor:'pointer',fontSize:'0.7rem',padding:0,whiteSpace:'nowrap'}}
+                                        >editar</button>
+                                      </div>
+                                    ) : (
+                                      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:6,fontSize:'0.74rem'}}>
+                                        <span className="nvp-mut">Frete real: não informado</span>
+                                        <button
+                                          type="button"
+                                          onClick={() => setOrderShipEdit({ id: sel.id, cost: '', carrier: isMotoboyOrder(sel) ? 'Motoboy' : 'Melhor Envios' })}
+                                          style={{background:'rgba(0,229,195,0.08)',border:'1px solid rgba(0,229,195,0.28)',borderRadius:7,color:'var(--accent)',cursor:'pointer',fontSize:'0.68rem',padding:'3px 8px',fontWeight:600,whiteSpace:'nowrap'}}
+                                        >+ Informar frete pago (R$)</button>
+                                      </div>
+                                    )}
+                                  </div>
+                                );
+                              })()}
                             </div>
                             <div className="nvp-sect nvp-pacts">
                               <button className={'nvp-next' + (main.primary ? ' primary' : '')} onClick={main.run}>{main.label}</button>

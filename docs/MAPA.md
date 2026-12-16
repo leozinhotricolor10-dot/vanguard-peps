@@ -7,7 +7,7 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/styles/antigo-1.css` | 232 | 19 |
 | `src/styles/antigo-2.css` | 257 | 19 |
 | `src/core/catalogo.jsx` | 200 | 18 |
-| `src/core/financeiro.jsx` | 627 | 25 |
+| `src/core/financeiro.jsx` | 679 | 27 |
 | `src/core/supabase.jsx` | 154 | 7 |
 | `src/core/conteudo.jsx` | 453 | 33 |
 | `src/core/faq.jsx` | 35 | 2 |
@@ -15,7 +15,7 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/views/portal.jsx` | 160 | 10 |
 | `src/novo/rotas.jsx` | 65 | 4 |
 | `src/novo/css.jsx` | 267 | 25 |
-| `src/novo/admin-shell.jsx` | 229 | 17 |
+| `src/novo/admin-shell.jsx` | 387 | 34 |
 | `src/novo/sorteio-admin.jsx` | 703 | 47 |
 | `src/novo/sorteio-palco.jsx` | 147 | 11 |
 | `src/novo/componentes.jsx` | 298 | 18 |
@@ -23,23 +23,23 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/novo/cotacao-admin.jsx` | 319 | 22 |
 | `src/novo/saque-admin.jsx` | 157 | 11 |
 | `src/novo/loja.jsx` | 924 | 58 |
-| `src/app/logica/01-estado-rotas.part.jsx` | 422 | 28 |
+| `src/app/logica/01-estado-rotas.part.jsx` | 502 | 32 |
 | `src/app/logica/02-notificacoes-status.part.jsx` | 214 | 12 |
-| `src/app/logica/03-melhor-envios-cambio.part.jsx` | 294 | 19 |
+| `src/app/logica/03-melhor-envios-cambio.part.jsx` | 326 | 21 |
 | `src/app/logica/04-supabase-sync.part.jsx` | 383 | 20 |
 | `src/app/logica/05-checkout.part.jsx` | 204 | 10 |
 | `src/app/logica/06-pedido-manual.part.jsx` | 369 | 21 |
 | `src/app/logica/07-precos-pontos-preorders.part.jsx` | 331 | 16 |
 | `src/app/logica/08-carrinho-admin.part.jsx` | 528 | 29 |
 | `src/app/render/00-casca-portal-manual.part.jsx` | 278 | 22 |
-| `src/app/render/02-admin/00-cabecalho.part.jsx` | 119 | 12 |
-| `src/app/render/02-admin/01-pedidos.part.jsx` | 475 | 41 |
+| `src/app/render/02-admin/00-cabecalho.part.jsx` | 254 | 20 |
+| `src/app/render/02-admin/01-pedidos.part.jsx` | 555 | 48 |
 | `src/app/render/02-admin/02-estoque.part.jsx` | 240 | 20 |
 | `src/app/render/02-admin/03-produtos.part.jsx` | 313 | 26 |
 | `src/app/render/02-admin/04-artigos.part.jsx` | 86 | 6 |
 | `src/app/render/02-admin/05-preorders.part.jsx` | 258 | 20 |
 | `src/app/render/02-admin/06-avisos.part.jsx` | 34 | 2 |
-| `src/app/render/02-admin/07-financeiro.part.jsx` | 931 | 68 |
+| `src/app/render/02-admin/07-financeiro.part.jsx` | 1431 | 82 |
 | `src/app/render/02-admin/08-importacao.part.jsx` | 536 | 43 |
 | `src/app/render/02-admin/09-clientes.part.jsx` | 85 | 9 |
 | `src/app/render/02-admin/10-cupons.part.jsx` | 85 | 9 |
@@ -49,7 +49,7 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/app/render/02-admin/14-config.part.jsx` | 142 | 10 |
 | `src/app/render/03-fecha-main.part.jsx` | 5 | 0 |
 | `src/app/render/04-modais/00-senha-admin.part.jsx` | 27 | 2 |
-| `src/app/render/04-modais/01-pedido-detalhe.part.jsx` | 314 | 32 |
+| `src/app/render/04-modais/01-pedido-detalhe.part.jsx` | 393 | 37 |
 | `src/app/render/04-modais/02-pedido-manual.part.jsx` | 183 | 19 |
 | `src/app/render/04-modais/04-legal.part.jsx` | 39 | 5 |
 | `src/app/render/04-modais/05-pix.part.jsx` | 84 | 7 |
@@ -57,7 +57,7 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 | `src/app/render/04-modais/08-cotacao.part.jsx` | 3 | 1 |
 | `src/app/render/05-rodape-fim.part.jsx` | 38 | 2 |
 | `src/main.jsx` | 3 | 0 |
-| **total** | **13743** | |
+| **total** | **14859** | |
 
 ## Conteúdo (nome:linha)
 
@@ -65,7 +65,7 @@ Ordem = `src/manifest.json` (é a ordem de montagem). `.part.jsx` = pedaço do c
 ADINA_CATALOG:4 · DEFAULT_ME_POOL:56 · TEST_ME_POOL:59 · isTestSender:64 · BLOCKED_SENDER_DOCS:65 · CATEGORIES:67 · DEFAULT_PEPTIDES:78 · DEFAULT_BUNDLES:94 · parseBundlesCfg:100 · orderDiscounts:108 · orderItemsSubtotal:117 · manualDiscountFrom:126 · orderTotalWith:132 · loadBundlesCache:137 · BESTSELLERS_DEFAULT:143 · BESTSELLERS_MAX:144 · parseBestsellersCfg:145 · loadBestsellersCache:152 · resolveBestsellers:155 · validarCPF:166 · loadProducts:179 · saveProducts:182
 
 ### `src/core/financeiro.jsx`
-EXPENSE_CATEGORIES_VG:4 · FINANCE_MONTH_NAMES_PT:13 · finRound2:15 · parseBrOrIsoMonthKey:21 · formatMonthKeyPt:77 · calcOrderRevenue:87 · calcOrderCogs:100 · calcMpFeeForOrder:112 · isPixOrderPayment:123 · calcImportCostBrl:128 · computeVanguardFinancials:133 · csvCellPtBr:524 · fmtCsvNumPtBr:532 · buildVanguardFinanceCsv:536 · VanguardFinanceState:595
+EXPENSE_CATEGORIES_VG:4 · FINANCE_MONTH_NAMES_PT:14 · finRound2:16 · parseBrOrIsoMonthKey:22 · formatMonthKeyPt:78 · calcOrderRevenue:88 · calcOrderCogs:101 · calcMpFeeForOrder:113 · isPixOrderPayment:124 · calcImportCostBrl:129 · computeVanguardFinancials:134 · csvCellPtBr:576 · fmtCsvNumPtBr:584 · buildVanguardFinanceCsv:588 · VanguardFinanceState:647
 
 ### `src/core/supabase.jsx`
 DATA_RESET_ID:7 · DATA_RESET_KEYS:8 · SUPABASE_URL:18 · SUPABASE_KEY:19 · sb:20 · ADMIN_PW:34 · ADMIN_TABLE_KEYS:36 · callAdminDb:41 · uploadProductImage:55 · adminQuery:66 · publicApi:112 · DEFAULT_STOCK:123 · loadStock:128 · saveStock:137 · loadOrders:148 · saveOrders:151
@@ -89,7 +89,7 @@ NV_SLUG:3 · PONTOS_VG_VISIVEL:6 · nvSlugOf:12 · NV_HASH_SCREENS:14 · nvState
 NOVO_CSS:1
 
 ### `src/novo/admin-shell.jsx`
-NVA_GROUPS:5 · NVA_ITEMS:30 · nvaActiveItem:32 · NOVO_ADMIN_CSS:38 · NovaAdminShell:170 · NovaAdminSub:202 · NovaAdminInnerTabs:216
+NVA_GROUPS:5 · NVA_ITEMS:30 · nvaActiveItem:32 · NOVO_ADMIN_CSS:38 · NovaAdminShell:328 · NovaAdminSub:360 · NovaAdminInnerTabs:374
 
 ### `src/novo/sorteio-admin.jsx`
 SORTEIO_STATUS_OK:12 · TICKET_VALOR:13 · SORTEIO_LS:14 · SORTEIO_LS_MIGRADO:15 · SORTEIO_ERRO_TABELA:16 · SORTEIO_MESES:17 · sorteioMesSP:20 · sorteioMesLabel:26 · sorteioChaveCliente:31 · sorteioRand:42 · sorteioTickets:49 · sorteioValorPedido:54 · sorteioEscolhe:60 · sorteioLeValor:73 · SORTEIO_TAG_VALOR:84 · sorteioExtraValor:85 · sorteioObsLimpa:90 · sorteioObsComValor:91 · sorteioLoad:96 · sorteioSave:99 · sorteioDeLinha:101 · sorteioParaLinha:105 · sorteioJunta:110 · sorteioTextoLista:117 · sorteioBRL:134 · SORTEIO_EXTRAS_LS:137 · SORTEIO_ERRO_EXTRAS:138 · sorteioExtrasLoad:139 · sorteioExtrasSave:142 · sorteioLimpaNome:144 · SORTEIO_VALOR_LINHA:151 · sorteioParseLista:152 · sorteioNorm:169 · sorteioNomeBate:174 · sorteioParecePlaceholder:182 · SorteioAdmin:186
@@ -113,13 +113,13 @@ SAQUE_ST:6 · saqueBRL:11 · saqueFloor2:12 · saqueData:13 · SAQUE_SKIP_MSG:14
 nvFindGuide:1 · NovaLoja:17
 
 ### `src/app/logica/01-estado-rotas.part.jsx` — lógica 1/8: abre function App(), useState/useEffect iniciais e rotas por hash
-eg:23 · parseHash:40 · setView:57 · toastTimerRef:96 · adminLockRef:101 · adminPwRef:102 · openEditCustomer:148 · editCustomerCep:152 · saveEditCustomer:161 · MANUAL_ORDER_EMPTY:183 · setAdminMonth:215 · detailActionsRef:221 · persistDespesas:222 · persistShippingCosts:223 · persistPurchaseOrders:224 · addPurchaseOrder:225 · receivePurchaseOrder:233 · removePurchaseOrder:241 · callSendersApi:254 · setMeEnv:281 · recoverPoolFromME:289 · fetchMeBalance:311 · ME_DECLARED_ITEM:327 · applySiteSettings:346 · saveSiteSettings:357 · setCartBundles:394 · toggleHideBal:411 · toggleWaAuto:412
+eg:23 · parseHash:40 · setView:57 · toastTimerRef:96 · adminLockRef:101 · adminPwRef:102 · openEditCustomer:148 · editCustomerCep:152 · saveEditCustomer:161 · MANUAL_ORDER_EMPTY:183 · quickExpValRef:215 · setAdminMonth:219 · detailActionsRef:225 · persistDespesas:226 · persistShippingCosts:227 · setOrderShippingCost:241 · submitQuickExpense:267 · persistPurchaseOrders:304 · addPurchaseOrder:305 · receivePurchaseOrder:313 · removePurchaseOrder:321 · callSendersApi:334 · setMeEnv:361 · recoverPoolFromME:369 · fetchMeBalance:391 · ME_DECLARED_ITEM:407 · applySiteSettings:426 · saveSiteSettings:437 · setCartBundles:474 · toggleHideBal:491 · toggleWaAuto:492
 
 ### `src/app/logica/02-notificacoes-status.part.jsx` — lógica 2/8: notificações, artigos, status do pedido, rastreio e WhatsApp de status
 addNotif:7 · markAllRead:18 · clearNotifs:22 · timeAgo:24 · loadArticles:32 · persistArticles:34 · statusLabel:36 · setOrderStatus:46 · markExtraviado:62 · openStatusWhatsApp:71 · isMotoboyCep:88 · isMotoboyOrder:95 · cycleStatus:103 · markGroupShipped:146 · persistOrders:169 · fetchTrackingFromME:173 · saveTrackingManual:195 · sendTrackingWhatsApp:205
 
 ### `src/app/logica/03-melhor-envios-cambio.part.jsx` — lógica 3/8: Melhor Envios (frete, etiqueta), limpar pedidos, busca de pedidos, câmbio
-ME_PROXY:2 · BR_STATE_MAP:4 · normUF:5 · callME:7 · calcularFrete:49 · shipCount:74 · gerarEtiqueta:76 · confirmarEtiqueta:114 · saveMeSettings:195 · clearAllOrders:228 · persistProducts:240 · persistStock:241 · searchOrders:244 · fetchCambio:269
+ME_PROXY:2 · BR_STATE_MAP:4 · normUF:5 · callME:7 · calcularFrete:81 · shipCount:106 · gerarEtiqueta:108 · confirmarEtiqueta:146 · saveMeSettings:227 · clearAllOrders:260 · persistProducts:272 · persistStock:273 · searchOrders:276 · fetchCambio:301
 
 ### `src/app/logica/04-supabase-sync.part.jsx` — lógica 4/8: Supabase (produtos, estoque, clientes, cupons, despesas, importações, pedidos) + realtime
 fetchOrdersFromSupabase:205 · fetchPreordersFromSupabase:257 · loadPublicSnapshot:279
@@ -140,10 +140,10 @@ myOrders:3 · myTotal:4 · bundleInfo:7 · addBundleToCart:14 · openModal:37 ·
 ── CUSTOMER PORTAL ──:25 · ── MANUAL ORDER VIEW ──:40 · Produtos:134 · Dados pessoais:161 · Endereço:174 · Pagamento:192 · Observações:208 · Resumo:214 · NAV:257
 
 ### `src/app/render/02-admin/00-cabecalho.part.jsx` — render admin: abre a view admin, cadeado/login, cabeçalho e botões das abas
-ADMIN:2 · 🔔 Bell icon:19 · TABS:101
+ADMIN:2 · 🔔 Bell icon:19 · TABS:236
 
 ### `src/app/render/02-admin/01-pedidos.part.jsx` — render admin: aba PEDIDOS
-TAB: PEDIDOS:2 · LISTA DE AVISOS DE REPOSIÇÃO:443
+TAB: PEDIDOS:2 · LISTA DE AVISOS DE REPOSIÇÃO:523
 
 ### `src/app/render/02-admin/02-estoque.part.jsx` — render admin: aba ESTOQUE
 TAB: ESTOQUE:2 · ── DIAGNÓSTICO DE ESTOQUE ──:4 · Lotes de origem:153 · PEDIDOS DE REPOSIÇÃO:172 · Form:177 · List:197
@@ -161,7 +161,7 @@ TAB: PRÉ-ORDERS:2 · FORMULÁRIO MANUAL:41 · MODAL EDITAR RESERVA:94 · Produc
 TAB: AVISOS:2
 
 ### `src/app/render/02-admin/07-financeiro.part.jsx` — render admin: aba FINANCEIRO (P&L, importações, despesas)
-TAB: FINANCEIRO:2 · ── TOOLBAR FINANCEIRO ──:175 · ── DRE EM CASCATA ──:192 · ── SAQUE AUTOMÁTICO · ATENAS (src/novo/saque-admin.jsx) ──:409 · ── BREAKDOWN IMPORTAÇÕES ──:412 · ── DESPESAS MANUAIS & FRETES ──:475 · Cards principais:730 · Segunda linha quando há dados de custo:767 · Estoque em Trânsito:789 · Por Status:818 · Lucratividade por Produto — só aparece quando há _custoVial:838 · Ranking de Produtos:861 · Taxa de Conversão Pré-Orders:878 · Projeção Pré-Orders por Produto:897 · Últimos 7 Dias:912
+TAB: FINANCEIRO:2 · 1. HEADER TOOLBAR:333 · 2. ACCURACY / PRECISION BANNER:352 · 3. PRIMARY KPI STRIP (4 CARDS):389 · 4. SECONDARY KPI STRIP (4 CARDS):428 · 5. DRE OPERACIONAL EM CASCATA:465 · 6. SAQUE AUTOMÁTICO · ATENAS:589 · 7. 2-COL GRID 1: EVOLUÇÃO MENSAL + DISTRIBUIÇÃO DE CUSTOS:592 · 9. LIVRO DE COMPRAS & DESPESAS (CAIXAS, RÓTULOS, INSUMOS):933 · 11A. IMPORTAÇÕES — CUSTO vs RECEITA RECUPERADA:1201 · 11B. ESTOQUE EM TRÂNSITO:1280
 
 ### `src/app/render/02-admin/08-importacao.part.jsx` — render admin: aba IMPORTAÇÃO
 TAB: IMPORTAÇÃO:2 · BANNER: modo edição:244 · PARÂMETROS:252 · Segunda linha: outros custos + valor real:285 · Sumário overhead:316 · ITENS:327 · COTAÇÃO — ANÁLISE DE MARGEM:375 · Header:379 · SIMULADOR:408 · AÇÕES:438 · HISTÓRICO:453
@@ -191,7 +191,7 @@ TAB: CONFIG:2 · CEP Origem Simulador:6 · WhatsApp da Loja:33 · Pop-up de Entr
 ADMIN PASSWORD MODAL:2
 
 ### `src/app/render/04-modais/01-pedido-detalhe.part.jsx` — render modais: detalhe do pedido (orderDetail, editor de itens)
-ORDER DETAIL MODAL:2 · Cliente:16 · Itens:47 · EDITOR:58 · Adicionar produto:81 · Total preview:93 · Endereço:141 · Pagamento + Obs:243 · Marcar como extraviado / reverter:298
+ORDER DETAIL MODAL:2 · Cliente:16 · Itens:47 · EDITOR:58 · Adicionar produto:81 · Total preview:93 · Endereço:141 · Pagamento + Obs:322 · Marcar como extraviado / reverter:377
 
 ### `src/app/render/04-modais/02-pedido-manual.part.jsx` — render modais: novo pedido manual
 NOVO PEDIDO MANUAL:2 · Copiar lista / colar resposta:20
