@@ -4,7 +4,7 @@
       {toast && <div className={`toast ${toast.type}`}>{toast.msg}</div>}
 
       {novoAdmin && <style>{NOVO_ADMIN_CSS}</style>}
-      {novoAdmin && <NovaAdminShell active={nvaActive} onPick={nvaPick} badges={nvaBadges} onExit={() => { setView('catalog'); window.scrollTo(0, 0); }} versionTag="v2.15df389" />}
+      {novoAdmin && <NovaAdminShell active={nvaActive} onPick={nvaPick} badges={nvaBadges} onExit={() => { setView('catalog'); window.scrollTo(0, 0); }} versionTag="v2.71338bb" />}
 
       {novoActive && <NovaLoja
         products={products} categories={CATEGORIES} effectivePrice={effectivePrice} availableStock={availableStock}
@@ -19,7 +19,7 @@
         trackQuery={trackQuery} setTrackQuery={setTrackQuery} searchOrders={searchOrders} trackResults={trackResults} trackLoading={trackLoading} statusLabel={statusLabel}
         freteDestCep={freteDestCep} setFreteDestCep={setFreteDestCep} freteResults={freteResults} freteLoading={freteLoading} freteError={freteError} calcularFrete={calcularFrete}
         siteSettings={siteSettings} showToast={showToast}
-        notices={notices.filter(n => !dismissedNotices.includes(n.id))} onVersionTap={versionTap} versionTag="v2.15df389"
+        notices={notices.filter(n => !dismissedNotices.includes(n.id))} onVersionTap={versionTap} versionTag="v2.71338bb"
       />}
 
       {/* ── CUSTOMER PORTAL ── */}
@@ -267,7 +267,7 @@
             taps.push(now);
             window[key] = taps;
             if (taps.length >= 5) { window[key] = []; adminUnlocked ? setView('admin') : handleAdminUnlock(); }
-          }} style={{fontSize:'0.5rem',fontFamily:"'Space Mono',monospace",color:'var(--muted)',letterSpacing:'0.05em',marginLeft:6,opacity:0.6,alignSelf:'flex-end',marginBottom:2,cursor:'default',userSelect:'none'}}>v2.15df389</span>
+          }} style={{fontSize:'0.5rem',fontFamily:"'Space Mono',monospace",color:'var(--muted)',letterSpacing:'0.05em',marginLeft:6,opacity:0.6,alignSelf:'flex-end',marginBottom:2,cursor:'default',userSelect:'none'}}>v2.71338bb</span>
         </div>
         <div className="nav-right">
           <button className="nav-btn" onClick={()=>{ setView("catalog"); window.scrollTo(0,0); }}>← LOJA</button>
