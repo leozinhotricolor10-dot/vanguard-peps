@@ -13,7 +13,9 @@ with tempfile.TemporaryDirectory() as d:
     pg.draw_rect(pymupdf.Rect(0, 0, 288, 432), fill=(1, 1, 1), color=None)  # fundo branco
     pg.draw_rect(pymupdf.Rect(150, 20, 270, 200), color=(0, 0, 0), width=1)  # fora do centro
     pg.insert_text((160, 100), "TESTE")
-    pg.insert_text((20, 15), "cabecalho do navegador"); pg.insert_text((20, 425), "1 of 2")  # lixo fora da moldura
+    # cabecalho/rodape como o Chrome imprime: texto a esquerda e a direita na mesma linha
+    pg.insert_text((2, 9), "MELHOR ENVIO - teste", fontsize=8); pg.insert_text((230, 9), "https://x", fontsize=8)
+    pg.insert_text((2, 428), "1 of 2", fontsize=8); pg.insert_text((220, 428), "21/12/2026", fontsize=8)
     pg2 = doc.new_page(width=288, height=432)  # conteudo largo: deve girar
     pg2.draw_rect(pymupdf.Rect(20, 300, 280, 360), color=(0, 0, 0), width=1)
     doc.save(p)

@@ -25,24 +25,27 @@ def _perto(a, b, tol=3):
 
 
 def caixa_conteudo(page, area=None):
-    """Uniao de texto, imagens e desenhos visiveis (ignora fundo branco gigante)."""
-    area = area or page.rect
-    textos = [pymupdf.Rect(b[:4]) for b in page.get_text("blocks") if b[4].strip()]
-    graf = [pymupdf.Rect(i["bbox"]) for i in page.get_image_info()]
-    for d in page.get_drawings():
-        r = pymupdf.Rect(d["rect"])
-        if d.get("fill") in (None, (1.0, 1.0, 1.0)) and d.get("color") in (None, (1.0, 1.0, 1.0)):
-            continue  # branco sobre branco (fundo da pagina) nao e conteudo
-        graf.append(r + (-0.5, -0.5, 0.5, 0.5))  # espessura do traco
-    graf = [r & area for r in graf if r.intersects(area)]
-    caixa = pymupdf.Rect()  # vazio
-    for r in graf:
-        caixa = r if caixa.is_empty else caixa | r
-    # cabecalho/rodape do navegador (titulo, URL, data) ficam fora da moldura: so conta texto dentro dela
-    for r in textos:
-        if r.intersects(area) and (caixa.is_empty or r.intersects(caixa + (-2, -2, 2, 2))):
-            caixa = (r & area) if caixa.is_empty else caixa | (r & area)
-    return caixa
+    """Caixa do que esta realmente pintado, fora o cabecalho/rodape do navegador."""
+    # o rect dos desenhos do navegador nao e confiavel (paths com bbox ate fora da pagina): mede pixels
+    area = pymupdf.Rect(area or page.rect)
+    w, h = page.rect.width, page.rect.height
+    for b in page.get_text("blocks"):
+        r = pymupdf.Rect(b[:4])
+        if b[4].strip() and r.width > 0.8 * w:  # titulo+URL / "1 of 2"+data: um bloco quase da largura toda
+            if r.y1 < 0.1 * h:
+                area.y0 = max(area.y0, r.y1 + 1)
+            elif r.y0 > 0.9 * h:
+                area.y1 = min(area.y1, r.y0 - 1)
+    dpi = 144
+    pix = page.get_pixmap(dpi=dpi, clip=area, colorspace=pymupdf.csGRAY, alpha=False)
+    s, n = pix.samples, pix.width
+    linhas = [y for y in range(pix.height) if min(s[y * n:(y + 1) * n]) < 200]
+    if not linhas:
+        return pymupdf.Rect()  # vazio
+    cols = [x for x in range(n) if min(s[x::n]) < 200]
+    k = 72 / dpi
+    return pymupdf.Rect(area.x0 + cols[0] * k, area.y0 + linhas[0] * k,
+                        area.x0 + (cols[-1] + 1) * k, area.y0 + (linhas[-1] + 1) * k) + (-1, -1, 1, 1)
 
 
 def recortes(page):
